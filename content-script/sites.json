@@ -1,0 +1,17 @@
+{
+  "sites": [
+    {
+      "host": "xvideos.com",
+      "path": "video",
+      "parts": {
+        "seek": {
+          "video": "#html5video",
+          "seekBar": ".progress-bar-container .progress-bar",
+          "seekContainer": ".progress-bar-container",
+          "color": "#f97316",
+          "opacity": 0.8
+        }
+      }
+    }
+  ]
+}

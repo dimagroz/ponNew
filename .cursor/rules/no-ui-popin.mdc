@@ -1,0 +1,21 @@
+---
+description: Avoid pop-in from two UI updates in a row
+alwaysApply: true
+---
+
+# One visible UI change at a time
+
+Two UI actions back to back cause a pop-in: the user sees the first layout, then it jumps to the second.
+
+Examples that already bit this project:
+
+- Close the edit form, then rebuild the list / collapse the `+`.
+- Hide a form, then change `iframe.src` (the details flash before the new tab).
+- Swap one panel, then let a save/`notifyChanged` redraw the same screen.
+
+Do this instead:
+
+- One user action → one visible change. Persist data in the background.
+- If the page is about to go away (tab switch, popup close), save without touching the current layout.
+- If a later reload would show the same end state, skip the in-between state. Go straight to the end state.
+- Prefer updating the one row or panel in place over tearing down the list.

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>html{opacity:0;overflow-anchor:none}</style>
+    <script src="../../features/ui-state/manual-scroll.js"></script>
+    <title>Settings</title>
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body>
+    <section class="tab-content settings-panel">
+      <section class="settings-section" aria-labelledby="settings-auto-heading">
+        <h2 id="settings-auto-heading" class="settings-section__title">Automaticly</h2>
+
+        <div class="settings-toggle-row">
+          <label class="settings-toggle" id="filter-mode-toggle">
+            <input id="filter-mode-input" class="settings-toggle__input" type="checkbox" />
+            <span class="settings-toggle__switch" aria-hidden="true">
+              <span class="settings-toggle__thumb"></span>
+            </span>
+            <span class="settings-toggle__label">filter using</span>
+          </label>
+          <button id="filter-mode-word" class="settings-mode-word" type="button">Hide</button>
+        </div>
+
+        <label class="settings-toggle" id="open-private-toggle">
+          <input id="open-private-input" class="settings-toggle__input" type="checkbox" />
+          <span class="settings-toggle__switch" aria-hidden="true">
+            <span class="settings-toggle__thumb"></span>
+          </span>
+          <span class="settings-toggle__label">Open links in Private Window</span>
+        </label>
+
+        <label class="settings-toggle" id="close-private-toggle">
+          <input id="close-private-input" class="settings-toggle__input" type="checkbox" />
+          <span class="settings-toggle__switch" aria-hidden="true">
+            <span class="settings-toggle__thumb"></span>
+          </span>
+          <span class="settings-toggle__label">Close Private Window</span>
+        </label>
+
+        <label class="settings-toggle" id="update-redirect-toggle">
+          <input id="update-redirect-input" class="settings-toggle__input" type="checkbox" />
+          <span class="settings-toggle__switch" aria-hidden="true">
+            <span class="settings-toggle__thumb"></span>
+          </span>
+          <span class="settings-toggle__label">Update link on redirect</span>
+        </label>
+
+        <label class="settings-toggle" id="hide-removed-videos-toggle">
+          <input id="hide-removed-videos-input" class="settings-toggle__input" type="checkbox" />
+          <span class="settings-toggle__switch" aria-hidden="true">
+            <span class="settings-toggle__thumb"></span>
+          </span>
+          <span class="settings-toggle__label">hide removed Videos</span>
+        </label>
+      </section>
+
+      <section class="settings-section" aria-labelledby="settings-storage-heading">
+        <h2 id="settings-storage-heading" class="settings-section__title">Storage</h2>
+        <div class="settings-actions settings-actions--row">
+          <button id="view-storage-btn" class="settings-action-btn" type="button">View</button>
+          <button id="save-storage-btn" class="settings-action-btn" type="button">Save</button>
+          <button id="add-file-btn" class="settings-action-btn" type="button">Add File</button>
+          <input id="add-file-input" class="settings-file-input" type="file" accept=".txt,text/plain" />
+        </div>
+        <p id="storage-file-status" class="settings-file-status" hidden></p>
+        <label class="settings-toggle" id="sync-storage-toggle">
+          <input id="sync-storage-input" class="settings-toggle__input" type="checkbox" />
+          <span class="settings-toggle__switch" aria-hidden="true">
+            <span class="settings-toggle__thumb"></span>
+          </span>
+          <span class="settings-toggle__label">Sync Storage</span>
+        </label>
+      </section>
+
+      <section class="settings-section" aria-labelledby="settings-security-heading">
+        <h2 id="settings-security-heading" class="settings-section__title">Security</h2>
+        <div class="settings-actions settings-actions--row">
+          <button id="add-password-btn" class="settings-action-btn settings-action-btn--small" type="button">
+            Add Password
+          </button>
+          <button
+            id="change-password-btn"
+            class="settings-action-btn settings-action-btn--small"
+            type="button"
+            hidden
+          >
+            Change Password
+          </button>
+        </div>
+        <div id="password-form" class="settings-password-form" hidden>
+          <input
+            id="password-input-1"
+            class="settings-password-input"
+            type="password"
+            autocomplete="new-password"
+          />
+          <input
+            id="password-input-2"
+            class="settings-password-input"
+            type="password"
+            autocomplete="new-password"
+          />
+          <div class="settings-password-set-row">
+            <button id="set-password-btn" class="settings-action-btn settings-action-btn--small" type="button">
+              Set Password
+            </button>
+            <p id="password-status" class="settings-password-status" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-section" aria-labelledby="settings-size-heading">
+        <h2 id="settings-size-heading" class="settings-section__title">Popup size</h2>
+        <div class="settings-size-row">
+          <div class="settings-size">
+            <input
+              id="popup-size-slider"
+              class="settings-size__slider"
+              type="range"
+              min="0"
+              max="2"
+              step="1"
+              value="1"
+              aria-valuemin="0"
+              aria-valuemax="2"
+              aria-valuenow="1"
+              aria-labelledby="settings-size-heading"
+            />
+            <div class="settings-size__labels">
+              <span>Small</span>
+              <span>Medium</span>
+              <span>Large</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="settings-info-panel" class="settings-expand is-collapsed">
+        <button
+          id="settings-info-toggle"
+          class="settings-expand__toggle"
+          type="button"
+          aria-expanded="false"
+        >
+          <span>Info</span>
+          <span class="settings-expand__chevron" aria-hidden="true">˅</span>
+        </button>
+        <div id="settings-info-body" class="settings-expand__body">
+          <ul id="settings-info-list" class="settings-expand__list"></ul>
+        </div>
+      </div>
+
+      <div id="settings-about-panel" class="settings-expand is-collapsed">
+        <button
+          id="settings-about-toggle"
+          class="settings-expand__toggle"
+          type="button"
+          aria-expanded="false"
+        >
+          <span>About</span>
+          <span class="settings-expand__chevron" aria-hidden="true">˅</span>
+        </button>
+        <div id="settings-about-body" class="settings-expand__body">
+          <ul id="settings-about-list" class="settings-expand__list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <script src="../../shared/messages.js"></script>
+    <script src="../../shared/url-sites.js"></script>
+    <script src="../../shared/url-converter.js"></script>
+    <script src="../../shared/clean-inputs.js"></script>
+    <script src="../../shared/format-form.js"></script>
+    <script src="../../shared/send-background.js"></script>
+    <script type="module" src="settings.js"></script>
+  </body>
+</html>

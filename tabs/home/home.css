@@ -1,0 +1,249 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+/* The popup's only scrollbar. It belongs to this page rather than to a section
+   inside it, so it runs down the whole area under the three tabs. */
+body {
+  overflow-y: auto;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.tab-content {
+  padding: 12px 14px 14px;
+}
+
+.home-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.home-header,
+.home-actions,
+.home-info-panel,
+.home-site-details {
+  flex-shrink: 0;
+}
+
+.home-site-details {
+  min-width: 0;
+}
+
+.home-header {
+  margin: 0;
+}
+
+.home-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.home-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.home-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #ffffff;
+  cursor: pointer;
+  user-select: none;
+}
+
+.home-toggle__label {
+  font-size: 11px;
+  color: #374151;
+  line-height: 1;
+}
+
+.home-toggle__input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.home-toggle__switch {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: #d1d5db;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+
+.home-toggle__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.15s ease;
+}
+
+.home-toggle.is-on {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.home-toggle.is-on .home-toggle__label {
+  color: #1e3a8a;
+}
+
+.home-toggle.is-on .home-toggle__switch {
+  background: #2563eb;
+}
+
+.home-toggle.is-on .home-toggle__thumb {
+  transform: translateX(12px);
+}
+
+.home-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #111827;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.home-action-btn:hover:not(:disabled) {
+  background: #f3f4f6;
+}
+
+.home-action-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.home-action-btn__reload {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.home-info-panel {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.home-info-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8fafc;
+  color: #334155;
+  padding: 6px 8px 6px 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.home-info-panel__title {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.home-info-panel__close-btn {
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.home-info-panel__close-btn:hover,
+.home-info-panel__close-btn:focus-visible {
+  color: #111827;
+}
+
+.home-info-panel__body {
+  height: 88px;
+  overflow-y: auto;
+  padding: 8px 10px;
+}
+
+.home-info-panel__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.home-info-panel__item {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #475569;
+  padding: 4px 0;
+}
+
+.home-info-panel__item:first-child {
+  padding-top: 0;
+}
+
+.home-section__title {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.home-quick-add {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  color: #2563eb;
+  cursor: pointer;
+}
+
+.home-quick-add:hover,
+.home-quick-add:focus-visible {
+  text-decoration: underline;
+}
+
+.home-quick-add.is-added,
+.home-quick-add:disabled {
+  color: #94a3b8;
+  cursor: default;
+  text-decoration: none;
+}
+
+.home-link-details .link-details-panel {
+  margin-top: 0;
+}

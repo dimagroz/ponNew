@@ -1,0 +1,153 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f6f7fb;
+  color: #1f2937;
+}
+
+.tab-frame-host {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.tab-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #ffffff;
+  opacity: 0;
+}
+
+.tab-frame.is-ready {
+  opacity: 1;
+}
+
+.tab-frame.is-incoming {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-popup-size="small"] .popup,
+.popup--size-small {
+  width: 320px;
+  height: 380px;
+}
+
+html[data-popup-size="small"] .tab-frame-host,
+.popup--size-small .tab-frame-host {
+  height: 320px;
+}
+
+html[data-popup-size="medium"] .popup,
+.popup--size-medium,
+.popup:not(.popup--size-small):not(.popup--size-medium):not(.popup--size-large) {
+  width: 360px;
+  height: 420px;
+}
+
+html[data-popup-size="medium"] .tab-frame-host,
+.popup--size-medium .tab-frame-host,
+.popup:not(.popup--size-small):not(.popup--size-medium):not(.popup--size-large) .tab-frame-host {
+  height: 360px;
+}
+
+html[data-popup-size="large"] .popup,
+.popup--size-large {
+  width: 420px;
+  height: 520px;
+}
+
+html[data-popup-size="large"] .tab-frame-host,
+.popup--size-large .tab-frame-host {
+  height: 460px;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 8px 10px 12px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  flex: 1;
+  padding-right: 12px;
+  cursor: pointer;
+}
+
+.tab-btn {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #111827;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tab-btn:hover {
+  background: #f3f4f6;
+  cursor: pointer;
+}
+
+.tab-btn:active,
+.tab-btn:focus {
+  cursor: pointer;
+}
+
+.tab-btn.is-active {
+  border-color: #2563eb;
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+.close-btn {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #374151;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+
+.close-btn:hover {
+  background: transparent;
+}
+
+.close-btn:focus,
+.close-btn:focus-visible {
+  outline: none;
+}
+
+.popup {
+  display: flex;
+  flex-direction: column;
+}

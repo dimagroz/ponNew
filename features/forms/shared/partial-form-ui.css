@@ -1,0 +1,152 @@
+.shared-panel {
+  display: grid;
+  gap: 6px;
+}
+
+:root {
+  --rating-box-width: 48px;
+  --wide-box-width: calc(var(--rating-box-width) * 2);
+}
+
+.field-row {
+  display: grid;
+  gap: 4px;
+}
+
+.field-row--inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 12px;
+  color: #374151;
+  flex-shrink: 0;
+}
+
+.field-input {
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 6px 8px;
+  min-height: 28px;
+  line-height: 1.2;
+  font-size: 12px;
+}
+
+.field-input.is-focused {
+  outline: 2px solid #93c5fd;
+  outline-offset: 1px;
+}
+
+.field-input.is-locked,
+.field-label.is-locked,
+.field-picker:has(.field-input.is-locked),
+.field-row:has(.field-input.is-locked) .field-suffix {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.field-input--rating {
+  width: var(--rating-box-width);
+  min-width: var(--rating-box-width);
+  max-width: var(--rating-box-width);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.field-input--wide-locked {
+  width: var(--wide-box-width);
+  min-width: var(--wide-box-width);
+  max-width: var(--wide-box-width);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.field-input--description {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow: hidden;
+}
+
+.field-picker {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2ch;
+  min-width: 0;
+}
+
+.field-picker__chosen {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.field-picker__chip {
+  flex-shrink: 0;
+  border: 1px solid #3b82f6;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-radius: 3px;
+  padding: 0.5px 2.5px;
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.field-picker__chip:hover {
+  border-color: #f5b5b5;
+  background: #fef2f2;
+  color: #b91c1c;
+  text-decoration: line-through;
+}
+
+.field-picker__menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+  min-width: var(--wide-box-width);
+  max-height: 116px;
+  overflow-y: auto;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+}
+
+.field-picker__option-btn {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 11px;
+  color: #111827;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.field-picker__option-btn:hover {
+  background: #f1f5f9;
+}
+
+.field-suffix {
+  color: #4b5563;
+  font-size: 12px;
+  flex-shrink: 0;
+}

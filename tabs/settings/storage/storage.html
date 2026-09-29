@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>html{opacity:0;overflow-anchor:none}</style>
+    <script src="../../../features/ui-state/manual-scroll.js"></script>
+    <title>All storage</title>
+    <link rel="stylesheet" href="storage.css" />
+  </head>
+  <body>
+    <section class="storage-panel">
+      <button id="storage-back-btn" class="storage-back" type="button">Back</button>
+      <h2 class="storage-title">All storage</h2>
+
+      <div class="storage-toolbar">
+        <button id="delete-checked-btn" class="storage-btn" type="button" disabled>
+          Delete checked
+        </button>
+      </div>
+
+      <ul id="storage-list" class="storage-list"></ul>
+      <p id="storage-empty" class="storage-empty" hidden>No links saved.</p>
+
+      <div class="storage-footer">
+        <div class="storage-footer__actions">
+          <button id="delete-all-btn" class="storage-btn storage-btn--danger" type="button">
+            Delete all links
+          </button>
+          <button id="confirm-delete-all-btn" class="storage-btn storage-btn--confirm" type="button" hidden>
+            Confirm delete
+          </button>
+        </div>
+        <p class="storage-footer__hint">Removes saved links. Password and settings stay.</p>
+      </div>
+    </section>
+
+    <script src="../../../shared/messages.js"></script>
+    <script src="../../../shared/url-sites.js"></script>
+    <script src="../../../shared/url-converter.js"></script>
+    <script src="../../../shared/clean-inputs.js"></script>
+    <script src="../../../shared/format-form.js"></script>
+    <script src="../../../shared/send-background.js"></script>
+    <script type="module" src="storage.js"></script>
+  </body>
+</html>

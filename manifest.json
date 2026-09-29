@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "PonNew",
+  "version": "2.0",
+  "description": "Simple blank popup extension",
+  "permissions": ["tabs", "storage", "windows", "idle", "webNavigation"],
+  "incognito": "spanning",
+  "background": {
+    "service_worker": "backend/listen.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "css": ["content-script/video-only-mode.css"],
+      "js": ["shared/messages.js", "content-script/video-only-mode.js"],
+      "all_frames": true,
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["content-script/sites.json"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "action": {
+    "default_popup": "password.html"
+  }
+}

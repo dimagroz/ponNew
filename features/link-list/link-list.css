@@ -1,0 +1,187 @@
+.link-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.link-group {
+  margin-bottom: 8px;
+}
+
+.link-group:last-child {
+  margin-bottom: 0;
+}
+
+.link-group__label {
+  display: block;
+  text-align: left;
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  line-height: 1.35;
+  margin-bottom: 2px;
+}
+
+.link-list--nested {
+  padding-left: 2ch;
+}
+
+.link-item {
+  border-bottom: none;
+}
+
+.link-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 18px;
+  width: 100%;
+  padding: 3px 0;
+}
+
+.link-row__toggle {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.link-row__content {
+  flex: 1;
+  min-width: 0;
+  padding-right: 22px;
+  transition: margin-left 0.15s ease;
+}
+
+.link-row__label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 2px;
+}
+
+.link-row__text {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #475569;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.link-row__text:hover,
+.link-row__text:focus-visible {
+  color: #0f172a;
+  transform: scale(1.02);
+  transform-origin: left center;
+}
+
+.link-item.is-expanded .link-row__text {
+  color: #0f172a;
+}
+
+.link-item.is-open .link-row {
+  background: #d1fae5;
+  border-radius: 4px;
+}
+
+.link-list.is-multi-select .link-item:not(.is-open) .link-row__text:hover,
+.link-list.is-multi-select .link-item:not(.is-open) .link-row__text:focus-visible {
+  color: #1e3a8a;
+}
+
+.link-list.is-multi-select .link-item.is-open .link-row__text {
+  cursor: default;
+}
+
+.link-list.is-multi-select .link-item.is-open .link-row__text:hover,
+.link-list.is-multi-select .link-item.is-open .link-row__text:focus-visible {
+  color: #065f46;
+  transform: none;
+}
+
+.link-item.is-selected .link-row {
+  background: #dbeafe;
+  border-radius: 4px;
+}
+
+.link-item.is-selected .link-row__text {
+  color: #1e3a8a;
+}
+
+.link-row__remove {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+}
+
+.link-item.is-open:hover .link-row__remove {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.link-item.is-open:hover .link-row__remove:hover,
+.link-item.is-open:hover .link-row__remove:focus-visible {
+  color: #b91c1c;
+}
+
+.link-row__toggle:hover,
+.link-row__toggle:focus-visible,
+.link-row__toggle.is-open {
+  opacity: 1;
+}
+
+/* The link text sits in the same left corner as this button, so without a
+   higher stacking order the pointer never reaches the catch strip. The strip
+   is only about 10px past the box. */
+.link-row__toggle::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 0;
+  width: 10px;
+}
+
+.link-row__toggle:hover + .link-row__content,
+.link-item.is-expanded .link-row__content {
+  margin-left: 22px;
+}
+
+.link-details {
+  display: none;
+  padding: 0 0 4px;
+}
+
+.link-item.is-expanded .link-details {
+  display: block;
+}

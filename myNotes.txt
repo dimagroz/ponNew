@@ -1,0 +1,155 @@
+in setting migh later have unhide all()
+here is my idea
+settings will have things to toggle on off at top
+
+to make skips the most simple, will just have them turn on turn off
+when on skip will actauly enable videos to skip
+edit skips button will come up on main tab
+it will have time greyed out unless edit skips is on
+Once on you can edit by holding x clicking twice
+or can remove by 
+
+
+very simple idea right
+for skips
+if I double click within the bounds it removes or I can remove by clicking the x
+it apears only when I am on the page and I have edit for page
+I have slider called edit skips
+
+something called edit for page in which I edit parts to remove
+When I revert slider back it doesnt allow anymore edits
+will auto save and revert back to closed after refresh or 
+Will skip when on editing as well( and apear red)(wont when saved)
+if x out wont save
+
+it will only apear for added pages in box
+it will be in box but one state across all
+it will not save across closed sessons
+if all tabs closed it will toggle off
+it will only work for added links
+
+
+so here is how skips on will turn on skipping part up top
+edit skips will turn on part that skips
+skips on will save state across logof
+editskips wont
+edit skips will be a toggle
+will show coloeration of bar or osmething similar when dragged
+can double click to remove, or can click the x in the bar to remove
+simple double click simple follow the pointer when holding(if allows)
+will add option while holding pointer or while holding c in settings
+
+
+in my next releeas will be on chrome and opera
+will release this
+-my ui and the things I have in there including sort by, open multiple
+-fixed up and better skips
+-password that just at start if see sync storage will change it local then use local
+-update saying to save data becasue next update in a month will fix errors
+
+
+next update-
+fix up links
+remove everything with sinc storage
+more ui changes refintments
+do a jump  video pos apon press thing
+youtube video
+make work for firefox
+
+
+then after that:
+just small updates and wait and see
+thing to skip pages
+possibly add disctiption as for blank
+make somet of other abilites I have listed
+possibly sinc storage
+
+
+there will be an option in settings
+show hidden(auto unchecked)
+once checked it shows hidden
+you can select based on hidden, will be seperate part of catagory
+will apear underneeath both as other
+can only edit it if its not hidden(good enough) will use the hidden show I have currently
+show parts that are time hidden right under bar, and while scrolling over
+
+private- open up private page, and maxximize it if there, otherwise grayed out if alread in it and maximized
+
+update apon reoload only- so after click off click on, keeps where it is, so I can edit a bunch then only
+can only eidt one thing at a time. as soon as click edit something else it saves
+
+for this update. clicking out will save, so will doing anything except for clicking cancel. no need for save states. loosing a bit of data doesnt matter
+
+The main Chrome Extension APIs and keywords are:
+
+Choosing the popup before opening
+
+chrome.action.setPopup()
+Manifest: "action" and "default_popup"
+OPEN_MAIN_ON_START
+Remembering the unlock during the browser session
+
+chrome.storage.session
+chrome.storage.session.get()
+chrome.storage.session.set()
+chrome.storage.session.remove()
+Manifest permission: "storage"
+Password communication
+
+chrome.runtime.sendMessage()
+chrome.runtime.onMessage
+sendResponse
+window.location.replace()
+Service-worker lifecycle
+
+Manifest V3 service worker
+"background": { "service_worker": "background.js" }
+chrome.runtime.onInstalled
+chrome.runtime.onStartup
+Useful search phrase: “Chrome Manifest V3 dynamically set action popup with chrome.action.setPopup”.
+
+
+
+So the browser approach is:
+
+Find the video:
+const video = document.querySelector("video");
+Turn off native controls:
+video.controls = false;
+Add your own controls under or over the video:
+const bar = document.createElement("div");
+bar.className = "my-custom-seekbar";
+const orangeSegment = document.createElement("div");
+orangeSegment.className = "my-custom-segment";
+bar.appendChild(orangeSegment);
+video.insertAdjacentElement("afterend", bar);
+Position the orange segment with percentages:
+const start = 10;
+const end = 100;
+const duration = video.duration;
+orangeSegment.style.left = `${(start / duration) * 100}%`;
+orangeSegment.style.width = `${((end - start) / duration) * 100}%`;
+Make clicks on your custom bar seek the real video:
+bar.addEventListener("click", (event) => {
+  const rect = bar.getBoundingClientRect();
+  const percent = (event.clientX - rect.left) / rect.width;
+  video.currentTime = video.duration * percent;
+});
+In plain words: hide the native controls, keep using the real <video> for playback, and build your own fake seek bar that controls video.currentTime.
+
+That is the only dependable way for native controls. The real built-in seek bar is not something a browser extension can safely repaint.
+
+clicking on multiple when click on link already there does nothing
+cannot x out of multiple at once
+
+
+might not need picked links label
+could have a close all ingogneto toggle which closed all ingoneto windows
+
+glitch
+when I hover over a link in there it disapers(fixed)
+in show save state expands when it should. for example after exiting and entering extension popup(check again)
+says empty page added when it has not been
+scroll bar jump
+shows tab added on extension url when it has not been added
+order by most recent seems to be broken
