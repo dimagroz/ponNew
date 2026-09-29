@@ -27,6 +27,13 @@ function makeFormObj(shared) {
   };
 }
 
+function initFormEnter(shared, next, includeUrl) {
+  const order = [];
+  if (includeUrl) order.push(shared.url.input);
+  order.push(shared.names.field, shared.categories.field, shared.description, shared.rating, next);
+  initEnterNavigation(order);
+}
+
 function initEnterNavigation(enterFieldOrder) {
   enterFieldOrder.slice(0, -1).forEach((field, index) => {
     field.addEventListener("keydown", (event) => {
@@ -57,4 +64,4 @@ function focusField(field) {
   selection.addRange(range);
 }
 
-export { populatePanel, clearPanel, makeFormObj, initEnterNavigation };
+export { populatePanel, clearPanel, makeFormObj, initEnterNavigation, initFormEnter };

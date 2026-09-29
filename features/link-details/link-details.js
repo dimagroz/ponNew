@@ -200,7 +200,7 @@ function createEditForm(panel, detailsMap) {
 
   const api = createEditFormComponent(editForm);
   api.show(getAddItemValues(detailsMap));
-  api.onCancel(() => closeEditView(panel, { save: true, notify: false }));
+  api.onCancel(() => closeEditView(panel, { save: false, notify: false }));
   panel.editFormApi = api;
 
   return editForm;
@@ -216,7 +216,8 @@ function scrollEditViewIntoView(panel) {
   });
 }
 
-// Turning content off, Cancel, or opening another link writes this edit onto the saved form.
+// Turning content off or opening another link writes this edit onto the saved form.
+// Cancel discards the draft and leaves the saved form alone.
 function closeEditView(panel, intent) {
   const contentToggle = panel?.querySelector('[data-slider="content"]');
   const input = contentToggle?.querySelector("input");

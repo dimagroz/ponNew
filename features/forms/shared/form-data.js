@@ -29,7 +29,10 @@ function loadFieldSuggestions() {
     chooseListsRequest = sendBackgroundMessage({ type: GET_CHOOSE_LISTS });
   }
 
-  return chooseListsRequest.then((response) => [response.data.names, response.data.categories]);
+  return chooseListsRequest.then((response) => ({
+    names: response.data.names,
+    categories: response.data.categories,
+  }));
 }
 
 export { getDraftObj, saveDraftObj, getFormObj, saveFormObj, loadFieldSuggestions };

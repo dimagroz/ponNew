@@ -1,21 +1,42 @@
-import { createEditForm } from "../../features/forms/edit-features/edit-form.js";
-import { populatePanel, makeFormObj, initEnterNavigation } from "../../features/forms/shared/form-ui.js";
+import { createSharedFormPanel } from "../shared-form-panel/shared-form-panel.js";
+import { populatePanel, makeFormObj, initFormEnter } from "../../features/forms/shared/form-ui.js";
 import { getDraftObj, saveDraftObj, getFormObj, saveFormObj } from "../../features/forms/shared/form-data.js";
 
-function initPanelEnter(shared, next) {
-  initEnterNavigation([
-    shared.names.field,
-    shared.categories.field,
-    shared.rating,
-    shared.description,
-    next,
-  ]);
+function createEditForm() {
+  const panel = document.createElement("section");
+  panel.className = "add-item-panel";
+  panel.setAttribute("aria-label", "Edit item");
+
+  const shared = createSharedFormPanel(
+    {
+      url: "URL",
+      names: "Names",
+      categories: "Categories",
+      description: "Description",
+      rating: "Rating",
+    },
+    true
+  );
+
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.className = "action-btn action-btn--secondary";
+  cancel.textContent = "Cancel";
+
+  const actions = document.createElement("div");
+  actions.className = "action-row";
+  actions.appendChild(cancel);
+
+  shared.actions.appendChild(actions);
+  panel.appendChild(shared.element);
+
+  return { panel, shared, url: shared.url.line, cancel };
 }
 
 function createEditFormComponent(container) {
   const edit = createEditForm();
   container.appendChild(edit.panel);
-  initPanelEnter(edit.shared, edit.cancel);
+  initFormEnter(edit.shared, edit.cancel, false);
 
   function show(values = {}) {
     edit.url.textContent = values.url ?? "";

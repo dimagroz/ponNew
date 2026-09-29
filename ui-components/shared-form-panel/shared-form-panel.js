@@ -12,23 +12,28 @@ const panelTemplate = await fetch(new URL("./shared-form-panel.html", import.met
 
 let panelCount = 0;
 
-function createSharedFormPanel(titles, staticUrl) {
+function createSharedFormPanel(fields, staticUrl) {
   const panelId = `shared-form-panel-${++panelCount}`;
   const element = panelTemplate.content.firstElementChild.cloneNode(true);
-  const [namesTitle, categoriesTitle, ratingTitle, descriptionTitle] = titles;
   const suggestions = loadFieldSuggestions();
 
-  const url = bindUrl(element, panelId, staticUrl);
-  const names = bindPicker(element, "names", `${panelId}-names`, namesTitle, suggestions.then((lists) => lists[0]));
+  const url = bindUrl(element, panelId, staticUrl, fields.url);
+  const names = bindPicker(
+    element,
+    "names",
+    `${panelId}-names`,
+    fields.names,
+    suggestions.then((lists) => lists.names)
+  );
   const categories = bindPicker(
     element,
     "categories",
     `${panelId}-categories`,
-    categoriesTitle,
-    suggestions.then((lists) => lists[1])
+    fields.categories,
+    suggestions.then((lists) => lists.categories)
   );
-  const rating = bindText(element, "rating", `${panelId}-rating`, ratingTitle, "fixed");
-  const description = bindText(element, "description", `${panelId}-description`, descriptionTitle, "grow");
+  const description = bindText(element, "description", `${panelId}-description`, fields.description, "grow");
+  const rating = bindText(element, "rating", `${panelId}-rating`, fields.rating, "fixed");
 
   return {
     element,
@@ -41,10 +46,11 @@ function createSharedFormPanel(titles, staticUrl) {
   };
 }
 
-function bindUrl(element, panelId, staticUrl) {
+function bindUrl(element, panelId, staticUrl, titleText) {
   const label = element.querySelector("[data-field=url-label]");
   const input = element.querySelector("[data-field=url-input]");
   const line = element.querySelector("[data-field=url-line]");
+  label.textContent = titleText;
 
   if (staticUrl) {
     input.remove();
