@@ -1,5 +1,5 @@
 import "../shared-features/form.js";
-import "../../forms/shared/fields.js";
+import "../shared-features/fields.js";
 import "./url.js";
 
 function buildAddForm(container, values = {}, options = {}) {

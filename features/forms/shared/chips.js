@@ -6,14 +6,24 @@ class ChipMenu {
     this.chosenLabels = new Set();
     this.suggestions = [];
 
-    this.element = document.createElement("div");
-    this.element.className = "field-picker";
-    this.chosenBox = document.createElement("div");
-    this.chosenBox.className = "field-picker__chosen";
-    this.menu = document.createElement("ul");
-    this.menu.className = "field-picker__menu";
-    this.menu.hidden = true;
-    this.element.append(this.field, this.chosenBox, this.menu);
+    const picker = field.parentElement?.classList.contains("field-picker") ? field.parentElement : null;
+    const chosenBox = picker?.querySelector(":scope > .field-picker__chosen");
+    const menu = picker?.querySelector(":scope > .field-picker__menu");
+
+    if (picker && chosenBox && menu) {
+      this.element = picker;
+      this.chosenBox = chosenBox;
+      this.menu = menu;
+    } else {
+      this.element = document.createElement("div");
+      this.element.className = "field-picker";
+      this.chosenBox = document.createElement("div");
+      this.chosenBox.className = "field-picker__chosen";
+      this.menu = document.createElement("ul");
+      this.menu.className = "field-picker__menu";
+      this.menu.hidden = true;
+      this.element.append(this.field, this.chosenBox, this.menu);
+    }
 
     this.bindField();
     suggestionsPromise?.then((labels) => this.setSuggestions(labels));

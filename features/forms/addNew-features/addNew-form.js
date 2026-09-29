@@ -1,4 +1,4 @@
-import { createSharedPanelUI } from "../shared/form-ui.js";
+import { createSharedFormPanel } from "../../../ui-components/shared-form-panel/shared-form-panel.js";
 import { createSaveStatus } from "./form-status.js";
 
 function createAddForm() {
@@ -6,14 +6,14 @@ function createAddForm() {
   panel.className = "add-item-panel";
   panel.setAttribute("aria-label", "Add new item");
 
-  const shared = createSharedPanelUI(["Names", "Categories", "Rating", "Description"], false);
+  const shared = createSharedFormPanel(["Names", "Categories", "Rating", "Description"], false);
 
   const actions = createActionRow("Add", "Clear");
   const status = createSaveStatus();
 
+  shared.actions.appendChild(actions.row);
+  shared.actions.appendChild(status.line);
   panel.appendChild(shared.element);
-  panel.appendChild(actions.row);
-  panel.appendChild(status.line);
 
   return {
     panel,

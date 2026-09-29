@@ -1,0 +1,82 @@
+import "../../features/forms/shared/textbox.js";
+import "../../features/forms/shared/chips.js";
+import { loadFieldSuggestions } from "../../features/forms/shared/form-data.js";
+import { createAddUrlUi } from "../../features/forms/addNew-features/url.js";
+
+const panelTemplate = await fetch(new URL("./shared-form-panel.html", import.meta.url))
+  .then((response) => response.text())
+  .then((html) => {
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    return parsed.getElementById("shared-form-panel");
+  });
+
+let panelCount = 0;
+
+function createSharedFormPanel(titles, staticUrl) {
+  const panelId = `shared-form-panel-${++panelCount}`;
+  const element = panelTemplate.content.firstElementChild.cloneNode(true);
+  const [namesTitle, categoriesTitle, ratingTitle, descriptionTitle] = titles;
+  const suggestions = loadFieldSuggestions();
+
+  const url = bindUrl(element, panelId, staticUrl);
+  const names = bindPicker(element, "names", `${panelId}-names`, namesTitle, suggestions.then((lists) => lists[0]));
+  const categories = bindPicker(
+    element,
+    "categories",
+    `${panelId}-categories`,
+    categoriesTitle,
+    suggestions.then((lists) => lists[1])
+  );
+  const rating = bindText(element, "rating", `${panelId}-rating`, ratingTitle, "fixed");
+  const description = bindText(element, "description", `${panelId}-description`, descriptionTitle, "grow");
+
+  return {
+    element,
+    url,
+    names,
+    categories,
+    rating,
+    description,
+    actions: element.querySelector("[data-field=actions]"),
+  };
+}
+
+function bindUrl(element, panelId, staticUrl) {
+  const label = element.querySelector("[data-field=url-label]");
+  const input = element.querySelector("[data-field=url-input]");
+  const line = element.querySelector("[data-field=url-line]");
+
+  if (staticUrl) {
+    input.remove();
+    return { row: element.querySelector(".field-url"), line };
+  }
+
+  line.remove();
+  input.id = `${panelId}-url`;
+  label.htmlFor = input.id;
+  const url = createAddUrlUi(input, label);
+  element.querySelector(".field-url__title").appendChild(url.row);
+  return url;
+}
+
+function bindPicker(element, key, id, titleText, suggestions) {
+  const label = element.querySelector(`[data-field=${key}-label]`);
+  const box = element.querySelector(`[data-field=${key}]`);
+  label.textContent = titleText;
+  label.htmlFor = id;
+  box.id = id;
+  new Textbox(box, label, "fixed");
+  return new ChipMenu(box, suggestions);
+}
+
+function bindText(element, key, id, titleText, mode) {
+  const label = element.querySelector(`[data-field=${key}-label]`);
+  const box = element.querySelector(`[data-field=${key}]`);
+  label.textContent = titleText;
+  label.htmlFor = id;
+  box.id = id;
+  new Textbox(box, label, mode);
+  return box;
+}
+
+export { createSharedFormPanel };

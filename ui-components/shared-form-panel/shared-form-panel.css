@@ -1,4 +1,4 @@
-.shared-panel {
+.shared-form-panel {
   display: grid;
   gap: 6px;
 }
@@ -13,7 +13,49 @@
   gap: 4px;
 }
 
-.field-row--inline {
+.field-url {
+  display: grid;
+  gap: 4px;
+}
+
+.field-url__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.field-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: start;
+}
+
+.field-bottom__side {
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+  align-content: start;
+}
+
+.field-bottom__side > .field-stack {
+  margin-right: 20px;
+}
+
+.field-bottom__actions {
+  margin-top: 10px;
+}
+
+.field-stack {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+}
+
+.field-rating-line {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -63,7 +105,40 @@
   overflow: hidden;
 }
 
+.field-input--url {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.field-input--url.is-empty::before {
+  content: attr(data-placeholder);
+  color: #94a3b8;
+  pointer-events: none;
+  position: absolute;
+}
+
+.field-input--url.is-expanded {
+  white-space: pre-wrap;
+  word-break: break-all;
+  overflow: hidden;
+}
+
+.field-static-url {
+  margin: 0;
+  min-width: 0;
+  font-size: 12px;
+  color: #4b5563;
+  overflow-wrap: anywhere;
+}
+
 .field-input--description {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   white-space: pre-wrap;
   word-break: break-word;
   overflow: hidden;

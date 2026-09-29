@@ -1,18 +1,21 @@
 import { createEditForm } from "../../features/forms/edit-features/edit-form.js";
-import { populatePanel, makeFormObj } from "../../features/forms/shared/form-ui.js";
+import { populatePanel, makeFormObj, initEnterNavigation } from "../../features/forms/shared/form-ui.js";
 import { getDraftObj, saveDraftObj, getFormObj, saveFormObj } from "../../features/forms/shared/form-data.js";
-import "../../features/forms/shared/fields.js";
+
+function initPanelEnter(shared, next) {
+  initEnterNavigation([
+    shared.names.field,
+    shared.categories.field,
+    shared.rating,
+    shared.description,
+    next,
+  ]);
+}
 
 function createEditFormComponent(container) {
   const edit = createEditForm();
   container.appendChild(edit.panel);
-  initEnterNavigation([
-    edit.shared.names.field,
-    edit.shared.categories.field,
-    edit.shared.rating,
-    edit.shared.description,
-    edit.cancel,
-  ]);
+  initPanelEnter(edit.shared, edit.cancel);
 
   function show(values = {}) {
     edit.url.textContent = values.url ?? "";

@@ -1,7 +1,7 @@
 // The URL is fixed while editing and shown as a label instead of an input.
 
 import "../shared-features/form.js";
-import "../../forms/shared/fields.js";
+import "../shared-features/fields.js";
 
 function buildEditForm(container, values = {}, options = {}) {
   const formId = nextFormId();

@@ -1,0 +1,76 @@
+<template id="shared-form-panel">
+  <div class="shared-form-panel">
+    <div class="field-url">
+      <div class="field-url__title">
+        <label class="field-label" data-field="url-label">URL</label>
+      </div>
+      <div
+        class="field-input field-input--url"
+        data-field="url-input"
+        contenteditable="true"
+        role="textbox"
+        aria-multiline="false"
+      ></div>
+      <p class="field-static-url" data-field="url-line"></p>
+    </div>
+
+    <div class="field-row">
+      <label class="field-label" data-field="names-label">Names</label>
+      <div class="field-picker">
+        <div
+          class="field-input field-input--wide-locked"
+          data-field="names"
+          contenteditable="true"
+          role="textbox"
+          aria-multiline="false"
+        ></div>
+        <div class="field-picker__chosen"></div>
+        <ul class="field-picker__menu" hidden></ul>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <label class="field-label" data-field="categories-label">Categories</label>
+      <div class="field-picker">
+        <div
+          class="field-input field-input--wide-locked"
+          data-field="categories"
+          contenteditable="true"
+          role="textbox"
+          aria-multiline="false"
+        ></div>
+        <div class="field-picker__chosen"></div>
+        <ul class="field-picker__menu" hidden></ul>
+      </div>
+    </div>
+
+    <div class="field-bottom">
+      <div class="field-stack">
+        <label class="field-label" data-field="description-label">Description</label>
+        <div
+          class="field-input field-input--description"
+          data-field="description"
+          contenteditable="true"
+          role="textbox"
+          aria-multiline="true"
+        ></div>
+      </div>
+      <div class="field-bottom__side">
+        <div class="field-stack">
+          <label class="field-label" data-field="rating-label">Rating</label>
+          <div class="field-rating-line">
+            <div
+              class="field-input field-input--rating"
+              data-field="rating"
+              contenteditable="true"
+              role="textbox"
+              aria-multiline="false"
+            ></div>
+            <span class="field-suffix">/10</span>
+          </div>
+        </div>
+        <div class="field-bottom__actions" data-field="actions"></div>
+      </div>
+    </div>
+  </div>
+</template>

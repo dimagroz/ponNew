@@ -5,8 +5,10 @@
 
 .url-status-row {
   min-height: 16px;
+  margin-left: auto;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
 }
 
 .url-status-text {
@@ -26,35 +28,6 @@
 
 .url-use-tab-btn:hover {
   text-decoration: underline;
-}
-
-.field-row--url {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: 6px;
-}
-
-.field-input--url {
-  position: relative;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.field-input--url.is-empty::before {
-  content: attr(data-placeholder);
-  color: #94a3b8;
-  pointer-events: none;
-  position: absolute;
-}
-
-.field-input--url.is-expanded {
-  white-space: pre-wrap;
-  word-break: break-all;
-  overflow: hidden;
 }
 
 .add-item-panel.is-duplicate-url .field-input:not(.field-input--url),

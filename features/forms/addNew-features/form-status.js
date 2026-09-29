@@ -1,7 +1,7 @@
 //holds both url and save status, used for edit and new form
 
 
-// URL status: the line above the URL. It switches the message for the current tab and a link that is already saved.
+// URL status: the line on the URL title. It switches the message for the current tab and a link that is already saved.
 
 function createUrlStatus() {
   const row = document.createElement("div");

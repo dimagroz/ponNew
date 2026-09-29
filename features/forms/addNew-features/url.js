@@ -1,15 +1,18 @@
 // URL field for add new: current-tab placeholder, expand while open, and read the text when focus leaves.
 
-import "../shared/fields.js";
 import "../shared/textbox.js";
 import { createUrlStatus, showUrlStatus } from "./form-status.js";
+
+function fillUrlField(field, value) {
+  field.textContent = value == null ? "" : String(value);
+}
 
 function createUrlValue(field) {
   return {
     getValue: () => field.textContent.trim() || field.dataset.placeholder || "",
     snapshotChosen: () => field.textContent.trim(),
     setValue: (value) => {
-      fillField(field, value);
+      fillUrlField(field, value);
       syncUrlEmptyClass(field);
     },
     clear: () => {
@@ -19,10 +22,9 @@ function createUrlValue(field) {
   };
 }
 
-function createAddUrlUi(formId) {
+function createAddUrlUi(box, title) {
   const status = createUrlStatus();
-  const urlPair = createFieldPair(`${formId}-url`, "URL", "field-input field-input--url", false);
-  const textbox = new Textbox(urlPair.box, urlPair.title, "expand");
+  const textbox = new Textbox(box, title, "expand");
   return { row: status.row, status, useTabButton: status.useTabButton, input: textbox.box, textbox };
 }
 
@@ -82,7 +84,7 @@ function initAddUrl(urlUi, panel, valueBoxes, setPlaceholder) {
       return;
     }
 
-    fillField(input, input.dataset.placeholder);
+    fillUrlField(input, input.dataset.placeholder);
     syncUrlEmptyClass(input);
     updateUrlLab();
     checkUrl();

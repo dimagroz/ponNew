@@ -1,6 +1,6 @@
 // URL field for add new: current-tab placeholder, expand while open, and read the text when focus leaves.
 
-import "../../forms/shared/fields.js";
+import "../shared-features/fields.js";
 import "../../forms/shared/textbox.js";
 import "../shared-features/form.js";
 import "./url-status.js";

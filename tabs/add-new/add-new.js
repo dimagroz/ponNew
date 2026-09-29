@@ -1,7 +1,7 @@
 import { createAddForm } from "../../features/forms/addNew-features/addNew-form.js";
 import { showSaveStatus } from "../../features/forms/addNew-features/form-status.js";
 import { createUrlValue, initAddUrl } from "../../features/forms/addNew-features/url.js";
-import { populatePanel, clearPanel, makeFormObj } from "../../features/forms/shared/form-ui.js";
+import { populatePanel, clearPanel, makeFormObj, initEnterNavigation } from "../../features/forms/shared/form-ui.js";
 import { getDraftObj, saveDraftObj, saveFormObj } from "../../features/forms/shared/form-data.js";
 import "../../features/ui-state/ui-state.js"; //import specific functions
 

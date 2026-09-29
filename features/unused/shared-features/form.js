@@ -1,6 +1,6 @@
 import "../../forms/shared/textbox.js";
 import "../../forms/shared/chips.js";
-import "../../forms/shared/fields.js";
+import "./fields.js";
 
 let formCount = 0;
 
