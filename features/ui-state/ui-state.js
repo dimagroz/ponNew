@@ -10,6 +10,8 @@ const UiState = {
 
 window.UiState = UiState;
 
+export { UiState };
+
 installBootStyle();
 
 // Later X-out / logout can call this so the next login opens Home with a clean

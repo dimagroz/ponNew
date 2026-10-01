@@ -1,9 +1,9 @@
 import { createSharedFormPanel } from "../../ui-components/shared-form-panel/shared-form-panel.js";
-import { createSaveStatus, showSaveStatus } from "../../features/forms/addNew-features/form-status.js";
-import { createUrlValue, initAddUrl } from "../../features/forms/addNew-features/url.js";
-import { populatePanel, clearPanel, makeFormObj, initFormEnter } from "../../features/forms/shared/form-ui.js";
-import { getDraftObj, saveDraftObj, saveFormObj } from "../../features/forms/shared/form-data.js";
-import "../../features/ui-state/ui-state.js"; //import specific functions
+import { createSaveStatus, showSaveStatus } from "../../features/forms/form-status.js";
+import { createUrlValue, initAddUrl } from "../../features/forms/url.js";
+import { populatePanel, clearPanel, makeFormObj, initFormEnter } from "../../features/forms/form-ui.js";
+import { getDraftObj, saveDraftObj, saveFormObj } from "../../features/forms/form-data.js";
+import { UiState } from "../../features/ui-state/ui-state.js";
 
 let tabState = {}; //for savestate for child class
 let addNewForm = null;
@@ -20,21 +20,16 @@ async function onCloseSaveState() {
   return tabState;
 }
 
-window.UiState?.onSaveClose(onCloseSaveState); //what is window.UiState and onSaveClose
+UiState.onSaveClose(onCloseSaveState);
 
 init();
 
 async function init() {
   try {
     await onOpenSaveState();
-
-    if (!window.UiState) {
-      return;
-    }
-
     UiState.restoreScroll(tabState);
   } finally {
-    window.UiState?.reveal();
+    UiState.reveal();
   }
 }
 

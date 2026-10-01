@@ -1,6 +1,6 @@
 // Home current-tab button. Saves the open tab with only its URL filled in.
 
-import { getFormObj, saveFormObj } from "./shared/form-data.js";
+import { getFormObj, saveFormObj } from "./form-data.js";
 import "../link-list/link-records.js";
 
 function initQuickAdd() {

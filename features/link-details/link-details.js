@@ -1,5 +1,5 @@
 import { createEditFormComponent } from "../../ui-components/edit-form/edit-form.js";
-import { saveDraftObj, saveFormObj } from "../forms/shared/form-data.js";
+import { saveDraftObj, saveFormObj } from "../forms/form-data.js";
 import "../link-list/link-records.js";
 import "../ui-state/ui-state.js";
 

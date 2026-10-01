@@ -1,7 +1,7 @@
-import "../../features/forms/shared/textbox.js";
-import "../../features/forms/shared/chips.js";
-import { loadFieldSuggestions } from "../../features/forms/shared/form-data.js";
-import { createAddUrlUi } from "../../features/forms/addNew-features/url.js";
+import "../../features/forms/textbox.js";
+import "../../features/forms/chips.js";
+import { loadFieldSuggestions } from "../../features/forms/form-data.js";
+import { createAddUrlUi } from "../../features/forms/url.js";
 
 const panelTemplate = await fetch(new URL("./shared-form-panel.html", import.meta.url))
   .then((response) => response.text())

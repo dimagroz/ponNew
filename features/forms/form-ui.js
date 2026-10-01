@@ -1,4 +1,4 @@
-import { createUrlValue } from "../addNew-features/url.js";
+import { createUrlValue } from "./url.js";
 
 function populatePanel(shared, values = {}) {
   shared.names.setValue(values.names, values.namesTyped);

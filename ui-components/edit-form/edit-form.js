@@ -1,6 +1,6 @@
 import { createSharedFormPanel } from "../shared-form-panel/shared-form-panel.js";
-import { populatePanel, makeFormObj, initFormEnter } from "../../features/forms/shared/form-ui.js";
-import { getDraftObj, saveDraftObj, getFormObj, saveFormObj } from "../../features/forms/shared/form-data.js";
+import { populatePanel, makeFormObj, initFormEnter } from "../../features/forms/form-ui.js";
+import { getDraftObj, saveDraftObj, getFormObj, saveFormObj } from "../../features/forms/form-data.js";
 
 function createEditForm() {
   const panel = document.createElement("section");
