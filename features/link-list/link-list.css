@@ -176,12 +176,3 @@
 .link-item.is-expanded .link-row__content {
   margin-left: 22px;
 }
-
-.link-details {
-  display: none;
-  padding: 0 0 4px;
-}
-
-.link-item.is-expanded .link-details {
-  display: block;
-}

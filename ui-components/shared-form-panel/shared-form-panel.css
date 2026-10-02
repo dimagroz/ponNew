@@ -16,6 +16,7 @@
 .field-url {
   display: grid;
   gap: 4px;
+  min-width: 0;
 }
 
 .field-url__title {
@@ -130,9 +131,24 @@
 .field-static-url {
   margin: 0;
   min-width: 0;
+  max-width: 100%;
   font-size: 12px;
+  line-height: 1.35;
   color: #4b5563;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.field-static-url.is-overflowing {
+  cursor: pointer;
+}
+
+.field-static-url.is-expanded {
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
+  overflow: visible;
+  cursor: text;
 }
 
 .field-input--description {

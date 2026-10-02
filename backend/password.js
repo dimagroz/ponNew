@@ -5,6 +5,11 @@
 
 const PASSWORD_KEY = "password";
 
+//can avoid these with better structure
+let localPasswordOnly = false;
+let isSyncPassword = false;
+//-------------------------------
+
 async function hasPassword() {
   if (await localStore("get", PASSWORD_KEY)) return true;
   return Boolean(await syncStore("get", PASSWORD_KEY));
@@ -37,7 +42,7 @@ async function tryUnlockWithPassword(password) {
   let hash = await getUnlockHash();
   if (!hash) hash = await getPasswordSyncFirst();
   if (!hash || !comparePassword(password, hash)) return false;
-  localStore("set", PASSWORD_KEY, hash); //needed
+  await setUnlockHash(hash);
   //await clearUnlockHash();
   return true;
 }
@@ -69,9 +74,35 @@ async function clearUnlockHash() {
 
 async function getPasswordSyncFirst() {
   const fromSync = await syncStore("get", PASSWORD_KEY);
-  if (fromSync) return fromSync;
-  //for later set removePassword to true if no sync but local
-  return localStore("get", PASSWORD_KEY);
+  if (fromSync) {
+    isSyncPassword = true; //safety
+    localPasswordOnly = false; //just safty if something else changes
+    return fromSync;
+  }
+
+  isSyncPassword = false; //safety
+  const fromLocal = await localStore("get", PASSWORD_KEY);
+  localPasswordOnly = Boolean(fromLocal);
+  return fromLocal;
+}
+
+async function removeLocalOnlyPassword() {
+  //if (!localPasswordOnly) {
+  //  const fromSync = await syncStore("get", PASSWORD_KEY);
+  //  const fromLocal = fromSync ? null : await localStore("get", PASSWORD_KEY);
+  //  localPasswordOnly = Boolean(fromLocal);
+  //}
+  if (!localPasswordOnly) return;
+  localPasswordOnly = false;
+  await warnPasswordRemoved();
+}
+
+async function setLocalfromSyncPassword() {
+  if (!isSyncPassword) return;
+  isSyncPassword = false; //safty
+  const hash = await getUnlockHash();
+  if (!hash) return; //safty
+  await localStore("set", PASSWORD_KEY, hash);
 }
 
 async function getUnlockHash() {

@@ -1,0 +1,23 @@
+.expanded-view {
+  display: grid;
+  grid-template-rows: 0fr;
+  min-width: 0;
+  transition: grid-template-rows 0.18s ease;
+}
+
+.expanded-view.is-open {
+  grid-template-rows: 1fr;
+}
+
+.expanded-view__clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.expanded-view.is-open.is-settled > .expanded-view__clip {
+  overflow: visible;
+}
+
+.expanded-view.is-render-after.is-open:not(.is-settled) > .expanded-view__clip {
+  visibility: hidden;
+}

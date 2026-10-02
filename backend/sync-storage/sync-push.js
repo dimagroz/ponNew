@@ -11,7 +11,7 @@ async function packUserData() {
   const blocks = splitIntoBlocks(fullString);
   const blockCount = Object.keys(blocks).length;
   if (blockCount > SYNC_MAX_BLOCKS) {
-    return { ok: false, reason: "quota", blockCount, limit: SYNC_MAX_BLOCKS };
+    return { ok: false, reason: "store", blockCount, limit: SYNC_MAX_BLOCKS };
   }
   return {
     

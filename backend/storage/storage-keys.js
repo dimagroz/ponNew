@@ -5,7 +5,8 @@
 //   → also pushed to sync on log-off:  link objects, ids, settings
 //   → this machine only, never sync:   editing, addNewDraft, window ids
 // chrome.storage.session  logged-on temp; gone on log-off / disable / Chrome restart
-//   names, categories, showAll, saveState, loggedOn, unlockHash
+//   names, categories, showAll, saveState, loggedOn, unlockHash, warnings
+//   warnings is a list of warning codes until login copies it here and deletes the sync copy
 // chrome.storage.sync     snapshot on login / log-off
 //   password is read/written with localStore / syncStore, not storage()
 
@@ -40,6 +41,7 @@ const SHOW_ALL_KEY = "showAll";
 const SAVE_STATE_KEY = "saveState";
 const LOGGED_ON_KEY = "loggedOn";
 const UNLOCK_HASH_KEY = "unlockHash";
+const WARNINGS_KEY = "warnings";
 
 const SESSION_KEYS = [
   NAMES_KEY,
@@ -48,6 +50,7 @@ const SESSION_KEYS = [
   SAVE_STATE_KEY,
   LOGGED_ON_KEY,
   UNLOCK_HASH_KEY,
+  WARNINGS_KEY,
 ];
 
 // Sync keys

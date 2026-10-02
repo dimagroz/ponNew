@@ -22,6 +22,8 @@ const BACKEND_HANDLERS = {
   [GET_USER_SETTINGS]: (message) => getUserSettingsFromMessage(message),
   [SET_USER_SETTING]: setUserSettingFromMessage,
   [GET_INFO_DISMISSED]: () => getInfoDismissed(),
+  [GET_ERRORS]: () => getErrors(),
+  [CLEAR_ERRORS]: () => clearErrors(),
   [HAS_PASSWORD]: async () => ({ hasPassword: await hasPassword() }),
   [SET_PASSWORD]: (message) => setPassword(message.password),
   [REMOVE_PASSWORD]: () => removePassword(),

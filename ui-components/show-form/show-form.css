@@ -1,0 +1,62 @@
+.show-form {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.show-form__header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.show-form__header .show-form__value--rating {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: #334155;
+}
+
+.show-form__header .show-form__value--websiteName {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  color: #0f172a;
+}
+
+.show-form__value {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #334155;
+}
+
+.show-form__value--description {
+  color: #475569;
+}
+
+.show-form__columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 10px;
+}
+
+.show-form__block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.show-form__label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #64748b;
+  line-height: 1.2;
+}
+
+.show-form__block .show-form__value {
+  color: #1e293b;
+  line-height: 1.3;
+}

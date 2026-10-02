@@ -154,7 +154,7 @@ async function syncStore(toDo, key, val) {
     const message = String(error?.message || error);
     const fail = {
       ok: false,
-      reason: message.includes("QUOTA_BYTES") ? "quota" : "sync-error",
+      reason: syncFailReason(message),
       error: message,
     };
     appendDebugSession("sync", storeDebugMessage(toDo, key, fail));
@@ -164,6 +164,12 @@ async function syncStore(toDo, key, val) {
 }
 
 // Helper functions
+
+function syncFailReason(message) {
+  if (message.includes("QUOTA_BYTES_PER_ITEM")) return "block";
+  if (message.includes("MAX_ITEMS") || message.includes("QUOTA_BYTES")) return "store";
+  return "sync-error";
+}
 
 function storeFor(area) {
   if (area === "local") return localStore;

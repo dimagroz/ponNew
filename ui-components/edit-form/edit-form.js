@@ -75,6 +75,7 @@ function createEditFormComponent(container) {
     onCancel(handler) {
       edit.cancel.addEventListener("click", () => handler(read()));
     },
+    cancel: edit.cancel,
   };
 }
 

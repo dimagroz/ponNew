@@ -1,4 +1,4 @@
-import "../link-details/link-details.js";
+import "../../ui-components/link-details/link-details.js";
 import "./link-records.js";
 import "../ui-state/ui-state.js";
 
@@ -333,27 +333,23 @@ function createLinkItem(item, index, groupContext = null) {
 }
 
 function getDefaultLinkDetails(itemData) {
-  if (window.LinkDetailsFeature) {
-    return {
-      ...LinkDetailsFeature.getDummyDetails(),
-      url: itemData.url,
-    };
-  }
-
-  return {};
+  return {
+    url: itemData?.url || "",
+    websiteName: itemData?.text || "",
+  };
 }
 
 function createLinkDetails(itemData) {
-  const linkDetails = document.createElement("div");
-  linkDetails.className = "link-details";
+  const mount = document.createElement("div");
 
   if (window.LinkDetailsFeature) {
-    LinkDetailsFeature.render(linkDetails, activeDetailsProvider(itemData), {
+    LinkDetailsFeature.render(mount, activeDetailsProvider(itemData), {
       hideSkipToggle: true,
+      open: false,
     });
   }
 
-  return linkDetails;
+  return mount;
 }
 
 function normalizeItem(item, index, groupContext = null) {
@@ -395,7 +391,7 @@ function toggleLinkItem(linkItem, toggleButton) {
     return;
   }
 
-  expandLinkItem(linkItem, toggleButton, { reveal: true });
+  expandLinkItem(linkItem, toggleButton);
 }
 
 function expandByUrl(url) {
@@ -442,31 +438,16 @@ function urlsEqual(left, right) {
   return false;
 }
 
-function expandLinkItem(linkItem, toggleButton, options = {}) {
+function expandLinkItem(linkItem, toggleButton) {
   linkItem.classList.add("is-expanded");
   toggleButton.classList.add("is-open");
   toggleButton.textContent = "-";
   expandedLinkItem = linkItem;
   persistExpandedState(linkItem.linkItemData?.url ?? "");
 
-  if (options.reveal) {
-    revealExpandedItem(linkItem);
-  }
+  window.LinkDetailsFeature?.setOpen?.(linkItem, true);
 
   void window.LinkDetailsFeature?.openEditForDraft?.(linkItem);
-}
-
-function revealExpandedItem(linkItem) {
-  requestAnimationFrame(() => {
-    const panel = linkItem.querySelector(".link-details-panel") || linkItem;
-    const bottom = panel.getBoundingClientRect().bottom;
-
-    if (bottom <= window.innerHeight) {
-      return;
-    }
-
-    panel.scrollIntoView({ behavior: "smooth", block: "end" });
-  });
 }
 
 function collapseLinkItem(linkItem, options = {}) {
@@ -479,6 +460,7 @@ function collapseLinkItem(linkItem, options = {}) {
   }
 
   const toggleButton = linkItem.querySelector(".link-row__toggle");
+  window.LinkDetailsFeature?.setOpen?.(linkItem, false);
   linkItem.classList.remove("is-expanded");
   toggleButton.classList.remove("is-open");
   toggleButton.textContent = "+";

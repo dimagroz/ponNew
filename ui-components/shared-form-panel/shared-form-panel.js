@@ -54,7 +54,7 @@ function bindUrl(element, panelId, staticUrl, titleText) {
 
   if (staticUrl) {
     input.remove();
-    return { row: element.querySelector(".field-url"), line };
+    return { row: element.querySelector(".field-url"), line: bindStaticUrl(line) };
   }
 
   line.remove();
@@ -63,6 +63,35 @@ function bindUrl(element, panelId, staticUrl, titleText) {
   const url = createAddUrlUi(input, label);
   element.querySelector(".field-url__title").appendChild(url.row);
   return url;
+}
+
+function bindStaticUrl(line) {
+  const syncOverflow = () => {
+    const overflows = !line.classList.contains("is-expanded") && line.scrollWidth > line.clientWidth;
+    line.classList.toggle("is-overflowing", overflows);
+  };
+
+  line.addEventListener("click", () => {
+    if (!line.classList.contains("is-overflowing")) return;
+    line.classList.add("is-expanded");
+    line.classList.remove("is-overflowing");
+  });
+
+  document.addEventListener("mousedown", (event) => {
+    if (!line.classList.contains("is-expanded") || line.contains(event.target)) return;
+    line.classList.remove("is-expanded");
+    requestAnimationFrame(syncOverflow);
+  });
+
+  new MutationObserver(() => requestAnimationFrame(syncOverflow)).observe(line, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
+  window.addEventListener("resize", syncOverflow);
+  requestAnimationFrame(syncOverflow);
+
+  return line;
 }
 
 function bindPicker(element, key, id, titleText, suggestions) {

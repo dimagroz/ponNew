@@ -1,7 +1,8 @@
 import "../../features/forms/quick-add.js";
-import "../../features/link-details/link-details.js";
+import "../../ui-components/link-details/link-details.js";
 import "../../features/link-list/link-records.js";
 import "../../features/ui-state/ui-state.js";
+import { createInfoPanel } from "../../ui-components/info/info.js";
 
 const EXTENSION_NAME = "PonNew";
 
@@ -12,13 +13,12 @@ const EXAMPLE_INFO_LINES = [
 ];
 
 const homeExtensionTitle = document.getElementById("home-extension-title");
+const homeHeader = document.querySelector(".home-header");
 const skipPartsToggle = document.getElementById("skip-parts-toggle");
 const skipPartsInput = document.getElementById("skip-parts-input");
 const filterButton = document.getElementById("filter-btn");
 const privateButton = document.getElementById("private-btn");
-const homeInfoPanel = document.getElementById("home-info-panel");
-const homeInfoCloseButton = document.getElementById("home-info-close-btn");
-const homeInfoList = document.getElementById("home-info-list");
+const homeSiteDetails = document.querySelector(".home-site-details");
 const homeLinkDetails = document.getElementById("home-link-details");
 
 let tabState = {};
@@ -43,15 +43,14 @@ async function init() {
 
   try {
     homeExtensionTitle.textContent = EXTENSION_NAME;
+    await initWarningPanel();
     initSkipPartsToggle();
     initFilterButton();
     initPrivateButton();
     initQuickAdd();
-    initInfoPanel();
+    await initInfoPanel();
     initHomeLinkDetails();
-    displayHomeInfoLines(EXAMPLE_INFO_LINES);
     await restoreSkipPartsToggle();
-    await restoreInfoPanel();
     await showCurrentTabDetails();
     await restoreHomeState();
   } finally {
@@ -77,17 +76,6 @@ async function restoreSkipPartsToggle() {
 
   if (window.LinkDetailsFeature) {
     LinkDetailsFeature.setSkipPartsEnabled(homeLinkDetails, skipParts);
-  }
-}
-
-async function restoreInfoPanel() {
-  if (!window.LinkRecords) {
-    return;
-  }
-
-  const response = await LinkRecords.send({ type: GET_INFO_DISMISSED });
-  if (response?.ok && response.data) {
-    homeInfoPanel.hidden = true;
   }
 }
 
@@ -152,11 +140,76 @@ async function refreshPrivateButton() {
   privateButton.title = isCurrent ? "Already in this extension's private window" : "";
 }
 
-function initInfoPanel() {
-  homeInfoCloseButton.addEventListener("click", () => {
-    homeInfoPanel.hidden = true;
-    onInfoPanelClose();
+//warning message code--------------------
+async function initWarningPanel() {
+  if (!window.LinkRecords) {
+    return;
+  }
+
+  const response = await LinkRecords.send({ type: LinkRecords.GET_ERRORS });
+  const warnings = response?.ok ? response.data : null;
+  const lines = warningLines(warnings?.lines);
+  if (!lines) {
+    return;
+  }
+
+  const warning = createInfoPanel({
+    title: warningTitle(warnings.count),
+    kind: "warning",
+    lines,
+    size: "max",
+    onClose: onWarningPanelClose,
   });
+  homeHeader.after(warning.element);
+}
+
+function warningTitle(count) {
+  const total = Number(count) || 0;
+  return total === 1 ? "1 warning" : `${total} warnings`;
+}
+
+function warningLines(errors) {
+  if (!Array.isArray(errors)) {
+    return null;
+  }
+
+  const lines = errors.map((line) => String(line ?? ""));
+  if (!lines.some((line) => line.trim())) return null;
+  return lines;
+}
+
+function onWarningPanelClose() {
+  if (!window.LinkRecords) {
+    return;
+  }
+
+  LinkRecords.send({ type: LinkRecords.CLEAR_ERRORS });
+}
+
+//-------------------------------
+
+async function initInfoPanel() {
+  if (await isInfoDismissed()) {
+    return;
+  }
+
+  const info = createInfoPanel({
+    title: "Info",
+    kind: "info",
+    lines: EXAMPLE_INFO_LINES,
+    size: "88px",
+    onClose: onInfoPanelClose,
+  });
+  homeSiteDetails.before(info.element);
+}
+
+async function isInfoDismissed() {
+  if (!window.LinkRecords) {
+    return false;
+  }
+
+  const response = await LinkRecords.send({ type: GET_INFO_DISMISSED });
+  return Boolean(response?.ok && response.data);
 }
 
 function initHomeLinkDetails() {
@@ -182,21 +235,6 @@ async function showCurrentTabDetails() {
 
   LinkDetailsFeature.render(homeLinkDetails, LinkRecords.toLinkDetails(form), {
     skipPartsEnabled: skipPartsInput.checked,
-  });
-}
-
-function displayHomeInfoLines(lines) {
-  homeInfoList.replaceChildren();
-
-  if (!Array.isArray(lines)) {
-    return;
-  }
-
-  lines.forEach((line) => {
-    const listItem = document.createElement("li");
-    listItem.className = "home-info-panel__item";
-    listItem.textContent = String(line);
-    homeInfoList.appendChild(listItem);
   });
 }
 

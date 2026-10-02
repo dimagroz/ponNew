@@ -31,6 +31,8 @@ async function unlockSession(password) {
 
 async function startSession() {
   await storage("set", LOGGED_ON_KEY, true);
+  await setLocalfromSyncPassword();
+  await removeLocalOnlyPassword();
   await syncAtLogin();
   await setActionPopupMain();
   

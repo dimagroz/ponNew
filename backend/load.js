@@ -29,6 +29,7 @@ importScripts(
   "sync-storage/sync-keys.js",
   "sync-storage/sync-pull.js",
   "sync-storage/sync-push.js",
+  "warnings.js",
   "sync-storage/sync-login.js",
   "sync-storage/sync-logoff.js",
   "password.js",
