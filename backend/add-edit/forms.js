@@ -1,16 +1,22 @@
 // Form writes go through here. Draft leftover is merged, then storage is updated.
 
 //for applying form and descarding its draft
-async function applyAddForm(form, toBack, remake = true) {
+async function applyAddForm(form, toBack, rechache = true) { //rename remake to rechache
   //throw--------------
   if (!form) throw new Error("Form is required");
   //--------------
-  const added = await addLink(draftToForm(form), toBack, remake);
-  if (added) await discardAddNewDraft(); //why discarding if not addedd?
+  const added = await addLink(draftToForm(form), toBack, rechache);
+  if (added) await discardAddNewDraft();
   return added;
 }
 
 //for removing a form and its draft if there
+async function applyHideForm(url, hidden) {
+  if (url == null || url === "") throw new Error("Form url is required");
+  const id = makeIDfromURL(url);
+  return hideLink(id, hidden);
+}
+
 async function applyRemoveForm(url) {
   const urls = Array.isArray(url) ? url : [url];
   //throw--------------
@@ -21,7 +27,7 @@ async function applyRemoveForm(url) {
   const ids = urls.map((item) => makeIDfromURL(item));
   await removeLinks(ids);
   const draft = await getEditingDraft();
-  if (draft && urls.some((item) => compareURLtoURL(draft.url, item))) await discardEditingDraft();
+  if (draft && urls.some((item) => item === draft.url)) await discardEditingDraft();//removed to id to check
 }
 
 async function applyEditingDraft(draft) { //can take blank

@@ -31,9 +31,6 @@ function formatForm(draft) {
 
   if (cleaned.url) form.url = cleaned.url;
 
-  const id = CleanInputs.cleanText(draft?.id);
-  if (id) form.id = id;
-
   if (cleaned.seeker) form.seeker = cleaned.seeker;
   return form;
 }

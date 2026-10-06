@@ -12,11 +12,14 @@ async function pushSettingsToLocal() {
 
 async function syncAtLogin() {
   await pushSettingsToLocal();
-  void syncUserData().then(() => remakeCache());
+  const openLogon = Boolean(await storage("get", LOGON_TIME_KEY));
+  if (openLogon) void warnOpenLogon();
+  await storage("set", LOGON_TIME_KEY, new Date().toISOString());
+  void syncUserData(openLogon).then(() => remakeCache());
   return true;
 }
 
-async function syncUserData() {
+async function syncUserData(keepLocal) {
   const meta = await syncStore("get", USER_DATA_META_KEY);
   if (!meta) return;
 
@@ -25,14 +28,14 @@ async function syncUserData() {
     void deleteSyncUserData();
     return false;
   }
-  await applySyncedLinks(unpacked);
+  await applySyncedLinks(unpacked, keepLocal);
   //might need rebuild names and cats(will do caching at the end)
   //await rebuildIndexes(); //see what this does, doesnt even exist
   return true;
 }
 
-async function applySyncedLinks(links) {
-  await clearAllLinks();
+async function applySyncedLinks(links, keepLocal) {
+  if (!keepLocal) await clearAllLinks();
   const toSet = {};
   for (const link of links) {
     delete link.url;

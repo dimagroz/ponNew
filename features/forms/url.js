@@ -35,11 +35,11 @@ function initAddUrl(urlUi, panel, valueBoxes, setPlaceholder) {
   let suppressUrlExpand = false;
 
   function typedUrl() {
-    return stripUrl(input.textContent);
+    return input.textContent.trim();
   }
 
   function placeholderUrl() {
-    return stripUrl(input.dataset.placeholder || "");
+    return (input.dataset.placeholder || "").trim();
   }
 
   function updateUrlLab(userEdited = false) {
@@ -53,8 +53,7 @@ function initAddUrl(urlUi, panel, valueBoxes, setPlaceholder) {
   }
 
   function urlId(url) {
-    if (!url) return "";
-    return typeof makeIDfromURL === "function" ? makeIDfromURL(url) : url;
+    return String(url ?? "").trim();
   }
 
   async function checkUrl() {
@@ -67,7 +66,7 @@ function initAddUrl(urlUi, panel, valueBoxes, setPlaceholder) {
     locked = false;
 
     if (id) {
-      const response = await sendBackgroundMessage({ type: IS_URL_ADDED, url: id });
+      const response = await sendBackgroundMessage({ type: IS_URL_ADDED, url: typedUrl() });
       locked = Boolean(response?.data);
     }
 
@@ -198,10 +197,9 @@ async function setCurrentTabPlaceholder(input) {
     return;
   }
 
-  const stripped = stripUrl(currentUrl);
   const added = await sendBackgroundMessage({
     type: IS_URL_ADDED,
-    url: typeof makeIDfromURL === "function" ? makeIDfromURL(currentUrl) : stripped,
+    url: currentUrl,
   });
 
   if (added?.data) {
@@ -209,7 +207,7 @@ async function setCurrentTabPlaceholder(input) {
     input.dataset.tabAdded = "true";
   } else {
     delete input.dataset.tabAdded;
-    input.dataset.placeholder = stripped;
+    input.dataset.placeholder = currentUrl;
   }
 
   syncUrlEmptyClass(input);

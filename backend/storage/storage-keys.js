@@ -3,12 +3,13 @@
 //
 // chrome.storage.local    lasting on this machine
 //   → also pushed to sync on log-off:  link objects, ids, settings
-//   → this machine only, never sync:   editing, addNewDraft, window ids
+//   → this machine only, never sync:   editing, addNewDraft, window ids, logonTime
 // chrome.storage.session  logged-on temp; gone on log-off / disable / Chrome restart
 //   names, categories, showAll, saveState, loggedOn, unlockHash, warnings
 //   warnings is a list of warning codes until login copies it here and deletes the sync copy
 // chrome.storage.sync     snapshot on login / log-off
 //   password is read/written with localStore / syncStore, not storage()
+//   lastSyncTime is the datetime of the last link snapshot while sync is on
 
 
 // Local keys
@@ -21,6 +22,7 @@ const SETTINGS_AUTOMATIC_KEY = "settingsAutomatic";
 const ADD_NEW_DRAFT_KEY = "addNewDraft";
 const EDITING_KEY = "editing";
 const PRIVATE_WINDOW_KEY = "privateWindowId";
+const LOGON_TIME_KEY = "logonTime";
 
 const LOCAL_KEYS = [
   IDS_KEY,
@@ -31,6 +33,7 @@ const LOCAL_KEYS = [
   ADD_NEW_DRAFT_KEY,
   EDITING_KEY,
   PRIVATE_WINDOW_KEY,
+  LOGON_TIME_KEY,
 ];
 
 // Session keys
@@ -55,13 +58,16 @@ const SESSION_KEYS = [
 
 // Sync keys
 
-//const SYNC_KEYS = [
-//];
+const LAST_SYNC_TIME_KEY = "lastSyncTime";
+
+const SYNC_KEYS = [
+  LAST_SYNC_TIME_KEY,
+];
 
 const AREA_BY_KEY = {
   ...Object.fromEntries(LOCAL_KEYS.map((key) => [key, "local"])),
   ...Object.fromEntries(SESSION_KEYS.map((key) => [key, "session"])),
-  //...Object.fromEntries(SYNC_KEYS.map((key) => [key, "sync"])),
+  ...Object.fromEntries(SYNC_KEYS.map((key) => [key, "sync"])),
 };
 
 // Helper functions

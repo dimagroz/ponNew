@@ -1,4 +1,4 @@
-// Shared input cleanup. Chips and form formatting both call this.
+// Input cleanup for stored drafts and forms.
 
 
 class CleanInputs {
@@ -50,4 +50,3 @@ class CleanInputs {
 
 }
 globalThis.CleanInputs = CleanInputs;
-

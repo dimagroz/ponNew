@@ -35,7 +35,7 @@ let openEditPanel = null;
 // that was just clicked is jarring, and the record is already gone as far as
 // the backend is concerned, so the next fetch will leave it out.
 function onHideToggle(detailsMap, isHidden) {
-  if (!window.LinkRecords || !detailsMap.id) {
+  if (!window.LinkRecords || !detailsMap.url) {
     return;
   }
 
@@ -43,7 +43,7 @@ function onHideToggle(detailsMap, isHidden) {
 
   return LinkRecords.send({
     type: LinkRecords.HIDE_FORM,
-    id: detailsMap.id,
+    url: detailsMap.url,
     hidden: isHidden,
   });
 }
@@ -298,7 +298,7 @@ async function openEditForDraft(linkItem) {
   if (!panel || !url || !window.LinkRecords) return;
 
   const draft = await LinkRecords.getEditingDraft();
-  if (!draft?.url || !compareURLtoURL(draft.url, url)) return;
+  if (!draft?.url || draft.url !== url) return;
 
   restoreToggles(panel, {
     content: true,
@@ -333,15 +333,15 @@ function flushHidden() {
 
   return Promise.all(
     hiddenPanels.map((panel) => {
-      const id = panel.detailsMap?.id;
+      const url = panel.detailsMap?.url;
 
-      if (!id) {
+      if (!url) {
         return Promise.resolve();
       }
 
       return LinkRecords.send({
         type: LinkRecords.HIDE_FORM,
-        id,
+        url,
         hidden: true,
       });
     })
@@ -400,12 +400,12 @@ async function closeOtherEditView(panel) {
 
   const draft = await LinkRecords.getEditingDraft();
   const nextUrl = panel?.detailsMap?.url;
-  if (!draft?.url || compareURLtoURL(draft.url, nextUrl)) return;
+  if (!draft?.url || draft.url === nextUrl) return;
   await LinkRecords.applyEditingDraft(draft);
 }
 
 async function saveEditedRecord(panel, detailsMap, notify) {
-  if (!window.LinkRecords || !panel.editFormApi || !detailsMap.id) {
+  if (!window.LinkRecords || !panel.editFormApi || !detailsMap.url) {
     return;
   }
 
@@ -415,7 +415,7 @@ async function saveEditedRecord(panel, detailsMap, notify) {
   refreshDetailsContent(panel, detailsMap);
   refreshRowText(panel, detailsMap, shown);
 
-  const response = await saveFormObj({ ...values, id: detailsMap.id });
+  const response = await saveFormObj({ ...values, url: detailsMap.url }, true); //why true here
   if (!response?.ok) {
     return;
   }
@@ -516,13 +516,13 @@ async function deleteRecord(panel, detailsMap) {
 }
 
 function getAddItemValues(detailsMap) {
-  return formatDraft({
+  return {
     url: formatValue(detailsMap.url) || "www.example.com",
     names: detailsMap.names,
     categories: detailsMap.categories,
     rating: extractRatingValue(detailsMap.rating),
     description: formatValue(detailsMap.description),
-  });
+  };
 }
 
 function extractRatingValue(value) {

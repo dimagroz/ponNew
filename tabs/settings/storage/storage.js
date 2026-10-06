@@ -129,7 +129,7 @@ async function onHideRowClick(row, form, hideButton) {
   const nextHidden = !form.hidden;
   const response = await LinkRecords.send({
     type: LinkRecords.HIDE_FORM,
-    id: form.id,
+    url: form.url,
     hidden: nextHidden,
   });
 

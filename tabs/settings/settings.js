@@ -434,11 +434,9 @@ async function onAddFileChosen(event) {
   const rejected = [];
 
   for (const raw of parsedForms) {
-    const form = formatForm(raw);
-    delete form.id;
-    const response = await saveFormObj(form);
+    const response = await saveFormObj(raw);
     if (response?.ok && response.data) added += 1;
-    else rejected.push(form.url || raw.url || "");
+    else rejected.push(raw.url || "");
   }
 
   if (added === 0 && rejected.length === 0) {

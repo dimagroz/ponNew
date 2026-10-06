@@ -40,9 +40,6 @@ function logDebug(...args) {
 }
 
 function normalizeLinkForCompare(url) {
-  if (typeof makeIDfromURL === "function") {
-    return makeIDfromURL(url);
-  }
   return stripLinkForCompare(url);
 }
 
@@ -169,7 +166,7 @@ function applyOpenTabState(linkItems, browserTabs) {
 
 function refreshOneOpenLink(oldUrl, newUrl) {
   const oldKey = normalizeLinkForCompare(oldUrl);
-  const nextUrl = typeof makeURLfromID === "function" ? makeURLfromID(newUrl) : newUrl;
+  const nextUrl = newUrl;
   if (!oldKey || !nextUrl) return;
 
   const linkItem = Array.from(document.querySelectorAll(".link-item")).find((item) => {

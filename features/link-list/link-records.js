@@ -55,23 +55,19 @@ function getEditingDraft() {
 function saveEditingDraft(draft) {
   return send({
     type: SAVE_EDITING_DRAFT,
-    draft: draft ? outgoingDraft(draft) : draft,
+    draft,
   });
 }
 
 function applyEditingDraft(draft) {
   return send({
     type: APPLY_EDITING_DRAFT,
-    draft: draft ? outgoingDraft(draft) : draft,
+    draft,
   });
 }
 
 function discardEditingDraft() {
   return send({ type: DISCARD_EDITING_DRAFT });
-}
-
-function outgoingDraft(draft) {
-  return typeof formatDraft === "function" ? formatDraft(draft) : draft;
 }
 
 function send(message) {
@@ -143,7 +139,6 @@ function toLinkDetails(form) {
   }
 
   return {
-    id: form.id,
     rating: form.rating ? `${form.rating} / 10` : "",
     description: form.description,
     names: dropPlaceholder(form.names),

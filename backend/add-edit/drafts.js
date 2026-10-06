@@ -43,7 +43,7 @@ async function getStoredDraft(key) {
 
 async function saveStoredDraft(key, draft) {
   if (!draft) throw new Error("Draft is required");
-  await storage("set", key, draft);
+  await storage("set", key, formatDraft(draft));
 }
 
 async function discardStoredDraft(key) {

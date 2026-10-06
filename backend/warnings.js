@@ -7,6 +7,7 @@
 const BLOCK_QUOTA_WARNING = "blockQ";
 const STORE_QUOTA_WARNING = "storeQ";
 const PASSWORD_REMOVE_WARNING = "passwordRemove";
+const OPEN_LOGON_WARNING = "openLogon";
 
 const WARNING_LINES = {
   [BLOCK_QUOTA_WARNING]: [
@@ -21,7 +22,18 @@ const WARNING_LINES = {
     "Password removed.",
     "\tNo password was found in sync.",
   ],
+  [OPEN_LOGON_WARNING]: [
+    "Log off did not finish.",
+    "\tLocal links were kept when synced data was applied.",
+  ],
 };
+
+async function warnOpenLogon() {
+  const codes = warningCodes(await storage("get", WARNINGS_KEY));
+  if (codes.includes(OPEN_LOGON_WARNING)) return;
+  codes.push(OPEN_LOGON_WARNING);
+  await storage("set", WARNINGS_KEY, codes);
+}
 
 async function warnPasswordRemoved() {
   await addWarning(PASSWORD_REMOVE_WARNING);

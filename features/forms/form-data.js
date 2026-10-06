@@ -16,10 +16,9 @@ function getFormObj(url) {
   );
 }
 
-function saveFormObj(form) {
-  const stored = formatForm(form);
-  const type = stored.id ? UPDATE_FORM : ADD_FORM;
-  return sendBackgroundMessage({ type, form: stored });
+function saveFormObj(form, update = false) {
+  const type = update ? UPDATE_FORM : ADD_FORM;
+  return sendBackgroundMessage({ type, form });
 }
 
 let chooseListsRequest = null;

@@ -138,9 +138,6 @@ async function openUrls(urls) {
 }
 
 function normalizeUrl(url) {
-  if (typeof makeURLfromID === "function") {
-    return makeURLfromID(url);
-  }
   return url;
 }
 
@@ -425,10 +422,6 @@ function urlsEqual(left, right) {
 
   if (left === right) {
     return true;
-  }
-
-  if (typeof compareURLtoURL === "function") {
-    return compareURLtoURL(left, right);
   }
 
   if (typeof LinkListFeature.normalizeLinkForCompare === "function") {

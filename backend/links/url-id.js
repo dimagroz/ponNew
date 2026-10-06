@@ -1,7 +1,5 @@
-// Turn a URL into a stored id, and a stored id back into a URL.
+// Stored id from a URL, and a URL from a stored id.
 // Site table is URL_SITES from url-sites.js.
-// will look over if problems
-
 
 const HTTPS_PREFIX = "https://";
 const HTTP_PREFIX = "http://";
@@ -17,6 +15,11 @@ function stripUrl(url) {
   if (url.includes("#")) url = url.substring(0, url.indexOf("#"));
   if (url.includes("&")) url = url.substring(0, url.indexOf("&"));
   return url;
+}
+
+function storedIdForUrl(url) {
+  if (url == null || url === "") throw new Error("Url is required");
+  return makeIDfromURL(url);
 }
 
 function makeIDfromURL(url) {
@@ -43,17 +46,6 @@ function makeURLfromID(id) {
   return HTTPS_PREFIX + path;
 }
 
-function compareURLtoID(url, id) {
-  const made = makeIDfromURL(url);
-  return Boolean(made) && made === id;
-}
-
-function compareURLtoURL(left, right) {
-  const a = makeIDfromURL(left);
-  const b = makeIDfromURL(right);
-  return Boolean(a) && a === b;
-}
-
 function isPackedId(url) {
   const space = url.indexOf(" ");
   if (space < 2 || url.charAt(0) !== PACKED_PREFIX) return false;
@@ -66,8 +58,6 @@ function siteKeyFromId(id) {
   if (key.charAt(0) === NO_HTTP_MARK) key = key.slice(1);
   return key;
 }
-
-// Helpers-----------------------------
 
 function idFromPath(path, noHttp) {
   const mark = noHttp ? NO_HTTP_MARK : "";

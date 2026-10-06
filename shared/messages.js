@@ -10,6 +10,7 @@ const REMOVE_FORM = "remove-form";
 const HIDE_FORM = "hide-form";
 const GET_CURRENT_URL = "get-current-url";
 const GET_FORM_BY_URL = "get-form-by-url";
+const GET_URL_ID = "get-url-id";
 const GET_CHOOSE_LISTS = "get-choose-lists";
 const GET_PICKED_FORMS = "get-picked-forms";
 const GET_STORAGE_FORMS = "get-storage-forms";

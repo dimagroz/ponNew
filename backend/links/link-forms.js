@@ -49,12 +49,16 @@ function toPopupForm(form) {
   //throw-------
   if (!form) throw new Error("no valid form provided");
   //-----------------------
-  const url = makeURLfromID(form.id);
-  const path = stripUrl(url);
+  replaceIdWithUrl(form);
+  const path = stripUrl(form.url);
   const dot = path.indexOf(".");
-  return {
-    ...form,
-    url,
-    siteName: dot >= 0 ? path.slice(0, dot) : path,
-  };
+  form.siteName = dot >= 0 ? path.slice(0, dot) : path;
+  return form;
+}
+
+function replaceIdWithUrl(form) {
+  if (!form) throw new Error("no valid form provided");
+  form.url = makeURLfromID(form.id);
+  delete form.id;
+  return form;
 }

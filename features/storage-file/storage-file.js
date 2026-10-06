@@ -26,7 +26,7 @@ function encode(forms) {
 
 function encodeForm(form) {
   const lines = [];
-  const url = stripUrl(typeof makeURLfromID === "function" ? makeURLfromID(form?.url ?? form?.link) : String(form?.url ?? form?.link ?? ""));
+  const url = String(form?.url ?? form?.link ?? "").trim();
 
   if (url) {
     lines.push(`url: ${url}`);
@@ -126,7 +126,7 @@ function parse(fileText) {
 function applyParsedField(form, field, value) {
   ({
     url: () => {
-      form.url = makeURLfromID(value);
+      form.url = value;
     },
     names: () => {
       form.names = value;

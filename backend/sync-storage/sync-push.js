@@ -11,14 +11,13 @@ async function packUserData() {
   const blocks = splitIntoBlocks(fullString);
   const blockCount = Object.keys(blocks).length;
   if (blockCount > SYNC_MAX_BLOCKS) {
-    return { ok: false, reason: "store", blockCount, limit: SYNC_MAX_BLOCKS };
+    return {reason: "store", blockCount, limit: SYNC_MAX_BLOCKS };
   }
   return {
     
     blocks,
     checksum,
     blockCount
-    //ok: true,
     //characterCount: fullString.length,
   };
 }
@@ -35,17 +34,16 @@ async function writePackedUserData(packed) {
     ...packed.blocks,
     ...nullBlocks(packed.blockCount),
   });
-  if (!written.ok) return written;
-  return { ok: true };
+  return true;
 }
 
 async function deleteSyncUserData() {
-  return syncStore("set", {
+  const cleared = await syncStore("set", {
     [USER_DATA_META_KEY]: null,
     ...nullBlocks(0),
   });
+  return true;
 }
-
 // Helper functions
 
 async function serializeUserData() {

@@ -30,21 +30,19 @@ class ChipMenu {
   }
 
   addChip(label) {
-    const trimmed = CleanInputs.cleanLabel(label);
-
-    if (!trimmed || this.chosenLabels.has(trimmed)) {
+    if (!label || this.chosenLabels.has(label)) {
       return;
     }
 
-    this.chosenLabels.add(trimmed);
+    this.chosenLabels.add(label);
 
     const chip = document.createElement("button");
     chip.className = "field-picker__chip";
     chip.type = "button";
-    chip.textContent = trimmed;
+    chip.textContent = label;
     chip.title = "Remove";
     chip.addEventListener("click", () => {
-      this.chosenLabels.delete(trimmed);
+      this.chosenLabels.delete(label);
       chip.remove();
       this.syncMenu();
       this.field.focus();
@@ -53,14 +51,21 @@ class ChipMenu {
     this.chosenBox.appendChild(chip);
   }
 
-  commitTypedLabels() {
-    const typed = CleanInputs.cleanText(this.field.textContent);
+  typedWords() {
+    return String(this.field.textContent)
+      .split(",")
+      .map((word) => word.trim())
+      .filter(Boolean);
+  }
 
-    if (!typed) {
+  commitTypedLabels() {
+    const labels = this.typedWords();
+
+    if (!labels.length) { //0 is false
       return false;
     }
 
-    CleanInputs.parseString(typed).forEach((label) => this.addChip(label));
+    labels.forEach((label) => this.addChip(label));
     this.field.textContent = "";
     this.syncMenu();
     return true;
@@ -134,7 +139,7 @@ class ChipMenu {
   }
 
   setSuggestions(labels) {
-    this.suggestions = CleanInputs.cleanLabels(labels);
+    this.suggestions = Array.isArray(labels) ? labels : [];
     this.menu.replaceChildren();
 
     this.suggestions.forEach((label) => {
@@ -177,7 +182,9 @@ class ChipMenu {
     this.chosenBox.replaceChildren();
     this.field.textContent = "";
 
-    CleanInputs.cleanLabels(value).forEach((label) => this.addChip(label));
+    if (Array.isArray(value)) {
+      value.forEach((label) => this.addChip(label));
+    }
 
     if (typed != null) {
       this.field.textContent = String(typed);
