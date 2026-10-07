@@ -1,23 +1,31 @@
-import { createSharedFormPanel } from "../../ui-components/shared-form-panel/shared-form-panel.js";
-import { createSaveStatus, showSaveStatus } from "../../features/forms/form-status.js";
-import { createUrlValue, initAddUrl } from "../../features/forms/url.js";
-import { populatePanel, clearPanel, makeFormObj, initFormEnter } from "../../features/forms/form-ui.js";
-import { getDraftObj, saveDraftObj, saveFormObj } from "../../features/forms/form-data.js";
-import { UiState } from "../../features/ui-state/ui-state.js";
+import { createSharedFormPanel } from "../../../ui-components/shared-form-panel/shared-form-panel.js";
+import { createSaveStatus, showSaveStatus } from "../../../features/forms/form-status.js";
+import { createUrlValue, initAddUrl } from "../../../features/forms/url.js";
+import { populatePanel, clearPanel, makeFormObj, initFormEnter } from "../../../features/forms/form-ui.js";
+import { getDraftObj, saveDraftObj, saveFormObj } from "../../../features/forms/form-data.js";
+import { UiState } from "../../../features/ui-state/ui-state.js";
+
+const SETTINGS_VIEW = "ponnew-settings-view";
 
 let tabState = {}; //for savestate for child class
 let addNewForm = null;
 let keepDraftCleared = false; //why
 
 async function onOpenSaveState() {
-  tabState = window.parent?.saveState?.AddNew ?? {}; //leaves it blank
+  tabState = window.parent?.saveState?.Settings?.addNew ?? {};
   await onOpenDraft();
 }
 
 async function onCloseSaveState() {
   await onCloseDraft();
-  tabState.scroll = document.scrollingElement?.scrollTop ?? 0; //null or undefined
-  return tabState;
+  const settings = window.parent?.saveState?.Settings ?? {};
+  return {
+    ...settings,
+    open: "addNew",
+    addNew: {
+      scroll: document.scrollingElement?.scrollTop ?? 0,
+    },
+  };
 }
 
 UiState.onSaveClose(onCloseSaveState);
@@ -26,11 +34,24 @@ init();
 
 async function init() {
   try {
+    document.getElementById("add-new-back-btn").addEventListener("click", onBackClick);
     await onOpenSaveState();
     UiState.restoreScroll(tabState);
   } finally {
     UiState.reveal();
   }
+}
+
+async function onBackClick() {
+  await onCloseDraft();
+  if (window.parent?.saveState?.Settings) {
+    window.parent.saveState.Settings.open = "settings";
+    window.parent.saveState.Settings.addNew = {
+      scroll: document.scrollingElement?.scrollTop ?? 0,
+    };
+  }
+
+  window.parent.postMessage({ type: SETTINGS_VIEW, view: "settings" }, "*");
 }
 
 function onOpenDraft() {

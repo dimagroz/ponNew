@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>html{opacity:0;overflow-anchor:none}</style>
-    <script src="../../features/ui-state/manual-scroll.js"></script>
+    <script src="../../../features/ui-state/manual-scroll.js"></script>
     <title>Settings</title>
     <link rel="stylesheet" href="settings.css" />
   </head>
@@ -62,10 +62,7 @@
         <div class="settings-actions settings-actions--row">
           <button id="view-storage-btn" class="settings-action-btn" type="button">View</button>
           <button id="save-storage-btn" class="settings-action-btn" type="button">Save</button>
-          <button id="add-file-btn" class="settings-action-btn" type="button">Add File</button>
-          <input id="add-file-input" class="settings-file-input" type="file" accept=".txt,text/plain" />
         </div>
-        <p id="storage-file-status" class="settings-file-status" hidden></p>
         <label class="settings-toggle" id="sync-storage-toggle">
           <input id="sync-storage-input" class="settings-toggle__input" type="checkbox" />
           <span class="settings-toggle__switch" aria-hidden="true">
@@ -73,6 +70,16 @@
           </span>
           <span class="settings-toggle__label">Sync Storage</span>
         </label>
+      </section>
+
+      <section class="settings-section" aria-labelledby="settings-add-links-heading">
+        <h2 id="settings-add-links-heading" class="settings-section__title">Add Links</h2>
+        <div class="settings-actions settings-actions--row">
+          <button id="add-new-btn" class="settings-action-btn" type="button">Add New</button>
+          <button id="add-file-btn" class="settings-action-btn" type="button">Add File</button>
+          <input id="add-file-input" class="settings-file-input" type="file" accept=".txt,text/plain" />
+        </div>
+        <p id="storage-file-status" class="settings-file-status" hidden></p>
       </section>
 
       <section class="settings-section" aria-labelledby="settings-security-heading">
@@ -169,9 +176,9 @@
       </div>
     </section>
 
-    <script src="../../shared/messages.js"></script>
-    <script src="../../front-shared/url-converter.js"></script>
-    <script src="../../front-shared/send-background.js"></script>
+    <script src="../../../shared/messages.js"></script>
+    <script src="../../../front-shared/url-converter.js"></script>
+    <script src="../../../front-shared/send-background.js"></script>
     <script type="module" src="settings.js"></script>
   </body>
 </html>

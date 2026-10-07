@@ -24,13 +24,13 @@ function defaultSaveState() {
         categories: [],
       },
     },
-    AddNew: {
-      scroll: 0,
-    },
     Settings: {
       open: "settings",
       scroll: 0,
       storage: {
+        scroll: 0,
+      },
+      addNew: {
         scroll: 0,
       },
     },

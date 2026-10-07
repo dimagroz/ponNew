@@ -13,6 +13,21 @@ body {
   padding: 8px 10px;
 }
 
+.add-new-back {
+  margin-bottom: 12px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #111827;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.add-new-back:hover {
+  background: #f3f4f6;
+}
+
 .add-item-panel {
   display: grid;
   gap: 6px;

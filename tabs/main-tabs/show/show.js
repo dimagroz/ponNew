@@ -1,10 +1,10 @@
-import "../../features/link-list/link-records.js";
-import "../../features/ui-state/frame-swap.js";
-import "../../features/ui-state/ui-state.js";
+import "../../../features/link-list/link-records.js";
+import "../../../features/ui-state/frame-swap.js";
+import "../../../features/ui-state/ui-state.js";
 
 const SHOW_VIEW_TO_FILE = {
-  show_all: "show-all/show-all.html",
-  choose: "choose/choose.html",
+  show_all: "../../other-tabs/show-all/show-all.html",
+  choose: "../../other-tabs/choose/choose.html",
 };
 
 const OPEN_TO_SHOW_VIEW = {

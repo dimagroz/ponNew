@@ -1,7 +1,7 @@
-import { saveFormObj } from "../../features/forms/form-data.js";
-import "../../features/link-list/link-records.js";
-import "../../features/storage-file/storage-file.js";
-import "../../features/ui-state/ui-state.js";
+import { saveFormObj } from "../../../features/forms/form-data.js";
+import "../../../features/link-list/link-records.js";
+import "../../../features/storage-file/storage-file.js";
+import "../../../features/ui-state/ui-state.js";
 
 const SETTINGS_VIEW = "ponnew-settings-view";
 const POPUP_SIZE = "ponnew-set-popup-size";
@@ -33,6 +33,7 @@ const updateRedirectToggle = document.getElementById("update-redirect-toggle");
 const updateRedirectInput = document.getElementById("update-redirect-input");
 const viewStorageButton = document.getElementById("view-storage-btn");
 const saveStorageButton = document.getElementById("save-storage-btn");
+const addNewButton = document.getElementById("add-new-btn");
 const addFileButton = document.getElementById("add-file-btn");
 const addFileInput = document.getElementById("add-file-input");
 const storageFileStatus = document.getElementById("storage-file-status");
@@ -159,6 +160,7 @@ function setFilterModeWord(mode) {
 function initStorageButtons() {
   viewStorageButton.addEventListener("click", onViewStorageClick);
   saveStorageButton.addEventListener("click", onSaveStorageClick);
+  addNewButton.addEventListener("click", onAddNewClick);
   addFileButton.addEventListener("click", () => addFileInput.click());
   addFileInput.addEventListener("change", onAddFileChosen);
 }
@@ -396,6 +398,15 @@ function onViewStorageClick() {
   }
 
   window.parent.postMessage({ type: SETTINGS_VIEW, view: "storage" }, "*");
+}
+
+function onAddNewClick() {
+  if (window.parent?.saveState?.Settings) {
+    window.parent.saveState.Settings.scroll = document.scrollingElement?.scrollTop ?? 0;
+    window.parent.saveState.Settings.open = "addNew";
+  }
+
+  window.parent.postMessage({ type: SETTINGS_VIEW, view: "addNew" }, "*");
 }
 
 async function onSaveStorageClick() {

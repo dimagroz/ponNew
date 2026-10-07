@@ -1,8 +1,8 @@
-import "../../features/forms/quick-add.js";
-import "../../ui-components/link-details/link-details.js";
-import "../../features/link-list/link-records.js";
-import "../../features/ui-state/ui-state.js";
-import { createInfoPanel } from "../../ui-components/info/info.js";
+import "../../../features/forms/quick-add.js";
+import "../../../ui-components/link-details/link-details.js";
+import "../../../features/link-list/link-records.js";
+import "../../../features/ui-state/ui-state.js";
+import { createInfoPanel } from "../../../ui-components/info/info.js";
 
 const EXTENSION_NAME = "PonNew";
 

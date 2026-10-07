@@ -155,6 +155,6 @@ function showEmptyMessage(isEmpty) {
   emptyMessage = document.createElement("p");
   emptyMessage.id = "link-list-empty";
   emptyMessage.className = "link-list-empty";
-  emptyMessage.textContent = "No links saved yet. Add one from the Add New tab.";
+  emptyMessage.textContent = "No links saved yet. Add one from Add Links in Settings.";
   linkList.insertAdjacentElement("afterend", emptyMessage);
 }

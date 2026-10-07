@@ -16,7 +16,7 @@ function setQuickAddState(isSaved) {
   const button = quickAddButton();
   if (!button) return;
 
-  button.textContent = isSaved ? "(added)" : "(quick add)";
+  button.textContent = isSaved ? "(added)" : "Add Tab";
   button.disabled = isSaved;
   button.classList.toggle("is-added", isSaved);
 }

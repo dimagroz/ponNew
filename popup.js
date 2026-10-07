@@ -2,29 +2,29 @@ import "./features/ui-state/frame-swap.js";
 import "./features/ui-state/ui-state.js";
 
 const TAB_TO_FILE = {
-  home: "tabs/home/home.html",
-  show: "tabs/show/show.html",
-  add_new: "tabs/add-new/add-new.html",
-  settings: "tabs/settings/settings.html",
+  home: "tabs/main-tabs/home/home.html",
+  show: "tabs/main-tabs/show/show.html",
+  settings: "tabs/main-tabs/settings/settings.html",
 };
 
 const OPEN_TO_TAB = {
   home: "home",
   show: "show",
-  AddNew: "add_new",
   Settings: "settings",
 };
 
 const TAB_ID_TO_OPEN = {
   home: "home",
   show: "show",
-  add_new: "AddNew",
   settings: "Settings",
 };
 
 const POPUP_SIZE = "ponnew-set-popup-size";
 const SETTINGS_VIEW = "ponnew-settings-view";
-const SETTINGS_STORAGE_FILE = "tabs/settings/storage/storage.html";
+const SETTINGS_VIEW_FILE = {
+  storage: "tabs/other-tabs/view/storage.html",
+  addNew: "tabs/other-tabs/add-new/add-new.html",
+};
 const POPUP_SIZE_STORAGE_KEY = "ponnew-popup-size";
 
 let tabFrame = document.getElementById("tab-frame");
@@ -98,18 +98,12 @@ async function initPopup() {
 
 async function onTabButtonClick(event) {
   const tabId = event.currentTarget.dataset.tabId;
+  if (tabId === activeTabId) return;
+
   await flushOpenEditInFrame();
-
-  const nextTabId = tabId === activeTabId ? "home" : tabId;
   await collectOpenTab();
-  if (saveState) saveState.open = TAB_ID_TO_OPEN[nextTabId];
-
-  if (nextTabId === "home") {
-    showHome();
-    return;
-  }
-
-  showTab(nextTabId);
+  if (saveState) saveState.open = TAB_ID_TO_OPEN[tabId];
+  showTab(tabId);
 }
 
 function applyStoredPopupSize() {
@@ -270,11 +264,6 @@ async function onOpenSaveState() {
   saveState = response?.ok && response.data ? response.data : null;
 
   const tabId = OPEN_TO_TAB[saveState?.open] || "home";
-  if (tabId === "home") {
-    showHome();
-    return;
-  }
-
   showTab(tabId, {
     settingsView: tabId === "settings" ? saveState?.Settings?.open : undefined,
   });
@@ -319,12 +308,6 @@ function setActiveTabButton(tabId) {
   });
 }
 
-function showHome() {
-  activeTabId = "home";
-  setActiveTabButton(null);
-  setTabFrameSrc(TAB_TO_FILE.home);
-}
-
 function showTab(tabId, options = {}) {
   const tabFilePath = TAB_TO_FILE[tabId];
   if (!tabFilePath) {
@@ -333,15 +316,12 @@ function showTab(tabId, options = {}) {
 
   activeTabId = tabId;
   setActiveTabButton(tabId);
-  setTabFrameSrc(
-    tabId === "settings" && options.settingsView === "storage"
-      ? SETTINGS_STORAGE_FILE
-      : tabFilePath
-  );
+  const settingsFile = SETTINGS_VIEW_FILE[options.settingsView];
+  setTabFrameSrc(tabId === "settings" && settingsFile ? settingsFile : tabFilePath);
 }
 
 function syncActiveTabButton() {
-  setActiveTabButton(activeTabId === "home" ? null : activeTabId);
+  setActiveTabButton(activeTabId);
 }
 
 function setTabFrameSrc(src) {
