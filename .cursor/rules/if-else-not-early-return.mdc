@@ -1,0 +1,32 @@
+---
+description: Use if/else for control flow instead of a chain of early returns
+alwaysApply: true
+---
+
+# If / else, not a pile of returns
+
+Write the decision as `if` / `else`. Do not bail out of a function with a stack of guard `return`s.
+
+Returning the function's result is fine. `chrome.runtime.onMessage` still returns `true` so the async reply is delivered. A missing required argument still throws.
+
+```js
+// BAD
+if (idleState === "idle") {
+  closeOpenPopups();
+  return;
+}
+if (idleState !== "locked") return;
+if (!(await isLoggedOn())) {
+  closeOpenPopups();
+  return;
+}
+await logOffFromPopup();
+
+// GOOD
+if (idleState === "idle") {
+  closeOpenPopups();
+} else if (idleState === "locked") {
+  if (await isLoggedOn()) await logOffFromPopup();
+  else closeOpenPopups();
+}
+```

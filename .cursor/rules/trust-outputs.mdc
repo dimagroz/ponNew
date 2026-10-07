@@ -1,0 +1,19 @@
+---
+description: Assume outputs already have the right shape
+alwaysApply: true
+---
+
+# Trust outputs
+
+A returned value is already the right shape. Do not check outputs with `Array.isArray`, null tests, or similar guards.
+
+A getter may return `null` when nothing is stored.
+
+```js
+// BAD
+if (!Array.isArray(names)) return false;
+const saved = new Set(names);
+
+// GOOD
+const saved = new Set(names);
+```

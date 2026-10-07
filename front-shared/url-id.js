@@ -1,4 +1,4 @@
-// Front-end URL helpers. The stored id for a URL comes from the backend.
+// Stored id for a URL, and compares that use it. The id comes from the backend.
 
 async function idForUrl(url) {
   const response = await sendBackgroundMessage({ type: GET_URL_ID, url });

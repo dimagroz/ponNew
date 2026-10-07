@@ -1,3 +1,5 @@
+//Used to detect cycle checks if asked for or needed
+
 const fs = require("fs");
 const path = require("path");
 

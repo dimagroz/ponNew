@@ -5,7 +5,7 @@ initPasswordPage();
 async function initPasswordPage() {
   const session = await sendBackgroundMessage({ type: SESSION_START });
   if (!(session?.data?.hasPassword && !session.data.loggedOn)) {
-    window.location.replace("popup.html");
+    window.location.replace("../main-popup/main.html");
     return;
   }
 
@@ -44,7 +44,7 @@ function tryUnlock() {
     void chrome.runtime.lastError;
 
     if (response?.ok && response.data) {
-      window.location.replace("popup.html");
+      window.location.replace("../main-popup/main.html");
     }
   });
 }

@@ -1,3 +1,6 @@
+# These are old recomindations that were given at start of extension. 
+# Ignore this file unless asked for specifically
+
 # Backend recommendations
 
 Revisit at the end, after the rest of the product is in. Written when version 1 storage was first copied into PonNew. The form-per-link shape (`link`, `pons`, `cats`, `rating`, `comment`, `hideForm`, `seeker`) is still the right product model. These notes are about the storage machinery around it.

@@ -1,0 +1,19 @@
+---
+description: Throw only when an input is bad
+globs: backend/**/*.js
+alwaysApply: false
+---
+
+# Throw for bad inputs
+
+Throw only when an input is bad: a required argument was omitted, or the value is unknown. Do not `return false` or `return null` for that.
+
+`false` is only for a correctly invoked action that could not finish.
+
+```js
+// BAD — missing input treated as a normal no-op
+if (!kind) return false;
+
+// GOOD
+if (!kind) throw new Error("Unknown draft kind");
+```

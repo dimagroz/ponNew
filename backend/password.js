@@ -54,15 +54,15 @@ async function setActionPopupFromPassword() {
 
 async function setActionPopupMain() { 
   const { popup } = await chrome.action.getPopup({}); 
-  if (popup !== "popup.html") { 
-    await chrome.action.setPopup({ popup: "popup.html" }); 
+  if (popup !== "main-popup/main.html") { 
+    await chrome.action.setPopup({ popup: "main-popup/main.html" }); 
   } 
 }
 
 async function setActionPopupPassword() { 
   const { popup } = await chrome.action.getPopup({}); 
-  if (popup !== "password.html") { 
-    await chrome.action.setPopup({ popup: "password.html"}); 
+  if (popup !== "password-popup/password.html") { 
+    await chrome.action.setPopup({ popup: "password-popup/password.html"}); 
   } 
 }
 

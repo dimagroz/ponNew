@@ -1,4 +1,4 @@
-// Login: syncAtLogin still awaits pushSettingsToLocal then kicks syncUserData.
+// Login: a leftover logon time skips the settings pull, then syncUserData runs.
 // Popup/unlock do not wait for syncAtLogin before showing UI.
 //come back and review
 
@@ -11,9 +11,9 @@ async function pushSettingsToLocal() {
 }
 
 async function syncAtLogin() {
-  await pushSettingsToLocal();
   const openLogon = Boolean(await storage("get", LOGON_TIME_KEY));
   if (openLogon) void warnOpenLogon();
+  else await pushSettingsToLocal();
   await storage("set", LOGON_TIME_KEY, new Date().toISOString());
   void syncUserData(openLogon).then(() => remakeCache());
   return true;

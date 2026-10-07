@@ -24,6 +24,6 @@
     }
   ],
   "action": {
-    "default_popup": "password.html"
+    "default_popup": "password-popup/password.html"
   }
 }
