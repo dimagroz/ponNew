@@ -18,6 +18,7 @@ const IMPORT_FORMS = "import-forms";
 const CLEAR_LINK_DATA = "clear-link-data";
 const GET_UI_STATE = "get-ui-state";
 const SAVE_STATE = "save-state";
+const SET_SCROLL_POS = "set-scroll-pos";
 const CLEAR_UI_STATE = "clear-ui-state";
 const GET_USER_SETTINGS = "get-user-settings";
 const SET_USER_SETTING = "set-user-setting";

@@ -1,4 +1,5 @@
-// Popup UI snapshot in session (open tab, scroll, which row is expanded).
+// Popup UI snapshot in session (open tab, which row is expanded).
+// Scroll for pons, cats, choose, and show all lives in scrollPos.
 // Editing / Add New drafts live in add-edit/drafts.js, not here.
 // Lasting toggles (infoDismissed, sortMode, …) live in settings.js.
 

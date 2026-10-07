@@ -38,13 +38,6 @@ async function setIndexes(names, categories) {
   });
 }
 
-async function remakeCache() {
-  await rebuildIndexes();
-  const sortMode = (await getSettings()).sortMode;
-  const forms = await buildVisiblePopupForms(sortMode);
-  await storage("set", SHOW_ALL_KEY, { sortMode, forms });
-}
-
 async function getNameList() {
   const { names } = await getIndexes();
   return sortedIndexLabels(names);

@@ -35,13 +35,27 @@ async function syncUserData(keepLocal) {
 }
 
 async function applySyncedLinks(links, keepLocal) {
-  if (!keepLocal) await clearAllLinks();
   const toSet = {};
   for (const link of links) {
-    delete link.url;
     toSet[link.id] = link;
   }
-  toSet[IDS_KEY] = Object.keys(toSet);
+
+  if (keepLocal) {
+    toSet[IDS_KEY] = await mergeSyncedIds(toSet);
+  } 
+  else {
+    await clearAllLinks();
+    toSet[IDS_KEY] = Object.keys(toSet);
+  }
+
   await storage("set", toSet);
   return true;
+}
+
+async function mergeSyncedIds(toSet) {
+  const ids = await getIds();
+  for (const id of Object.keys(toSet)) {
+    if (!ids.includes(id)) ids.push(id);
+  }
+  return ids;
 }

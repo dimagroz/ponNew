@@ -11,20 +11,21 @@ const OPEN_LOGON_WARNING = "openLogon";
 
 const WARNING_LINES = {
   [BLOCK_QUOTA_WARNING]: [
-    "Sync is turned off.",
-    "\tA sync block was too big to save.",
+    "Last sync attempt failed.",
+    "Sync is now turned off.",
+    "\tEmojis dont sync well",
   ],
   [STORE_QUOTA_WARNING]: [
-    "Sync is turned off.",
-    "\tToo many sync blocks, or sync storage is full. Data was not saved to sync.",
+    "Last sync attempt failed.",
+    "Sync is now turned off.",
+    "\tToo much data to sync",
   ],
   [PASSWORD_REMOVE_WARNING]: [
     "Password removed.",
-    "\tNo password was found in sync.",
+    "\tSet a password if needed",
   ],
   [OPEN_LOGON_WARNING]: [
-    "Log off did not finish.",
-    "\tLocal links were kept when synced data was applied.",
+    "Last sync attempt failed.",
   ],
 };
 

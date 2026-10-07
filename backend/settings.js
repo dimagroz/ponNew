@@ -128,7 +128,11 @@ async function setSetting(key, value, bunch) {
   const next = bunch === "main"
     ? normalizeSettings({ [key]: value }, current)
     : { ...current, [key]: value };
-  return setSettings(next, bunch);
+  await setSettings(next, bunch);
+  if (key === "sortMode" && current.sortMode !== next.sortMode) {
+    await remakeCache(["showAll", "choose"]);
+  }
+  return next;
 }
 
 async function seedDefaultSettings(bunch) {

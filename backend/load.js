@@ -15,6 +15,7 @@ importScripts(
   "links/link-write.js",
   "links/link-query.js",
   "links/link-forms.js",
+  "links/link-cache.js",
   "settings.js",
   "add-edit/drafts.js",
   "add-edit/forms.js",

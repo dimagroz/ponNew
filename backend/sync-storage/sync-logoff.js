@@ -90,7 +90,7 @@ function quotaWarning(result) {
   return null;
 }
 
-async function pushSettingsToSync(settingsKeys) {
+async function pushSettingsToSync() {
   const stored = await storage("get", settingsKeys());
   if (Object.keys(stored).length) await syncStore("set", stored); //review
   return true

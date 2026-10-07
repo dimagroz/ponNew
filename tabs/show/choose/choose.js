@@ -31,14 +31,19 @@ async function onOpenSaveState() {
       LinkListFeature.expandByUrl(expandedUrl);
     }
   }
-
-  if (window.UiState) UiState.restoreScroll(tabState);
 }
 
 async function onCloseSaveState() {
   await window.LinkDetailsFeature?.saveDraftIfOpen?.();
+  await LinkRecords.send({
+    type: LinkRecords.SET_SCROLL_POS,
+    scroll: {
+      pons: namesList.scrollTop,
+      cats: categoriesList.scrollTop,
+      choose: document.scrollingElement?.scrollTop ?? 0,
+    },
+  });
   return {
-    scroll: document.scrollingElement?.scrollTop ?? 0,
     showchecked: !pickedLinksSection.hidden,
     names: getCheckedLabels(namesList),
     categories: getCheckedLabels(categoriesList),
@@ -130,7 +135,11 @@ async function loadChooseLists() {
   const response = await LinkRecords.send({ type: LinkRecords.GET_CHOOSE_LISTS });
   const lists = response?.ok ? response.data : null;
 
-  displayChooseLists(lists?.categories ?? [], lists?.names ?? []);
+  displayChooseLists(lists?.categories?.list ?? [], lists?.names?.list ?? []);
+  if (lists) {
+    categoriesList.scrollTop = lists.categories.scroll;
+    namesList.scrollTop = lists.names.scroll;
+  }
   updateShowPickedEnabled();
   await onOpenSaveState();
 }
@@ -225,7 +234,8 @@ async function showPickedLinks({ scrollToTitle }) {
     return;
   }
 
-  const groups = response?.ok ? response.data ?? [] : [];
+  const picked = response?.ok ? response.data : null;
+  const groups = picked ? picked.list : [];
 
   pickedLinksSection.hidden = false;
   displayPickedGroups(groups);
@@ -236,6 +246,10 @@ async function showPickedLinks({ scrollToTitle }) {
 
   if (scrollToTitle) {
     pickedLinksTitle.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else if (picked?.scroll === -1) {
+    pickedLinksTitle.scrollIntoView({ block: "start" });
+  } else if (picked) {
+    UiState.restoreScroll({ scroll: picked.scroll });
   }
 }
 

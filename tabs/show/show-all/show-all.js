@@ -7,14 +7,10 @@ const SHOW_SORT = "ponnew-show-sort";
 
 const linkList = document.getElementById("link-list");
 
-let tabState = {};
-
 async function onOpenSaveState() {
   if (didRestoreShowAll || !window.UiState) return;
 
   didRestoreShowAll = true;
-  tabState = window.parent?.tabState?.showAll ?? {};
-  UiState.restoreScroll(tabState);
 
   const expandedUrl = window.parent?.tabState?.expandedUrl ?? "";
   if (!expandedUrl || !window.LinkListFeature) return;
@@ -23,9 +19,13 @@ async function onOpenSaveState() {
 
 async function onCloseSaveState() {
   await window.LinkDetailsFeature?.saveDraftIfOpen?.();
-  return {
-    scroll: document.scrollingElement?.scrollTop ?? 0,
-  };
+  await LinkRecords.send({
+    type: LinkRecords.SET_SCROLL_POS,
+    scroll: {
+      showAll: document.scrollingElement?.scrollTop ?? 0,
+    },
+  });
+  return {};
 }
 
 window.UiState?.onSaveClose(onCloseSaveState);
@@ -110,7 +110,8 @@ async function loadAndDisplayForms() {
     return;
   }
 
-  const forms = response?.ok ? response.data ?? [] : [];
+  const payload = response?.ok ? response.data : null;
+  const forms = payload ? payload.list : [];
 
   formsByUrl = new Map(forms.map((form) => [form.url, form]));
 
@@ -118,6 +119,8 @@ async function loadAndDisplayForms() {
     onRemoveClick: onLinkRemoveClick,
     getLinkDetails: (itemData) => LinkRecords.toLinkDetails(formsByUrl.get(itemData.url)),
   });
+
+  if (payload) UiState.restoreScroll({ scroll: payload.scroll });
 
   if (expandedUrl) {
     LinkListFeature.expandByUrl(expandedUrl);

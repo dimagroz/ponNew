@@ -19,6 +19,7 @@ const BACKEND_HANDLERS = {
   [CLEAR_LINK_DATA]: () => clearAllLinks(),
   [GET_UI_STATE]: () => getSaveState(),
   [SAVE_STATE]: (message) => setSaveState(message.state),
+  [SET_SCROLL_POS]: (message) => setScrollPos(message.scroll),
   [CLEAR_UI_STATE]: () => clearSaveState(),
   [GET_USER_SETTINGS]: (message) => getUserSettingsFromMessage(message),
   [SET_USER_SETTING]: setUserSettingFromMessage,

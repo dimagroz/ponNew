@@ -7,7 +7,7 @@ function getDraftObj(kind) {
 
 function saveDraftObj(kind, draft) {
   const type = kind === "editing" ? SAVE_EDITING_DRAFT : SAVE_ADD_NEW_DRAFT;
-  return sendBackgroundMessage({ type, draft: formatDraft(draft) });
+  return sendBackgroundMessage({ type, draft: draft});
 }
 
 function getFormObj(url) {
@@ -29,8 +29,8 @@ function loadFieldSuggestions() {
   }
 
   return chooseListsRequest.then((response) => ({
-    names: response.data.names,
-    categories: response.data.categories,
+    names: response.data.names.list,
+    categories: response.data.categories.list,
   }));
 }
 
