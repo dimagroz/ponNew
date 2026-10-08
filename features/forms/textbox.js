@@ -12,6 +12,18 @@ class Textbox {
     this.bindFocus();
   }
 
+  setFocus() {
+    if (!this.locked) {
+      this.box.focus();
+      this.box.classList.add("is-focused");
+    }
+  }
+
+  clearFocus() {
+    this.box.classList.remove("is-focused");
+    this.box.blur();
+  }
+
   bindFocus() {
     this.box.addEventListener("focus", () => {
       if (this.locked) return;
@@ -40,7 +52,7 @@ class Textbox {
     this.box.contentEditable = "false";
     this.box.setAttribute("aria-disabled", "true");
     this.box.classList.add("is-locked");
-    this.box.classList.remove("is-focused");
+    this.clearFocus();
     this.title.classList.add("is-locked");
   }
 

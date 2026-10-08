@@ -45,7 +45,7 @@ class ChipMenu {
       this.chosenLabels.delete(label);
       chip.remove();
       this.syncMenu();
-      this.field.focus();
+      //this.field.focus();
     });
 
     this.chosenBox.appendChild(chip);
@@ -119,8 +119,19 @@ class ChipMenu {
       }
     });
 
+    this.field.addEventListener("mousedown", () => this.field.textbox.setFocus());
     this.field.addEventListener("input", () => this.syncMenu());
     this.field.addEventListener("focus", () => this.syncMenu());
+
+    const keepFocus = (event) => event.preventDefault();
+    this.chosenBox.addEventListener("mousedown", keepFocus);
+    this.menu.addEventListener("mousedown", keepFocus);
+    document.addEventListener("mousedown", (event) => {
+      const inside = this.field.contains(event.target)
+        || this.chosenBox.contains(event.target)
+        || this.menu.contains(event.target);
+      if (!inside) this.field.textbox.clearFocus();
+    });
 
     [this.field, this.menu].forEach((hoverTarget) => {
       hoverTarget.addEventListener("mouseenter", () => this.syncMenu());
@@ -155,7 +166,7 @@ class ChipMenu {
         this.addChip(label);
         this.field.textContent = "";
         this.syncMenu();
-        this.field.focus();
+        this.field.textbox.setFocus();
       });
 
       option.appendChild(optionButton);

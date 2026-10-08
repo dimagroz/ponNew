@@ -1,6 +1,6 @@
 .shared-form-panel {
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 
 :root {
@@ -79,7 +79,7 @@
 
 .field-input.is-focused {
   outline: 2px solid #93c5fd;
-  outline-offset: 1px;
+  outline-offset: -2px;
 }
 
 .field-input.is-locked,
@@ -165,19 +165,24 @@
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 2ch;
+  gap: 1ch;
   min-width: 0;
 }
 
 .field-picker__chosen {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: calc(var(--wide-box-width) + 1ch);
+  transform: translateY(-50%);
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0;
   min-width: 0;
-  flex: 1;
-  overflow-x: auto;
-  overflow-y: hidden;
+  max-height: 32.4px; /* 2 * (11px * 1.2 + 0.5px + 0.5px + 2px) = 2 * (font-size * line-height + padding-top + padding-bottom + border-top + border-bottom): two chip rows, then a scrollbar */
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .field-picker__chip {
