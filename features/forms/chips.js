@@ -49,6 +49,7 @@ class ChipMenu {
     });
 
     this.chosenBox.appendChild(chip);
+    this.chosenBox.scrollTop = this.chosenBox.scrollHeight;
   }
 
   typedWords() {
