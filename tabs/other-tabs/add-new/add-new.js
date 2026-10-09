@@ -180,12 +180,10 @@ async function submitAddForm(form, urlValue) {
 
   const response = await saveFormObj(values);
 
-  if (!response?.ok) {
+  if (response == null) {
     showSaveStatus(form.status, "save-failed");
     return false;
-  }
-
-  if (!response.data) {
+  } else if (!response) {
     showSaveStatus(form.status, "already-added");
     return false;
   }

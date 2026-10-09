@@ -5,61 +5,54 @@ let tabFrame = document.getElementById("tab-frame");
 const tabNav = document.getElementById("tab-nav");
 const tabButtons = tabNav.querySelectorAll(".tab-btn");
 
-let activeTabId = "home";
+let activeTabName = "home";
 let saveState = null;
-let skipSessionSave = false; // X and a background close do not write the session
 
 // Safety globals
 
 let incomingTabFrame = null; // hidden iframe loading the next tab, so a second click can cancel it
 let saveStateClosing = false; // one close can fire more than once; the first call runs
 
-// On window close
+// On window open
 
 function bindPopupHide() {
+
+  //might not be needed. triggers when switching tabs or window focus
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") onCloseSaveState();
+    if (document.visibilityState === "hidden") void onCloseSaveState();
   });
 
   window.addEventListener("pagehide", () => {
-    onCloseSaveState();
+    void onCloseSaveState();
   });
-  closePopupOnBackgroundRequest();
 }
 
-function closePopupOnBackgroundRequest() {
-  chrome.runtime.onMessage.addListener((message) => {
-    if (message.type === CLOSE_POPUPS) {
-      skipSessionSave = true;
+function bindPopupClose() {
+  onBackgroundMessage(CLOSE_POPUPS, () => {
+    void onCloseSaveState(false).then(() => window.close());
+  });
+
+  chrome.windows.onCreated.addListener(() => {
+    if (!document.hasFocus()) {
       void onCloseSaveState().then(() => window.close());
     }
   });
 }
 
-// On window open
 
 async function initPopup() {
   bindTabButtons();
   bindCloseButton();
   bindPopupHide();
-  closePopupWhenAWindowOpens();
+  bindPopupClose();
   bindTabFrameMessages();
 
   const session = await sendBackgroundMessage({ type: SESSION_START });
-  if (session.data.hasPassword && !session.data.loggedOn) {
-    window.location.replace("../password-popup/password.html");
-  } else {
+  if (session) {
     await onOpenSaveState();
+  } else {
+    window.location.replace("../password-popup/password.html");
   }
-}
-
-function closePopupWhenAWindowOpens() {
-  chrome.windows.onCreated.addListener(async () => {
-    if (!document.hasFocus()) {
-      await onCloseSaveState();
-      window.close();
-    }
-  });
 }
 
 // Save state
@@ -71,20 +64,20 @@ Object.defineProperty(window, "saveState", {
 });
 
 async function onOpenSaveState() {
-  const response = await sendBackgroundMessage({ type: GET_UI_STATE });
-  saveState = response.data;
-
+  saveState = await sendBackgroundMessage({ type: GET_UI_STATE });
   showTab(saveState.open);
 }
 
-async function onCloseSaveState() {
-  if (saveState && !saveStateClosing) {
+async function onCloseSaveState(doSessionSave = true) { //or doSessionSave
+  if (saveStateClosing) return;
+
+  if (saveState) {
     saveStateClosing = true;
     await collectOpenTab();
 
-    if (!skipSessionSave) {
+    if (doSessionSave) {
       const loggedOn = await sendBackgroundMessage({ type: IS_LOGGED_ON });
-      if (loggedOn.data) {
+      if (loggedOn) {
         await sendBackgroundMessage({ type: SAVE_STATE, state: saveState });
       }
     }
@@ -94,7 +87,7 @@ async function onCloseSaveState() {
 async function collectOpenTab() {
   const frameWindow = (incomingTabFrame || tabFrame).contentWindow;
   const state = await UiState.requestChildSave(frameWindow);
-  if (saveState && state) saveState[activeTabId] = state;
+  if (saveState && state) saveState[activeTabName] = state;
 }
 
 // The 3 tabs
@@ -106,17 +99,17 @@ function bindTabButtons() {
 }
 
 async function onTabButtonClick(event) {
-  const tabId = event.currentTarget.dataset.tabId;
-  if (tabId !== activeTabId) {
+  const tabName = event.currentTarget.dataset.tabName;
+  if (tabName !== activeTabName) {
     await collectOpenTab();
-    if (saveState) saveState.open = tabId;
-    showTab(tabId);
+    if (saveState) saveState.open = tabName;
+    showTab(tabName);
   }
 }
 
-function setActiveTabButton(tabId) {
+function setActiveTabButton(tabName) {
   tabButtons.forEach((button) => {
-    const isActive = button.dataset.tabId === tabId;
+    const isActive = button.dataset.tabName === tabName;
     button.classList.toggle("is-active", isActive);
     button.setAttribute("aria-pressed", String(isActive));
   });
@@ -128,12 +121,12 @@ const TAB_TO_FILE = {
   Settings: "../tabs/main-tabs/settings/settings.html",
 };
 
-function showTab(tabId) {
-  const tabFilePath = TAB_TO_FILE[tabId];
+function showTab(tabName) {
+  const tabFilePath = TAB_TO_FILE[tabName];
   if (!tabFilePath) throw new Error("Unknown tab");
 
-  activeTabId = tabId;
-  setActiveTabButton(tabId);
+  activeTabName = tabName;
+  setActiveTabButton(tabName);
   setTabFrameSrc(tabFilePath);
 }
 
@@ -148,7 +141,7 @@ function setTabFrameSrc(src) {
     onSwapped(frame) {
       tabFrame = frame;
       incomingTabFrame = null;
-      setActiveTabButton(activeTabId);
+      setActiveTabButton(activeTabName);
     },
   });
 
@@ -177,33 +170,16 @@ const closePopupButton = document.getElementById("close-popup-btn");
 
 function bindCloseButton() {
   closePopupButton.addEventListener("click", async () => {
-    skipSessionSave = true;
-    await onCloseSaveState();
+    await onCloseSaveState(false);
     await UiState.clear();
-    const response = await sendBackgroundMessage({
-      type: LOG_OFF,
-      windowId: await getCurrentWindowId(),
-    });
+    void sendBackgroundMessage({ type: LOG_OFF });
     //uncomment to debug
-    // downloadDebugSessions(response?.data?.debugSessions);
-    await new Promise((resolve) => window.setTimeout(resolve, 200));
+    // downloadDebugSessions(response?.debugSessions);
+    //await new Promise((resolve) => window.setTimeout(resolve, 200)); // just a wait
     window.close();
   });
 }
-
-function getCurrentWindowId() {
-  return new Promise((resolve) => {
-    if (!chrome?.windows?.getCurrent) {
-      resolve(null);
-      return;
-    }
-
-    chrome.windows.getCurrent((win) => {
-      void chrome.runtime.lastError;
-      resolve(typeof win?.id === "number" ? win.id : null);
-    });
-  });
-}
+initPopup();
 
 //debug function
 function downloadDebugSessions(entries) {
@@ -215,7 +191,3 @@ function downloadDebugSessions(entries) {
   link.click();
   URL.revokeObjectURL(url);
 }
-
-
-
-initPopup();

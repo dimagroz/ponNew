@@ -16,7 +16,6 @@ const homeExtensionTitle = document.getElementById("home-extension-title");
 const homeHeader = document.querySelector(".home-header");
 const skipPartsToggle = document.getElementById("skip-parts-toggle");
 const skipPartsInput = document.getElementById("skip-parts-input");
-const filterButton = document.getElementById("filter-btn");
 const privateButton = document.getElementById("private-btn");
 const homeSiteDetails = document.querySelector(".home-site-details");
 const homeLinkDetails = document.getElementById("home-link-details");
@@ -46,7 +45,6 @@ async function init() {
     homeExtensionTitle.textContent = EXTENSION_NAME;
     await initWarningPanel();
     initSkipPartsToggle();
-    initFilterButton();
     initPrivateButton();
     initQuickAdd();
     await initInfoPanel();
@@ -70,7 +68,7 @@ async function restoreSkipPartsToggle() {
   }
 
   const response = await LinkRecords.send({ type: LinkRecords.GET_USER_SETTINGS });
-  const skipParts = Boolean(response?.ok && response.data?.skipParts);
+  const skipParts = Boolean(response?.skipParts);
 
   skipPartsInput.checked = skipParts;
   skipPartsToggle.classList.toggle("is-on", skipParts);
@@ -103,12 +101,6 @@ function persistSkipParts(enabled) {
   });
 }
 
-function initFilterButton() {
-  filterButton.addEventListener("click", () => {
-    onFilterClick();
-  });
-}
-
 function initPrivateButton() {
   privateButton.addEventListener("click", onPrivateButtonClick);
   refreshPrivateButton();
@@ -134,7 +126,7 @@ async function refreshPrivateButton() {
     type: LinkRecords.GET_PRIVATE_WINDOW_STATE,
     windowId,
   });
-  const isCurrent = Boolean(response?.ok && response.data?.isCurrent);
+  const isCurrent = Boolean(response?.isCurrent);
 
   privateButton.disabled = isCurrent;
   privateButton.setAttribute("aria-disabled", String(isCurrent));
@@ -148,7 +140,7 @@ async function initWarningPanel() {
   }
 
   const response = await LinkRecords.send({ type: LinkRecords.GET_ERRORS });
-  const warnings = response?.ok ? response.data : null;
+  const warnings = response;
   const lines = warningLines(warnings?.lines);
   if (!lines) {
     return;
@@ -210,7 +202,7 @@ async function isInfoDismissed() {
   }
 
   const response = await LinkRecords.send({ type: GET_INFO_DISMISSED });
-  return Boolean(response?.ok && response.data);
+  return Boolean(response);
 }
 
 function initHomeLinkDetails() {
@@ -240,8 +232,6 @@ async function showCurrentTabDetails() {
 }
 
 function onSkipPartsToggle(_enabled) {}
-
-function onFilterClick() {}
 
 function onInfoPanelClose() {
   if (!window.LinkRecords) {

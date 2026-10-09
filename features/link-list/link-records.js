@@ -48,9 +48,7 @@ const LinkRecords = {
 window.LinkRecords = LinkRecords;
 
 function getEditingDraft() {
-  return send({ type: GET_EDITING_DRAFT }).then((response) =>
-    response?.ok ? response.data ?? null : null
-  );
+  return send({ type: GET_EDITING_DRAFT });
 }
 
 function saveEditingDraft(draft) {
@@ -86,7 +84,7 @@ function send(message) {
 
       chrome.runtime.sendMessage(payload, (response) => {
         void chrome.runtime.lastError;
-        resolve(response ?? null);
+        resolve(response);
       });
     });
   });

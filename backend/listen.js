@@ -1,12 +1,12 @@
-//will review later
+//reviewed
 
 importScripts("load.js");
 
 const serviceWorkerStartedAt = Date.now();
-
+//this handles back end messages
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   handleBackendMessage(message, sender).then((result) => {
-    sendResponse(result ?? undefined);
+    sendResponse(result);
   });
   // Keeps the reply open until the backend finishes.
   return true;

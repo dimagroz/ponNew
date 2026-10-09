@@ -362,7 +362,7 @@ async function saveEditedRecord(panel, detailsMap, notify) {
   refreshRowText(panel, detailsMap, shown);
 
   const response = await saveFormObj({ ...values, url: detailsMap.url }, true); //why true here
-  if (!response?.ok) {
+  if (response === null) {
     return;
   }
 
@@ -429,7 +429,7 @@ async function deleteRecord(panel, detailsMap) {
     url: detailsMap.url,
   });
 
-  if (!response?.ok) {
+  if (response === null) {
     return;
   }
 

@@ -34,14 +34,14 @@ async function onQuickAddClick() {
 
   const response = await saveFormObj({ url: currentUrl });
 
-  if (response?.ok && response.data) {
+  if (response) {
     LinkRecords.notifyChanged();
   }
 }
 
 async function getCurrentUrl() {
   const response = await LinkRecords.send({ type: LinkRecords.GET_CURRENT_URL });
-  return response?.ok ? response.data : "";
+  return response || "";
 }
 
 function getCurrentForm(url) {

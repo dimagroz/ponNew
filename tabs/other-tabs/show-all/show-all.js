@@ -69,7 +69,7 @@ async function resolveSortMode() {
   }
 
   const response = await LinkRecords.send({ type: LinkRecords.GET_USER_SETTINGS });
-  return response?.ok && response.data?.sortMode === "newest" ? "newest" : "rating";
+  return response?.sortMode === "newest" ? "newest" : "rating";
 }
 
 function onParentMessage(event) {
@@ -110,7 +110,7 @@ async function loadAndDisplayForms() {
     return;
   }
 
-  const payload = response?.ok ? response.data : null;
+  const payload = response;
   const forms = payload ? payload.list : [];
 
   formsByUrl = new Map(forms.map((form) => [form.url, form]));

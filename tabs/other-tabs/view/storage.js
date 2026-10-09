@@ -65,7 +65,7 @@ async function loadStorageList() {
   }
 
   const response = await LinkRecords.send({ type: LinkRecords.GET_STORAGE_FORMS });
-  const forms = response?.ok ? response.data ?? [] : [];
+  const forms = response ?? [];
 
   formsByUrl = new Map(forms.map((form) => [form.url, form]));
   renderStorageList(forms);
@@ -133,7 +133,7 @@ async function onHideRowClick(row, form, hideButton) {
     hidden: nextHidden,
   });
 
-  if (!response?.ok) {
+  if (response === null) {
     return;
   }
 
@@ -155,7 +155,7 @@ async function onDeleteCheckedClick() {
     url: urls,
   });
 
-  if (!response?.ok) {
+  if (response === null) {
     return;
   }
 
@@ -177,7 +177,7 @@ async function onConfirmDeleteAllClick(event) {
 
   const response = await deleteUserData();
 
-  if (!response?.ok) {
+  if (response === null) {
     return;
   }
 
@@ -186,7 +186,7 @@ async function onConfirmDeleteAllClick(event) {
 
 async function deleteUserData() {
   const cleared = await LinkRecords.send({ type: LinkRecords.CLEAR_LINK_DATA });
-  if (!cleared?.ok) return cleared;
+  if (cleared === null) return cleared;
   return LinkRecords.send({ type: LinkRecords.DISCARD_DRAFTS });
 }
 

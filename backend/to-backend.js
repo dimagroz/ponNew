@@ -1,7 +1,7 @@
 // Popups send { type, ... } here and get { ok, data } back.
 // listen.js registers chrome.runtime.onMessage and calls handleBackendMessage.
 // Message type strings live in messages.js.
-
+//reviewed this file
 const BACKEND_HANDLERS = {
   [ADD_FORM]: (message) => applyAddForm(message.form),
   [GET_ALL_FORMS]: (message) => getVisiblePopupForms(message.sortMode),
@@ -21,7 +21,7 @@ const BACKEND_HANDLERS = {
   [SAVE_STATE]: (message) => setSaveState(message.state),
   [SET_SCROLL_POS]: (message) => setScrollPos(message.scroll),
   [CLEAR_UI_STATE]: () => clearSaveState(),
-  [GET_USER_SETTINGS]: (message) => getUserSettingsFromMessage(message),
+  [GET_USER_SETTINGS]: getUserSettingsFromMessage,
   [SET_USER_SETTING]: setUserSettingFromMessage,
   [GET_INFO_DISMISSED]: () => getInfoDismissed(),
   [GET_ERRORS]: () => getErrors(),
@@ -50,28 +50,10 @@ const BACKEND_HANDLERS = {
   [CHECK_PASSWORD]: (message) => unlockSession(message.password)
 };
 
-//will fix up this entire function
-async function getUserSettingsFromMessage(message) {
-  if (message?.key) return getSetting(message.key, message.bunch);
-  return getSettings(message?.bunch);
-}
-
-function setUserSettingFromMessage(message) {
-
-  //review and fix myself once I focus on front end skip parts
-  if (message.key === "skipParts") return setSkipPartsSetting(message.value);
-  return setSetting(message.key, message.value, message.bunch);
-}
-
 async function handleBackendMessage(message, sender) {
-  const handler = BACKEND_HANDLERS[message?.type];
-  if (!handler) return null;
-
-  try {
-    const data = await handler(message, sender);
-    return { ok: true, data };
-  } catch (error) {
-
-    return { ok: false, error: String(error) };
-  }
+  const handler = BACKEND_HANDLERS[message.type];
+  if (!handler) throw new Error("Unknown message");
+  const result = await handler(message, sender);
+  // Chrome does not deliver a reply of undefined, so a finished handler comes back as true.
+  return result === undefined ? true : result;
 }

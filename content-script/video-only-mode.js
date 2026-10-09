@@ -58,7 +58,7 @@ async function pageIsListedForSeek() {
 
 async function isSessionLoggedOn() {
   const response = await sendExtensionMessage({ type: IS_LOGGED_ON });
-  return Boolean(response?.ok && response.data);
+  return Boolean(response);
 }
 
 async function loadSites() {
@@ -141,7 +141,7 @@ function sendExtensionMessage(message) {
 
 async function refreshSkipState() {
   const response = await sendExtensionMessage({ type: GET_SKIP_STATE, url: location.href });
-  const state = response?.ok ? response.data : null;
+  const state = response;
 
   skipPartsOn = Boolean(state?.skipParts);
   editSkipsOn = Boolean(state?.editSkips);

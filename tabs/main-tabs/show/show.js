@@ -119,7 +119,7 @@ async function resolveSortMode() {
   }
 
   const response = await LinkRecords.send({ type: LinkRecords.GET_USER_SETTINGS });
-  return response?.ok && response.data?.sortMode === "newest" ? "newest" : "rating";
+  return response?.sortMode === "newest" ? "newest" : "rating";
 }
 
 function initTabQueryBridge() {
@@ -300,7 +300,7 @@ function queryTabsForFrame(frameWindow, requestId) {
   const sendQuery = (windowId) => {
     chrome.runtime.sendMessage({ type: GET_OPEN_TABS, windowId }, (response) => {
       void chrome.runtime.lastError;
-      reply(response?.ok ? response.data ?? [] : []);
+      reply(response ?? []);
     });
   };
 

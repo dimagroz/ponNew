@@ -45,8 +45,8 @@ function createTimeSkips(detailsMap) {
 
     LinkRecords.send({ type: LinkRecords.GET_FORM_BY_URL, url: record.url }).then((response) => {
       if (!element.isConnected) return;
-      if (response?.ok && response.data) {
-        record.seeker = Array.isArray(response.data.seeker) ? response.data.seeker : [];
+      if (response) {
+        record.seeker = Array.isArray(response.seeker) ? response.seeker : [];
       }
       show(record.seeker);
     });

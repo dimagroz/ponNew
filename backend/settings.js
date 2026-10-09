@@ -1,6 +1,6 @@
 // Lasting toggles. Four local bunches. Log-off copies all four to sync.
 // Bunch omitted means main. Main holds every setting that is not in the other three.
-
+//---------------------------need to review this entire file----------------------------
 
 const SETTINGS_BUNCHES = {
   main: SETTINGS_KEY,
@@ -95,6 +95,15 @@ async function getSetting(key, bunch) {
   return settings[key];
 }
 
+//will fix up this entire function
+async function getUserSettingsFromMessage(message) {
+  if (message.key) {
+    return getSetting(message.key, message.bunch);
+  } else {
+    return getSettings(message.bunch);
+  }
+}
+
 async function getInfoDismissed() {
   const local = await getSettings();
   if (local.infoDismissed) return true;
@@ -133,6 +142,16 @@ async function setSetting(key, value, bunch) {
     await remakeCache(["showAll", "choose"]);
   }
   return next;
+}
+
+//and this one
+function setUserSettingFromMessage(message) {
+  //review and fix myself once I focus on front end skip parts
+  if (message.key === "skipParts") {
+    return setSkipPartsSetting(message.value);
+  } else {
+    return setSetting(message.key, message.value, message.bunch);
+  }
 }
 
 async function seedDefaultSettings(bunch) {

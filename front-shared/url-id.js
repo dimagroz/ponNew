@@ -2,7 +2,7 @@
 
 async function idForUrl(url) {
   const response = await sendBackgroundMessage({ type: GET_URL_ID, url });
-  return response?.ok ? response.data : "";
+  return response || "";
 }
 
 async function compareURLtoID(url, id) {

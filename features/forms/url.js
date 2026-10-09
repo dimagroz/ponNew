@@ -67,7 +67,7 @@ function initAddUrl(urlUi, panel, valueBoxes, setPlaceholder) {
 
     if (id) {
       const response = await sendBackgroundMessage({ type: IS_URL_ADDED, url: typedUrl() });
-      locked = Boolean(response?.data);
+      locked = Boolean(response);
     }
 
     setDuplicateUrlLock(panel, locked);
@@ -160,7 +160,7 @@ function initAddUrl(urlUi, panel, valueBoxes, setPlaceholder) {
         url: urlId(input.dataset.placeholder),
       });
 
-      if (response?.data) {
+      if (response) {
         delete input.dataset.placeholder;
         input.dataset.tabAdded = "true";
       }
@@ -190,7 +190,7 @@ function initAddUrl(urlUi, panel, valueBoxes, setPlaceholder) {
 
 async function setCurrentTabPlaceholder(input) {
   const response = await sendBackgroundMessage({ type: GET_CURRENT_URL });
-  const currentUrl = response?.ok ? response.data : "";
+  const currentUrl = response || "";
 
   if (!currentUrl) {
     syncUrlEmptyClass(input);

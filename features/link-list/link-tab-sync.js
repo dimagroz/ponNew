@@ -262,13 +262,13 @@ function queryBrowserTabsFromBackground(callback) {
         return;
       }
 
-      if (!response?.ok) {
-        logDebug("background tabs query failed", response?.error ?? "unknown error");
+      if (response == null) {
+        logDebug("background tabs query failed", "unknown error");
         callback([], false);
         return;
       }
 
-      callback(response.data ?? [], true);
+      callback(response, true);
     });
   };
 

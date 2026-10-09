@@ -101,12 +101,12 @@ async function restoreUserSettings() {
   }
 
   const response = await LinkRecords.send({ type: LinkRecords.GET_USER_SETTINGS });
-  const settings = response?.ok ? response.data ?? {} : {};
+  const settings = response ?? {};
   const automaticResponse = await LinkRecords.send({
     type: LinkRecords.GET_USER_SETTINGS,
     bunch: "automatic",
   });
-  const automatic = automaticResponse?.ok ? automaticResponse.data ?? {} : {};
+  const automatic = automaticResponse ?? {};
 
   filterModeInput.checked = Boolean(settings.filterUsing);
   openPrivateInput.checked = Boolean(automatic.autoPrivate);
@@ -182,7 +182,7 @@ async function restorePasswordButtons() {
   }
 
   const response = await LinkRecords.send({ type: LinkRecords.HAS_PASSWORD });
-  hasPassword = Boolean(response?.ok && response.data?.hasPassword);
+  hasPassword = Boolean(response?.hasPassword);
   renderPasswordButtons();
 }
 
@@ -238,7 +238,7 @@ async function removeStoredPassword() {
   }
 
   const response = await LinkRecords.send({ type: LinkRecords.REMOVE_PASSWORD });
-  if (!response?.ok || !response.data) {
+  if (!response) {
     return;
   }
 
@@ -265,7 +265,7 @@ async function onSetPasswordClick() {
     password: first,
   });
 
-  if (!response?.ok || !response.data) {
+  if (!response) {
     setPasswordStatus("Failed to Add Password");
     return;
   }
@@ -366,7 +366,7 @@ async function onSaveStorageClick() {
   }
 
   const response = await LinkRecords.send({ type: LinkRecords.GET_STORAGE_FORMS });
-  const forms = response?.ok ? response.data ?? [] : [];
+  const forms = response ?? [];
   StorageFile.download(StorageFile.encode(forms));
 }
 
@@ -397,7 +397,7 @@ async function onAddFileChosen(event) {
 
   for (const raw of parsedForms) {
     const response = await saveFormObj(raw);
-    if (response?.ok && response.data) added += 1;
+    if (response) added += 1;
     else rejected.push(raw.url || "");
   }
 

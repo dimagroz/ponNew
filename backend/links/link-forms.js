@@ -1,7 +1,13 @@
 // Popup form shape and getters.
 
+//before getpopupform didnt check if getlinkbyurl returned form
 async function getPopupFormByUrl(url) {
-  return toPopupForm(await getLinkByUrl(url));
+  const form = await getLinkByUrl(url);
+  if (form) {
+    return toPopupForm(form);
+  } else {
+    return null;
+  }
 }
 
 async function buildVisiblePopupForms(sortMode) {

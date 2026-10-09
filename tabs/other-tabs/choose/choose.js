@@ -89,7 +89,7 @@ async function resolveSortMode() {
   }
 
   const response = await LinkRecords.send({ type: LinkRecords.GET_USER_SETTINGS });
-  return response?.ok && response.data?.sortMode === "newest" ? "newest" : "rating";
+  return response?.sortMode === "newest" ? "newest" : "rating";
 }
 
 function onParentMessage(event) {
@@ -133,7 +133,7 @@ async function loadChooseLists() {
   }
 
   const response = await LinkRecords.send({ type: LinkRecords.GET_CHOOSE_LISTS });
-  const lists = response?.ok ? response.data : null;
+  const lists = response;
 
   displayChooseLists(lists?.categories?.list ?? [], lists?.names?.list ?? []);
   if (lists) {
@@ -234,7 +234,7 @@ async function showPickedLinks({ scrollToTitle }) {
     return;
   }
 
-  const picked = response?.ok ? response.data : null;
+  const picked = response;
   const groups = picked ? picked.list : [];
 
   pickedLinksSection.hidden = false;

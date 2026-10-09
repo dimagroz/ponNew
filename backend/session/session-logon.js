@@ -12,15 +12,13 @@ async function isLoggedOn() {
 
 async function startPopupSession() {
   if (await isLoggedOn()) {
-    return { loggedOn: true, hasPassword: false }; //why hasPAssword:false, might remove haspassword in front end
+    return true;
+  } else if (await stagePasswordUnlock()) {
+    return false;
+  } else {
+    await startSession();
+    return true;
   }
-
-  if (await stagePasswordUnlock()) {
-    return { loggedOn: false, hasPassword: true };
-  }
-
-  await startSession();
-  return { loggedOn: true, hasPassword: false };
 }
 
 async function unlockSession(password) {

@@ -1,8 +1,9 @@
+//review this file
+//just have two if staments
+
 function getDraftObj(kind) {
   const type = kind === "editing" ? GET_EDITING_DRAFT : GET_ADD_NEW_DRAFT;
-  return sendBackgroundMessage({ type }).then((response) =>
-    response?.ok ? response.data ?? null : null
-  );
+  return sendBackgroundMessage({ type });
 }
 
 function saveDraftObj(kind, draft) {
@@ -11,9 +12,7 @@ function saveDraftObj(kind, draft) {
 }
 
 function getFormObj(url) {
-  return sendBackgroundMessage({ type: GET_FORM_BY_URL, url }).then((response) =>
-    response?.ok ? response.data ?? null : null
-  );
+  return sendBackgroundMessage({ type: GET_FORM_BY_URL, url });
 }
 
 function saveFormObj(form, update = false) {
@@ -29,8 +28,8 @@ function loadFieldSuggestions() {
   }
 
   return chooseListsRequest.then((response) => ({
-    names: response.data.names.list,
-    categories: response.data.categories.list,
+    names: response.names.list,
+    categories: response.categories.list,
   }));
 }
 
