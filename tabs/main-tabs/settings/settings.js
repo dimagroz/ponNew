@@ -4,9 +4,6 @@ import "../../../features/storage-file/storage-file.js";
 import "../../../features/ui-state/ui-state.js";
 
 const SETTINGS_VIEW = "ponnew-settings-view";
-const POPUP_SIZE = "ponnew-set-popup-size";
-const POPUP_SIZE_STORAGE_KEY = "ponnew-popup-size";
-const POPUP_SIZE_ORDER = ["small", "medium", "large"];
 const FILTER_MODES = ["Hide", "Delete"];
 
 const EXAMPLE_INFO_LINES = [
@@ -46,7 +43,6 @@ const passwordInput1 = document.getElementById("password-input-1");
 const passwordInput2 = document.getElementById("password-input-2");
 const setPasswordButton = document.getElementById("set-password-btn");
 const passwordStatus = document.getElementById("password-status");
-const popupSizeSlider = document.getElementById("popup-size-slider");
 const settingsInfoPanel = document.getElementById("settings-info-panel");
 const settingsInfoToggle = document.getElementById("settings-info-toggle");
 const settingsInfoList = document.getElementById("settings-info-list");
@@ -89,13 +85,10 @@ async function init() {
     initToggle(syncStorageToggle, syncStorageInput, onSyncStorageToggle);
     await restorePasswordButtons();
     initPasswordButtons();
-    initPopupSizeSlider();
     initExpandSection(settingsInfoPanel, settingsInfoToggle);
     initExpandSection(settingsAboutPanel, settingsAboutToggle);
     displayInfoLines(settingsInfoList, EXAMPLE_INFO_LINES);
     displayInfoLines(settingsAboutList, EXAMPLE_ABOUT_LINES);
-    syncPopupSizeSliderFromStorage();
-    applyPopupSize(getStoredPopupSize());
     await restoreSettingsState();
   } finally {
     window.UiState?.reveal();
@@ -129,7 +122,7 @@ async function restoreSettingsState() {
     return;
   }
 
-  UiState.restoreScroll(tabState);
+  UiState.restoreScroll(tabState.scroll);
 }
 
 function initToggle(toggleElement, inputElement, handler) {
@@ -287,14 +280,6 @@ function setPasswordStatus(message) {
   passwordStatus.classList.toggle("is-error", Boolean(message));
 }
 
-function initPopupSizeSlider() {
-  popupSizeSlider.addEventListener("change", () => {
-    const sizeId = POPUP_SIZE_ORDER[Number(popupSizeSlider.value)];
-    popupSizeSlider.setAttribute("aria-valuenow", popupSizeSlider.value);
-    applyPopupSize(sizeId);
-  });
-}
-
 function initExpandSection(panelElement, toggleButton) {
   panelElement.classList.add("is-collapsed");
   toggleButton.setAttribute("aria-expanded", "false");
@@ -303,40 +288,6 @@ function initExpandSection(panelElement, toggleButton) {
     const isCollapsed = panelElement.classList.toggle("is-collapsed");
     toggleButton.setAttribute("aria-expanded", String(!isCollapsed));
   });
-}
-
-function syncPopupSizeSliderFromStorage() {
-  const storedSize = getStoredPopupSize();
-  const sizeIndex = POPUP_SIZE_ORDER.indexOf(storedSize);
-  popupSizeSlider.value = String(sizeIndex >= 0 ? sizeIndex : 1);
-  popupSizeSlider.setAttribute("aria-valuenow", popupSizeSlider.value);
-}
-
-function applyPopupSize(sizeId) {
-  if (!POPUP_SIZE_ORDER.includes(sizeId)) {
-    return;
-  }
-
-  localStorage.setItem(POPUP_SIZE_STORAGE_KEY, sizeId);
-
-  if (window.parent !== window) {
-    window.parent.postMessage(
-      {
-        type: POPUP_SIZE,
-        size: sizeId,
-      },
-      "*"
-    );
-  }
-}
-
-function getStoredPopupSize() {
-  const stored = localStorage.getItem(POPUP_SIZE_STORAGE_KEY);
-  if (POPUP_SIZE_ORDER.includes(stored)) {
-    return stored;
-  }
-
-  return "medium";
 }
 
 function displayInfoLines(listElement, lines) {

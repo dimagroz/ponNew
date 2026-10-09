@@ -27,7 +27,8 @@ function onOpenSaveState() {
   tabState = window.parent?.saveState?.home ?? {};
 }
 
-function onCloseSaveState() {
+async function onCloseSaveState() {
+  await window.LinkDetailsFeature?.saveDraftIfOpen?.();
   tabState = {
     scroll: document.scrollingElement?.scrollTop ?? 0,
   };
@@ -59,7 +60,7 @@ async function init() {
 }
 
 async function restoreHomeState() {
-  if (window.UiState) UiState.restoreScroll(tabState);
+  if (window.UiState) UiState.restoreScroll(tabState.scroll);
   await window.LinkDetailsFeature?.openEditForDraft?.(homeLinkDetails);
 }
 

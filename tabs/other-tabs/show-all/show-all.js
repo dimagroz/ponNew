@@ -120,7 +120,7 @@ async function loadAndDisplayForms() {
     getLinkDetails: (itemData) => LinkRecords.toLinkDetails(formsByUrl.get(itemData.url)),
   });
 
-  if (payload) UiState.restoreScroll({ scroll: payload.scroll });
+  if (payload) UiState.restoreScroll(payload.scroll);
 
   if (expandedUrl) {
     LinkListFeature.expandByUrl(expandedUrl);

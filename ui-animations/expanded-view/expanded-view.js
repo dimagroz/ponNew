@@ -166,4 +166,16 @@ if (root) {
   });
 }
 
-export { createExpandedView, setExpanded, setScrollFit };
+function setFormHidden(detailsMap, isHidden) {
+  if (!detailsMap?.url) throw new Error("Url is required");
+  if (!window.LinkRecords) throw new Error("Link records are required");
+
+  detailsMap.hidden = isHidden;
+  return window.LinkRecords.send({
+    type: window.LinkRecords.HIDE_FORM,
+    url: detailsMap.url,
+    hidden: isHidden,
+  });
+}
+
+export { createExpandedView, setExpanded, setScrollFit, setFormHidden };

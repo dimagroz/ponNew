@@ -48,7 +48,6 @@ let multiSelectEnabled = false;
 let activeSortMode = "rating";
 let sortMenuOpen = false;
 
-window.UiState?.holdReveal();
 window.setTimeout(markShowShellReady, 4000);
 window.setTimeout(() => {
   getActiveShowFrame()?.classList.add("is-ready");
@@ -129,8 +128,6 @@ function initTabQueryBridge() {
     chrome.tabs.onRemoved.addListener(requestChildTabSync);
     chrome.tabs.onCreated.addListener(requestChildTabSync);
   }
-
-  wakeServiceWorker();
 }
 
 function handleBrowserTabChange(_tabId, changeInfo) {
@@ -146,16 +143,6 @@ function requestChildTabSync() {
   }
 
   frameWindow.postMessage({ type: "ponnew-request-tab-sync" }, "*");
-}
-
-function wakeServiceWorker() {
-  if (!chrome?.runtime?.sendMessage) {
-    return;
-  }
-
-  chrome.runtime.sendMessage({ type: GET_OPEN_TABS }, () => {
-    void chrome.runtime.lastError;
-  });
 }
 
 function initShowSubNavigation() {
@@ -432,10 +419,7 @@ function markShowShellReady() {
 function flushEditInShowFrame() {
   try {
     const details = showViewFrame.contentWindow?.LinkDetailsFeature;
-    return Promise.all([
-      Promise.resolve(details?.flushOpenEdit?.({ silent: true })),
-      Promise.resolve(details?.flushHidden?.()),
-    ]);
+    return Promise.resolve(details?.flushOpenEdit?.({ silent: true }));
   } catch (_error) {
     return Promise.resolve();
   }

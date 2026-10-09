@@ -3,7 +3,6 @@ const UiState = {
   clear,
   restoreScroll,
   reveal,
-  holdReveal,
   requestChildSave,
   onSaveClose,
 };
@@ -12,17 +11,14 @@ window.UiState = UiState;
 
 export { UiState };
 
+if (history.scrollRestoration) history.scrollRestoration = "manual";
+
 installBootStyle();
 
 // Later X-out / logout can call this so the next login opens Home with a clean
 // session. Lasting settings are not stored here.
 function clear() {
-  return send({ type: CLEAR_UI_STATE });
-}
-
-function restoreScroll(state) {
-  if (state?.scroll == null) return;
-  applyScrollTop(state.scroll);
+  return sendBackgroundMessage({ type: CLEAR_UI_STATE });
 }
 
 function reveal() {
@@ -41,65 +37,48 @@ function reveal() {
   }
 }
 
-function applyScrollTop(top) {
-  if (typeof top !== "number") {
-    return;
-  }
+function restoreScroll(scroll) {
+  if (typeof scroll !== "number") throw new Error("Scroll is required");
 
   const scroller = document.scrollingElement || document.documentElement;
   scroller.style.overflowAnchor = "none";
-  window.scrollTo(0, top);
-  scroller.scrollTop = top;
-  document.documentElement.scrollTop = top;
-  document.body.scrollTop = top;
+  window.scrollTo(0, scroll);
+  scroller.scrollTop = scroll;
+  document.documentElement.scrollTop = scroll;
+  document.body.scrollTop = scroll;
 }
 
+//makes sure everything loads at once
 function installBootStyle() {
   document.documentElement.classList.add("ponnew-boot");
 
-  if (document.querySelector("style[data-ponnew-boot]")) {
-    return;
+  if (!document.querySelector("style[data-ponnew-boot]")) {
+    const style = document.createElement("style");
+    style.setAttribute("data-ponnew-boot", "");
+    style.textContent = "html.ponnew-boot,html.ponnew-boot *{transition:none!important}";
+    document.head.appendChild(style);
   }
-
-  const style = document.createElement("style");
-  style.setAttribute("data-ponnew-boot", "");
-  style.textContent = "html.ponnew-boot,html.ponnew-boot *{transition:none!important}";
-  (document.head || document.documentElement).appendChild(style);
-}
-
-function send(message) {
-  return new Promise((resolve) => {
-    if (!chrome?.runtime?.sendMessage) {
-      resolve(null);
-      return;
-    }
-
-    chrome.runtime.sendMessage(message, (response) => {
-      void chrome.runtime.lastError;
-      resolve(response ?? null);
-    });
-  });
 }
 
 const SAVE_CLOSE = "ponnew-save-close";
 const SAVE_BUILT = "ponnew-save-built";
 
 function requestChildSave(frameWindow) {
-  if (!frameWindow) return Promise.resolve(null);
+  if (!frameWindow) throw new Error("Frame is required");
 
   return new Promise((resolve) => {
-    const timer = window.setTimeout(finish, 300);
+    // const timer = window.setTimeout(() => finish(null), 300);
 
     function finish(state) {
-      window.clearTimeout(timer);
+      // window.clearTimeout(timer);
       window.removeEventListener("message", onMessage);
-      resolve(state ?? null);
+      resolve(state);
     }
 
     function onMessage(event) {
-      if (event.source !== frameWindow) return;
-      if (event.data?.type !== SAVE_BUILT) return;
-      finish(event.data.state);
+      if (event.source === frameWindow && event.data?.type === SAVE_BUILT) {
+        finish(event.data.state);
+      }
     }
 
     window.addEventListener("message", onMessage);
@@ -109,15 +88,9 @@ function requestChildSave(frameWindow) {
 
 function onSaveClose(buildState) {
   window.addEventListener("message", async (event) => {
-    if (event.source !== window.parent) return;
-    if (event.data?.type !== SAVE_CLOSE) return;
-    const state = await buildState();
-    window.parent.postMessage({ type: SAVE_BUILT, state }, "*");
+    if (event.source === window.parent && event.data?.type === SAVE_CLOSE) {
+      const state = await buildState();
+      window.parent.postMessage({ type: SAVE_BUILT, state }, "*");
+    }
   });
-}
-
-let revealTimer = window.setTimeout(reveal, 2500);
-
-function holdReveal() {
-  window.clearTimeout(revealTimer);
 }

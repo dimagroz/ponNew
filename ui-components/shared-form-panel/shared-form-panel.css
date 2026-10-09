@@ -171,10 +171,12 @@
 
 .field-picker__chosen {
   position: absolute;
-  top: 50%;
+  align-self: center;
+  /*top: 50%;*/
   right: 0;
   left: calc(var(--wide-box-width) + 1ch);
-  transform: translateY(-50%);
+  height: fit-content;
+  /*transform: translateY(-50%);*/
   display: flex;
   flex-wrap: wrap;
   align-items: center;

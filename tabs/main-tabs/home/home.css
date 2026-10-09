@@ -5,6 +5,11 @@
 html,
 body {
   margin: 0;
+  overflow-anchor: none;
+}
+
+body * {
+  overflow-anchor: none;
 }
 
 /* The popup's only scrollbar. It belongs to this page rather than to a section

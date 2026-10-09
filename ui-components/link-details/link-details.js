@@ -1,4 +1,4 @@
-import { createExpandedView, setExpanded, setScrollFit } from "../../ui-animations/expanded-view/expanded-view.js";
+import { createExpandedView, setExpanded, setFormHidden, setScrollFit } from "../../ui-animations/expanded-view/expanded-view.js";
 import { createEditFormComponent } from "../edit-form/edit-form.js";
 import { createShowForm } from "../show-form/show-form.js";
 import { createTimeSkips } from "../time-skips/time-skips.js";
@@ -12,12 +12,9 @@ const LinkDetailsFeature = {
   setSkipPartsEnabled,
   saveOpenEdit,
   flushOpenEdit,
-  flushHidden,
-  persistEditingDraft,
   saveDraftIfOpen,
   openEditForDraft,
   restoreToggles,
-  onHideToggle,
   onContentToggle,
   onSkipsToggle,
   onEditClick,
@@ -28,25 +25,6 @@ window.LinkDetailsFeature = LinkDetailsFeature;
 // The panel whose edit form is open, if any. Show All draws a panel per row, so
 // this is what keeps a second one from opening beside it.
 let openEditPanel = null;
-
-// Version 1's hide pulled the record out of the category and name indexes and
-// left it in storage, so it stopped showing up anywhere but kept its data.
-// No reload afterwards on purpose. Pulling the row out from under the toggle
-// that was just clicked is jarring, and the record is already gone as far as
-// the backend is concerned, so the next fetch will leave it out.
-function onHideToggle(detailsMap, isHidden) {
-  if (!window.LinkRecords || !detailsMap.url) {
-    return;
-  }
-
-  detailsMap.hidden = isHidden;
-
-  return LinkRecords.send({
-    type: LinkRecords.HIDE_FORM,
-    url: detailsMap.url,
-    hidden: isHidden,
-  });
-}
 
 function onContentToggle(_detailsMap, _isOn) {}
 
@@ -70,7 +48,6 @@ function render(container, detailsMap, options = {}) {
     return;
   }
 
-  const hideToggleHandler = options.onHideToggle || onHideToggle;
   const contentToggleHandler = options.onContentToggle || onContentToggle;
   const skipsToggleHandler = options.onSkipsToggle || onSkipsToggle;
   const hideSkipToggle = Boolean(options.hideSkipToggle);
@@ -92,7 +69,6 @@ function render(container, detailsMap, options = {}) {
   const editForm = createEditForm(panel, detailsMap);
 
   const actions = createActionsRow(panel, detailsMap, {
-    hideToggleHandler,
     contentToggleHandler,
     skipsToggleHandler,
   }, skipBox);
@@ -281,10 +257,6 @@ function rememberEditState(detailsMap, isEditing) {
   void discardEditingDraft();
 }
 
-function persistEditingDraft() {
-  return saveDraftIfOpen() ?? Promise.resolve();
-}
-
 function saveDraftIfOpen() {
   const panel = openEditPanel?.isConnected ? openEditPanel : null;
   const editing = Boolean(panel?.querySelector('[data-slider="content"] input')?.checked);
@@ -320,32 +292,6 @@ function discardEditingDraft() {
   }
 
   return LinkRecords.discardEditingDraft();
-}
-
-function flushHidden() {
-  if (!window.LinkRecords) {
-    return Promise.resolve();
-  }
-
-  const hiddenPanels = Array.from(document.querySelectorAll(".link-details-panel")).filter((panel) =>
-    Boolean(panel.querySelector('[data-slider="hide"] input')?.checked)
-  );
-
-  return Promise.all(
-    hiddenPanels.map((panel) => {
-      const url = panel.detailsMap?.url;
-
-      if (!url) {
-        return Promise.resolve();
-      }
-
-      return LinkRecords.send({
-        type: LinkRecords.HIDE_FORM,
-        url,
-        hidden: true,
-      });
-    })
-  );
 }
 
 function restoreToggles(container, toggles = {}) {
@@ -518,8 +464,8 @@ async function deleteRecord(panel, detailsMap) {
 function getAddItemValues(detailsMap) {
   return {
     url: formatValue(detailsMap.url) || "www.example.com",
-    names: detailsMap.names,
-    categories: detailsMap.categories,
+    names: chipLabels(detailsMap.names),
+    categories: chipLabels(detailsMap.categories),
     rating: extractRatingValue(detailsMap.rating),
     description: formatValue(detailsMap.description),
   };
@@ -538,6 +484,13 @@ function createSkipBox(detailsMap) {
   skipView.clip.appendChild(timeSkips.element);
   skipView.element.loadSkips = timeSkips.load;
   return skipView.element;
+}
+
+function chipLabels(value) {
+  return formatValue(value)
+    .split(",")
+    .map((label) => label.trim())
+    .filter((label) => label && label.toLowerCase() !== "none");
 }
 
 function formatValue(value) {
@@ -565,7 +518,7 @@ function createActionsRow(panel, detailsMap, handlers, skipBox) {
 
   const contentToggle = createSliderToggle("content", "content", detailsMap, handlers.contentToggleHandler);
   const skipsToggle = createSliderToggle("skips", "skips", detailsMap, handlers.skipsToggleHandler);
-  const hideToggle = createSliderToggle("hide", "Hide", detailsMap, handlers.hideToggleHandler);
+  const hideToggle = createSliderToggle("hide", "Hide", detailsMap);
 
   if (detailsMap.hidden) {
     setToggleOn(hideToggle, true);
@@ -644,6 +597,7 @@ function createSliderToggle(key, labelText, detailsMap, onChange) {
           linkText.textContent = linkText.dataset.prevText;
           linkText.style.color = linkText.dataset.prevColor || "";
         }
+        setFormHidden(detailsMap, input.checked);
       }
 
       if (key === "content") {
@@ -676,7 +630,7 @@ function createSliderToggle(key, labelText, detailsMap, onChange) {
         }
       }
     }
-    onChange(detailsMap, input.checked);
+    if (key !== "hide" && onChange) onChange(detailsMap, input.checked);
   });
 
   toggle.appendChild(label);

@@ -249,7 +249,7 @@ async function showPickedLinks({ scrollToTitle }) {
   } else if (picked?.scroll === -1) {
     pickedLinksTitle.scrollIntoView({ block: "start" });
   } else if (picked) {
-    UiState.restoreScroll({ scroll: picked.scroll });
+    UiState.restoreScroll(picked.scroll);
   }
 }
 

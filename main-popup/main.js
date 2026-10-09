@@ -2,74 +2,38 @@ import "../features/ui-state/frame-swap.js";
 import "../features/ui-state/ui-state.js";
 
 let tabFrame = document.getElementById("tab-frame");
-let incomingTabFrame = null;
 const tabNav = document.getElementById("tab-nav");
-const closePopupButton = document.getElementById("close-popup-btn");
-const popupRoot = document.getElementById("popup");
 const tabButtons = tabNav.querySelectorAll(".tab-btn");
 
 let activeTabId = "home";
-let skipHidePersist = false;
 let saveState = null;
-let saveStateClosing = false;
-let skipSessionSave = false;
+let skipSessionSave = false; // X and a background close do not write the session
+
+// Safety globals
+
+let incomingTabFrame = null; // hidden iframe loading the next tab, so a second click can cancel it
+let saveStateClosing = false; // one close can fire more than once; the first call runs
 
 // On window close
 
 function bindPopupHide() {
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") {
-      persistOpenLinkOnHide();
-      onCloseSaveState();
-    }
+    if (document.visibilityState === "hidden") onCloseSaveState();
   });
 
   window.addEventListener("pagehide", () => {
-    persistOpenLinkOnHide();
     onCloseSaveState();
   });
   closePopupOnBackgroundRequest();
 }
 
-function persistOpenLinkOnHide() {
-  if (skipHidePersist) {
-    return;
-  }
-
-  persistEditingDraftFromFrame();
-  flushOpenEditInFrame({ keepUiEdit: true, silent: true });
-}
-
 function closePopupOnBackgroundRequest() {
   chrome.runtime.onMessage.addListener((message) => {
-    if (message?.type !== CLOSE_POPUPS) return;
-    skipSessionSave = true;
-    void onCloseSaveState().then(() => window.close());
+    if (message.type === CLOSE_POPUPS) {
+      skipSessionSave = true;
+      void onCloseSaveState().then(() => window.close());
+    }
   });
-}
-
-function persistEditingDraftFromFrame() {
-  return Promise.all([
-    persistEditingDraftOnWindow(tabFrame.contentWindow),
-    persistEditingDraftOnNestedShowFrame(tabFrame.contentWindow),
-  ]);
-}
-
-function persistEditingDraftOnWindow(frameWindow) {
-  try {
-    return Promise.resolve(frameWindow?.LinkDetailsFeature?.persistEditingDraft?.());
-  } catch (_error) {
-    return Promise.resolve();
-  }
-}
-
-function persistEditingDraftOnNestedShowFrame(frameWindow) {
-  try {
-    const nestedFrame = frameWindow?.document?.getElementById("show-view-frame");
-    return persistEditingDraftOnWindow(nestedFrame?.contentWindow);
-  } catch (_error) {
-    return Promise.resolve();
-  }
 }
 
 // On window open
@@ -79,14 +43,10 @@ async function initPopup() {
   bindCloseButton();
   bindPopupHide();
   closePopupWhenAWindowOpens();
-
-  wakeServiceWorker();
-  applyStoredPopupSize();
-  bindPopupSizeMessages();
   bindTabFrameMessages();
 
   const session = await sendBackgroundMessage({ type: SESSION_START });
-  if (session?.data?.hasPassword && !session.data.loggedOn) {
+  if (session.data.hasPassword && !session.data.loggedOn) {
     window.location.replace("../password-popup/password.html");
   } else {
     await onOpenSaveState();
@@ -94,22 +54,11 @@ async function initPopup() {
 }
 
 function closePopupWhenAWindowOpens() {
-  if (!chrome?.windows?.onCreated) {
-    return;
-  }
-
-  chrome.windows.onCreated.addListener(() => {
-    window.close();
-  });
-}
-
-function wakeServiceWorker() {
-  if (!chrome?.runtime?.sendMessage) {
-    return;
-  }
-
-  chrome.runtime.sendMessage({ type: GET_OPEN_TABS }, () => {
-    void chrome.runtime.lastError;
+  chrome.windows.onCreated.addListener(async () => {
+    if (!document.hasFocus()) {
+      await onCloseSaveState();
+      window.close();
+    }
   });
 }
 
@@ -123,61 +72,32 @@ Object.defineProperty(window, "saveState", {
 
 async function onOpenSaveState() {
   const response = await sendBackgroundMessage({ type: GET_UI_STATE });
-  saveState = response?.ok && response.data ? response.data : null;
+  saveState = response.data;
 
-  const tabId = OPEN_TO_TAB[saveState?.open] || "home";
-  showTab(tabId, {
-    settingsView: tabId === "settings" ? saveState?.Settings?.open : undefined,
-  });
+  showTab(saveState.open);
 }
 
 async function onCloseSaveState() {
-  if (!saveState || saveStateClosing) return;
-  saveStateClosing = true;
+  if (saveState && !saveStateClosing) {
+    saveStateClosing = true;
+    await collectOpenTab();
 
-  await collectOpenTab();
-
-  if (skipSessionSave) return;
-
-  const loggedOn = await sendBackgroundMessage({ type: IS_LOGGED_ON });
-  if (!loggedOn?.ok || !loggedOn.data) return;
-
-  await sendBackgroundMessage({ type: SAVE_STATE, state: saveState });
+    if (!skipSessionSave) {
+      const loggedOn = await sendBackgroundMessage({ type: IS_LOGGED_ON });
+      if (loggedOn.data) {
+        await sendBackgroundMessage({ type: SAVE_STATE, state: saveState });
+      }
+    }
+  }
 }
 
 async function collectOpenTab() {
-  const frameWindow = (incomingTabFrame || tabFrame)?.contentWindow;
-  const state = await window.UiState?.requestChildSave(frameWindow);
-  const openKey = TAB_ID_TO_OPEN[activeTabId];
-  if (!saveState || !openKey || !state) return;
-  saveState[openKey] = state;
+  const frameWindow = (incomingTabFrame || tabFrame).contentWindow;
+  const state = await UiState.requestChildSave(frameWindow);
+  if (saveState && state) saveState[activeTabId] = state;
 }
 
 // The 3 tabs
-
-const TAB_TO_FILE = {
-  home: "../tabs/main-tabs/home/home.html",
-  show: "../tabs/main-tabs/show/show.html",
-  settings: "../tabs/main-tabs/settings/settings.html",
-};
-
-const OPEN_TO_TAB = {
-  home: "home",
-  show: "show",
-  Settings: "settings",
-};
-
-const TAB_ID_TO_OPEN = {
-  home: "home",
-  show: "show",
-  settings: "Settings",
-};
-
-const SETTINGS_VIEW = "ponnew-settings-view";
-const SETTINGS_VIEW_FILE = {
-  storage: "../tabs/other-tabs/view/storage.html",
-  addNew: "../tabs/other-tabs/add-new/add-new.html",
-};
 
 function bindTabButtons() {
   tabButtons.forEach((button) => {
@@ -187,12 +107,11 @@ function bindTabButtons() {
 
 async function onTabButtonClick(event) {
   const tabId = event.currentTarget.dataset.tabId;
-  if (tabId === activeTabId) return;
-
-  await flushOpenEditInFrame();
-  await collectOpenTab();
-  if (saveState) saveState.open = TAB_ID_TO_OPEN[tabId];
-  showTab(tabId);
+  if (tabId !== activeTabId) {
+    await collectOpenTab();
+    if (saveState) saveState.open = tabId;
+    showTab(tabId);
+  }
 }
 
 function setActiveTabButton(tabId) {
@@ -203,20 +122,19 @@ function setActiveTabButton(tabId) {
   });
 }
 
-function showTab(tabId, options = {}) {
+const TAB_TO_FILE = {
+  home: "../tabs/main-tabs/home/home.html",
+  show: "../tabs/main-tabs/show/show.html",
+  Settings: "../tabs/main-tabs/settings/settings.html",
+};
+
+function showTab(tabId) {
   const tabFilePath = TAB_TO_FILE[tabId];
-  if (!tabFilePath) {
-    return;
-  }
+  if (!tabFilePath) throw new Error("Unknown tab");
 
   activeTabId = tabId;
   setActiveTabButton(tabId);
-  const settingsFile = SETTINGS_VIEW_FILE[options.settingsView];
-  setTabFrameSrc(tabId === "settings" && settingsFile ? settingsFile : tabFilePath);
-}
-
-function syncActiveTabButton() {
-  setActiveTabButton(activeTabId);
+  setTabFrameSrc(tabFilePath);
 }
 
 function setTabFrameSrc(src) {
@@ -230,7 +148,7 @@ function setTabFrameSrc(src) {
     onSwapped(frame) {
       tabFrame = frame;
       incomingTabFrame = null;
-      syncActiveTabButton();
+      setActiveTabButton(activeTabId);
     },
   });
 
@@ -239,65 +157,29 @@ function setTabFrameSrc(src) {
   }
 }
 
+// Shows the tab iframe once the page inside posts that it is ready.
 function bindTabFrameMessages() {
   window.addEventListener("message", (event) => {
     if (isFromTabFrame(event.source)) {
-      if (event.data?.type === PAGE_READY) {
-        tabFrame?.classList.add("is-ready");
-      } else if (event.data?.type === SETTINGS_VIEW) {
-        showTab("settings", { settingsView: event.data.view });
-      }
+      if (event.data.type === PAGE_READY) tabFrame.classList.add("is-ready");
     }
   });
 }
 
+// True when the message came from the visible tab frame or the hidden one still loading.
 function isFromTabFrame(source) {
-  return source === tabFrame?.contentWindow || source === incomingTabFrame?.contentWindow;
-}
-
-function flushOpenEditInFrame(options) {
-  const frameWindow = tabFrame.contentWindow;
-
-  if (!frameWindow) {
-    return Promise.resolve();
-  }
-
-  return Promise.all([
-    flushEditOnWindow(frameWindow, options),
-    flushEditOnNestedShowFrame(frameWindow, options),
-  ]);
-}
-
-function flushEditOnWindow(frameWindow, options) {
-  try {
-    return Promise.all([
-      Promise.resolve(frameWindow.LinkDetailsFeature?.flushOpenEdit?.(options)),
-      Promise.resolve(frameWindow.LinkDetailsFeature?.flushHidden?.()),
-    ]);
-  } catch (_error) {
-    return Promise.resolve();
-  }
-}
-
-function flushEditOnNestedShowFrame(frameWindow, options) {
-  try {
-    const nestedFrame = frameWindow.document?.getElementById("show-view-frame");
-    return flushEditOnWindow(nestedFrame?.contentWindow, options);
-  } catch (_error) {
-    return Promise.resolve();
-  }
+  return source === tabFrame.contentWindow || source === incomingTabFrame?.contentWindow;
 }
 
 // The x out
 
+const closePopupButton = document.getElementById("close-popup-btn");
+
 function bindCloseButton() {
   closePopupButton.addEventListener("click", async () => {
-    skipHidePersist = true;
     skipSessionSave = true;
     await onCloseSaveState();
-    if (window.UiState) {
-      await UiState.clear();
-    }
+    await UiState.clear();
     const response = await sendBackgroundMessage({
       type: LOG_OFF,
       windowId: await getCurrentWindowId(),
@@ -307,17 +189,6 @@ function bindCloseButton() {
     await new Promise((resolve) => window.setTimeout(resolve, 200));
     window.close();
   });
-}
-
-function downloadDebugSessions(entries) {
-  const rows = Array.isArray(entries) ? entries : [];
-  const blob = new Blob([JSON.stringify(rows, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "ponnew-storage-debug.json";
-  link.click();
-  URL.revokeObjectURL(url);
 }
 
 function getCurrentWindowId() {
@@ -334,49 +205,17 @@ function getCurrentWindowId() {
   });
 }
 
-// Popup size
-
-const POPUP_SIZE_STORAGE_KEY = "ponnew-popup-size";
-
-function storedPopupSize() {
-  let stored = localStorage.getItem(POPUP_SIZE_STORAGE_KEY);
-  if (stored !== "small" && stored !== "medium" && stored !== "large") {
-    stored = "medium";
-  }
-  return stored;
+//debug function
+function downloadDebugSessions(entries) {
+  const blob = new Blob([JSON.stringify(entries, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "ponnew-storage-debug.json";
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
-document.documentElement.dataset.popupSize = storedPopupSize();
 
-// The scroll bar
-
-const POPUP_SIZE = "ponnew-set-popup-size";
-
-function applyStoredPopupSize() {
-  setPopupSize(storedPopupSize());
-}
-
-function setPopupSize(sizeId) {
-  const validSizes = ["small", "medium", "large"];
-  if (!validSizes.includes(sizeId)) {
-    return;
-  }
-
-  validSizes.forEach((size) => {
-    popupRoot.classList.remove(`popup--size-${size}`);
-  });
-
-  popupRoot.classList.add(`popup--size-${sizeId}`);
-  document.documentElement.dataset.popupSize = sizeId;
-  localStorage.setItem(POPUP_SIZE_STORAGE_KEY, sizeId);
-}
-
-function bindPopupSizeMessages() {
-  window.addEventListener("message", (event) => {
-    if (isFromTabFrame(event.source) && event.data?.type === POPUP_SIZE) {
-      setPopupSize(event.data.size);
-    }
-  });
-}
 
 initPopup();

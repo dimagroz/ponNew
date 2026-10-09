@@ -1,3 +1,5 @@
+//will review this file later. it does swapping of tabs
+
 const PAGE_READY = "ponnew-page-ready";
 
 function swapIframeSrc(iframe, src, hooks = {}) {
@@ -21,17 +23,17 @@ function swapIframeSrc(iframe, src, hooks = {}) {
   }
 
   const incoming = document.createElement("iframe");
-  incoming.className = `${iframe.className} is-incoming`.trim();
+  incoming.className = `${iframe.className} is-incoming`;//.trim();
   incoming.title = iframe.title || "";
   incoming.src = src;
   iframe.classList.remove("is-ready");
 
   let settled = false;
-  let fallbackTimer = 0;
+  //let fallbackTimer = 0;
 
   const cleanup = () => {
     window.removeEventListener("message", onMessage);
-    window.clearTimeout(fallbackTimer);
+    //window.clearTimeout(fallbackTimer);
   };
 
   const finish = () => {
@@ -75,7 +77,7 @@ function swapIframeSrc(iframe, src, hooks = {}) {
     }
 
     hooks.onLoad?.(incoming);
-    fallbackTimer = window.setTimeout(finish, 4000);
+    //fallbackTimer = window.setTimeout(finish, 4000);
   });
 
   iframe.parentNode.appendChild(incoming);

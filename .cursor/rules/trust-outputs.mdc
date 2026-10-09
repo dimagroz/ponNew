@@ -9,6 +9,8 @@ A returned value is already the right shape. Do not check outputs with `Array.is
 
 A getter may return `null` when nothing is stored.
 
+A value from the browser may be `null`. Wrap those in trys
+
 ```js
 // BAD
 if (!Array.isArray(names)) return false;

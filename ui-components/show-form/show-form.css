@@ -7,6 +7,7 @@
 .show-form__header {
   display: flex;
   align-items: baseline;
+  justify-content: center;
   gap: 8px;
 }
 
@@ -17,7 +18,6 @@
 }
 
 .show-form__header .show-form__value--websiteName {
-  flex: 1;
   min-width: 0;
   font-weight: 500;
   color: #0f172a;
@@ -32,6 +32,7 @@
 
 .show-form__value--description {
   color: #475569;
+  text-align: center;
 }
 
 .show-form__columns {
@@ -43,8 +44,10 @@
 .show-form__block {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 2px;
   min-width: 0;
+  text-align: center;
 }
 
 .show-form__label {

@@ -36,7 +36,7 @@ async function init() {
   try {
     document.getElementById("add-new-back-btn").addEventListener("click", onBackClick);
     await onOpenSaveState();
-    UiState.restoreScroll(tabState);
+    UiState.restoreScroll(tabState.scroll);
   } finally {
     UiState.reveal();
   }
