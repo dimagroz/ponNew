@@ -1,4 +1,4 @@
-import { createExpandedView, setExpanded, setFormHidden, setScrollFit } from "../../ui-animations/expanded-view/expanded-view.js";
+import { createExpandedView, setExpanded, setFormHidden } from "../../ui-animations/expanded-view/expanded-view.js";
 import { createEditFormComponent } from "../edit-form/edit-form.js";
 import { createShowForm } from "../show-form/show-form.js";
 import { createTimeSkips } from "../time-skips/time-skips.js";
@@ -75,7 +75,6 @@ function render(container, detailsMap, options = {}) {
   panel.appendChild(detailsContent);
   panel.appendChild(editForm);
   panel.appendChild(actions);
-  setScrollFit(editForm, actions.querySelector(".link-details-panel__actions-left"));
 
   const shellView = createExpandedView();
   shellView.element.classList.add("link-details");

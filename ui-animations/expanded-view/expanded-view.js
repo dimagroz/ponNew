@@ -108,9 +108,13 @@ function measureOverflow(element) {
   return Math.max(0, overflow);
 }
 
-// Scrollbar: bottom edge used to decide how far to scroll, including the fitted line.
+// Scrollbar: bottom edge used to decide how far to scroll.
+// The edit form fits the details window around it. Other views fit themselves, plus any extra line.
 function fitBottom(element) {
-  const own = element.getBoundingClientRect().bottom;
+  const detailsWindow = element.classList.contains("link-details-panel__edit-form")
+    ? element.closest(".link-details")
+    : null;
+  const own = (detailsWindow || element).getBoundingClientRect().bottom;
   const fit = scrollFit.get(element);
   if (!fit?.isConnected) return own;
   return Math.max(own, fit.getBoundingClientRect().bottom);

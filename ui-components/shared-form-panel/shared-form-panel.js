@@ -66,6 +66,8 @@ function bindUrl(element, panelId, staticUrl, titleText) {
 }
 
 function bindStaticUrl(line) {
+  line.parentElement.querySelector(".field-url__title").remove();
+
   const syncOverflow = () => {
     const overflows = !line.classList.contains("is-expanded") && line.scrollWidth > line.clientWidth;
     line.classList.toggle("is-overflowing", overflows);
