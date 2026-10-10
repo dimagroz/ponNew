@@ -176,3 +176,14 @@
 .link-item.is-expanded .link-row__content {
   margin-left: 22px;
 }
+
+.link-item .show-form.expanded-view {
+  display: grid;
+}
+
+.link-item .link-details-panel:not(.is-open) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}

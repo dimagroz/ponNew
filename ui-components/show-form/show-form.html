@@ -1,13 +1,50 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Show Form</title>
-    <link rel="stylesheet" href="show-form.css" />
-  </head>
-  <body>
-    <div id="show-form-root"></div>
-    <script type="module" src="show-form.js"></script>
-  </body>
-</html>
+<template id="show-form">
+  <div class="show-form">
+    <div class="expanded-view__clip show-form__clip">
+      <div class="show-form__expanded" data-part="expanded">
+        <div class="expanded-view__clip" data-part="expanded-clip"></div>
+      </div>
+      <div class="show-form__editor" data-part="editor">
+        <div class="expanded-view__clip" data-part="editor-clip"></div>
+      </div>
+      <div class="show-form__edit" data-part="edit-line">
+        <div class="expanded-view__clip">
+          <div class="show-form__edit-line">
+            <span class="show-form__edit-label">edit:</span>
+            <div class="show-form__edit-group">
+              <label class="show-form__slider" data-slider="content">
+                <span class="show-form__slider-label">content</span>
+                <input class="show-form__slider-input" type="checkbox" />
+                <span class="show-form__slider-switch" aria-hidden="true">
+                  <span class="show-form__slider-thumb"></span>
+                </span>
+              </label>
+              <label class="show-form__slider" data-slider="skips">
+                <span class="show-form__slider-label">skips</span>
+                <input class="show-form__slider-input" type="checkbox" />
+                <span class="show-form__slider-switch" aria-hidden="true">
+                  <span class="show-form__slider-thumb"></span>
+                </span>
+              </label>
+            </div>
+            <button class="action-btn action-btn--secondary" type="button" data-part="cancel" hidden>Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div class="show-form__hide" data-part="hide-delete">
+        <div class="expanded-view__clip">
+          <div class="show-form__hide-line">
+            <label class="show-form__slider" data-slider="hide">
+              <span class="show-form__slider-label">Hide</span>
+              <input class="show-form__slider-input" type="checkbox" />
+              <span class="show-form__slider-switch" aria-hidden="true">
+                <span class="show-form__slider-thumb"></span>
+              </span>
+            </label>
+            <button class="show-form__delete" type="button">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

@@ -18,25 +18,17 @@ function createEditForm() {
     true
   );
 
-  const cancel = document.createElement("button");
-  cancel.type = "button";
-  cancel.className = "action-btn action-btn--secondary";
-  cancel.textContent = "Cancel";
-
-  const actions = document.createElement("div");
-  actions.className = "action-row";
-  actions.appendChild(cancel);
-
-  shared.actions.appendChild(actions);
+  shared.actions.hidden = true;
   panel.appendChild(shared.element);
 
-  return { panel, shared, url: shared.url.line, cancel };
+  return { panel, shared, url: shared.url.line };
 }
 
-function createEditFormComponent(container) {
+function createEditFormComponent(container, next) {
   const edit = createEditForm();
   container.appendChild(edit.panel);
-  initFormEnter(edit.shared, edit.cancel, false);
+  initFormEnter(edit.shared, next, false);
+  let cancelHandler = () => {};
 
   function show(values = {}) {
     edit.url.textContent = values.url ?? "";
@@ -73,9 +65,11 @@ function createEditFormComponent(container) {
       return saveFormObj(read());
     },
     onCancel(handler) {
-      edit.cancel.addEventListener("click", () => handler(read()));
+      cancelHandler = handler;
     },
-    cancel: edit.cancel,
+    cancel() {
+      cancelHandler(read());
+    },
   };
 }
 

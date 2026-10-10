@@ -1,5 +1,4 @@
-import { createExpandedView, setExpanded, setFormHidden } from "../../ui-animations/expanded-view/expanded-view.js";
-import { createEditFormComponent } from "../edit-form/edit-form.js";
+﻿import { ExpandedView } from "../../ui-animations/expanded-view/expanded-view.js";
 import { createShowForm } from "../show-form/show-form.js";
 import { createTimeSkips } from "../time-skips/time-skips.js";
 import { saveDraftObj, saveFormObj } from "../../features/forms/form-data.js";
@@ -44,56 +43,45 @@ function onEditClick(_detailsMap) {}
 function render(container, detailsMap, options = {}) {
   container.replaceChildren();
 
-  if (!detailsMap || typeof detailsMap !== "object") {
-    return;
-  }
+  if (detailsMap && typeof detailsMap === "object") {
+    const contentToggleHandler = options.onContentToggle || onContentToggle;
+    const skipsToggleHandler = options.onSkipsToggle || onSkipsToggle;
+    const hideSkipToggle = Boolean(options.hideSkipToggle);
+    const skipPartsEnabled = Boolean(options.skipPartsEnabled);
+    const skipsOn = Boolean(options.skipsOn);
 
-  const contentToggleHandler = options.onContentToggle || onContentToggle;
-  const skipsToggleHandler = options.onSkipsToggle || onSkipsToggle;
-  const hideSkipToggle = Boolean(options.hideSkipToggle);
-  const skipPartsEnabled = Boolean(options.skipPartsEnabled);
-  const skipsOn = Boolean(options.skipsOn);
+    const showForm = createShowForm(detailsMap);
+    const panel = showForm.element;
+    panel.classList.add("link-details", "link-details-panel");
+    panel.dataset.hideSkipToggle = hideSkipToggle ? "true" : "false";
+    panel.detailsMap = detailsMap;
+    panel.showForm = showForm;
+    panel.editFormApi = showForm.editForm;
+    panel.editCancel = panel.querySelector("[data-part=cancel]");
+    showForm.editForm.show(getAddItemValues(detailsMap));
+    showForm.editForm.onCancel(() => closeEditView(panel, { save: false, notify: false }));
 
-  const panel = document.createElement("div");
-  panel.className = "link-details-panel";
-  panel.dataset.hideSkipToggle = hideSkipToggle ? "true" : "false";
-  panel.detailsMap = detailsMap;
+    const skipBox = createSkipBox(detailsMap);
+    panel.querySelector("[data-part=hide-delete]").before(skipBox);
+    panel.querySelector(".show-form__delete").addEventListener("click", () => deleteRecord(panel, detailsMap));
+    bindPanelActions(panel, detailsMap, contentToggleHandler, skipsToggleHandler);
 
-  const detailsContent = document.createElement("div");
-  detailsContent.className = "link-details-panel__content";
-  const showForm = createShowForm(detailsMap);
-  panel.showForm = showForm;
-  detailsContent.appendChild(showForm.element);
-
-  const skipBox = createSkipBox(detailsMap);
-  const editForm = createEditForm(panel, detailsMap);
-
-  const actions = createActionsRow(panel, detailsMap, {
-    contentToggleHandler,
-    skipsToggleHandler,
-  }, skipBox);
-  panel.appendChild(detailsContent);
-  panel.appendChild(editForm);
-  panel.appendChild(actions);
-
-  const shellView = createExpandedView();
-  shellView.element.classList.add("link-details");
-  shellView.clip.appendChild(panel);
-  container.appendChild(shellView.element);
-
-  applySkipPartsState(panel, skipPartsEnabled);
-  if (skipsOn && skipPartsEnabled) {
-    const skipsToggle = panel.querySelector('[data-slider="skips"]');
-    if (skipsToggle) {
-      setToggleOn(skipsToggle, true);
-      syncEditGroupState(panel);
-      syncSkipBoxVisibility(panel);
+    if (detailsMap.hidden) {
+      setToggleOn(panel.querySelector('[data-slider="hide"]'), true);
     }
-  }
-  syncContentEditView(panel);
 
-  if (options.open !== false) {
-    requestAnimationFrame(() => setOpen(shellView.element, true));
+    container.appendChild(panel);
+    applySkipPartsState(panel, skipPartsEnabled);
+    if (skipsOn && skipPartsEnabled) {
+      const skipsToggle = panel.querySelector('[data-slider="skips"]');
+      if (skipsToggle) setToggleOn(skipsToggle, true);
+    }
+    syncEditGroupState(panel);
+    syncRows(panel);
+
+    if (options.open !== false) {
+      requestAnimationFrame(() => showForm.expand());
+    }
   }
 }
 
@@ -101,9 +89,11 @@ function setOpen(container, open, onSettled) {
   const shell = container?.classList?.contains("link-details")
     ? container
     : container?.querySelector?.(".link-details");
-  if (!shell) return;
-
-  setExpanded(shell, open, onSettled);
+  if (shell?.showForm) {
+    if (open) shell.showForm.expand();
+    else shell.showForm.collapse();
+    onSettled?.();
+  }
 }
 
 function setSkipPartsEnabled(container, enabled) {
@@ -129,87 +119,80 @@ function applySkipPartsState(panel, skipPartsEnabled) {
   }
 
   syncEditGroupState(panel);
-  syncSkipBoxVisibility(panel);
-  syncContentEditView(panel);
+  syncRows(panel);
 }
 
-function syncSkipBoxVisibility(panel, rowSlide) {
-  const skipBox = panel.querySelector(".link-details-panel__skip-box");
-  if (!skipBox) {
-    return;
-  }
-
-  const skipsToggle = panel.querySelector('[data-slider="skips"]');
-  const skipsOn = Boolean(skipsToggle?.querySelector("input")?.checked);
-  const shouldHide = !skipsOn;
-
-  setElementHidden(skipBox, shouldHide);
-  if (!shouldHide) skipBox.loadSkips?.();
-
-  syncActionRows(panel, rowSlide);
-}
-
-function syncContentEditView(panel, rowSlide) {
-  const detailsContent = panel.querySelector(".link-details-panel__content");
-  const editForm = panel.querySelector(".link-details-panel__edit-form");
-  const contentOn = Boolean(panel.querySelector('[data-slider="content"] input')?.checked);
-
-  syncCancelPlacement(panel);
-  syncActionRows(panel, rowSlide);
-
-  if (detailsContent) setElementHidden(detailsContent, contentOn);
-  if (editForm) setElementHidden(editForm, !contentOn);
-}
-
-function syncCancelPlacement(panel) {
-  const cancel = panel.editFormApi?.cancel;
-  const editRow = panel.querySelector(".link-details-panel__actions-left");
-  if (!cancel || !editRow) return;
-
-  if (!panel.editFormApi.cancelHome) {
-    panel.editFormApi.cancelHome = cancel.parentElement;
-  }
-
-  const contentOn = Boolean(panel.querySelector('[data-slider="content"] input')?.checked);
-  const home = panel.editFormApi.cancelHome;
-  if (contentOn) {
-    editRow.appendChild(cancel);
-    if (home) home.hidden = true;
-    return;
-  }
-
-  if (home) {
-    home.hidden = false;
-    home.appendChild(cancel);
-  }
-}
-
-function syncActionRows(panel, rowSlide) {
-  const editRow = panel.querySelector(".link-details-panel__edit-toggles");
-  const hideRow = panel.querySelector(".link-details-panel__hide-delete");
+function syncRows(panel) {
   const contentOn = Boolean(panel.querySelector('[data-slider="content"] input')?.checked);
   const skipsOn = Boolean(panel.querySelector('[data-slider="skips"] input')?.checked);
-  const hideOn = Boolean(panel.querySelector('[data-slider="hide"] input')?.checked);
+  if (panel.editCancel) panel.editCancel.hidden = !contentOn;
 
-  setRowOpen(editRow, !hideOn, rowSlide === "hide");
-  setRowOpen(hideRow, !(contentOn || skipsOn), rowSlide === "skips");
+  const changes = [];
+  const hideView = panel.showForm?.hideDelete;
+  const skipBox = panel.querySelector(".link-details-panel__skip-box");
+  const formOpen = panel.classList.contains("is-open");
+
+  if (hideView) {
+    if (contentOn || skipsOn) changes.push({ part: hideView, open: false });
+    else if (formOpen) changes.push({ part: hideView, open: true });
+  }
+
+  if (skipBox?.motion) {
+    changes.push({ part: skipBox.motion, open: skipsOn });
+    if (skipsOn) skipBox.loadSkips?.();
+  }
+
+  if (formOpen && panel.showForm) panel.showForm.applyChanges(changes);
+  else {
+    changes.forEach((change) => {
+      if (change.open) change.part.expand();
+      else change.part.collapse();
+    });
+  }
 }
 
-function setRowOpen(element, open, slide) {
-  if (!element) return;
-  setExpanded(element, open, slide ? undefined : { slide: false });
-}
+function bindPanelActions(panel, detailsMap, contentToggleHandler, skipsToggleHandler) {
+  panel.querySelectorAll(".show-form__slider-input").forEach((input) => {
+    input.addEventListener("change", async () => {
+      const key = input.closest(".show-form__slider").dataset.slider;
+      syncEditGroupState(panel);
+      syncRows(panel);
 
-function createEditForm(panel, detailsMap) {
-  const editView = createExpandedView({ renderAfter: true });
-  editView.element.classList.add("link-details-panel__edit-form");
+      if (key === "hide" && panel.dataset.restoring !== "true") {
+        const linkText = panel.closest(".link-item")?.querySelector(".link-row__text");
+        if (linkText && input.checked) {
+          linkText.dataset.prevText = linkText.textContent;
+          linkText.dataset.prevColor = linkText.style.color;
+          linkText.textContent = "hidden";
+          linkText.style.color = "#1d4ed8";
+        } else if (linkText && linkText.dataset.prevText != null) {
+          linkText.textContent = linkText.dataset.prevText;
+          linkText.style.color = linkText.dataset.prevColor || "";
+        }
+        setFormHidden(detailsMap, input.checked);
+      }
 
-  const api = createEditFormComponent(editView.clip);
-  api.show(getAddItemValues(detailsMap));
-  api.onCancel(() => closeEditView(panel, { save: false, notify: false }));
-  panel.editFormApi = api;
-
-  return editView.element;
+      if (key === "content") {
+        if (input.checked) {
+          await closeOtherEditView(panel);
+          openEditPanel = panel;
+          if (panel.dataset.restoring !== "true") rememberEditState(detailsMap, true);
+        } else {
+          const intent = panel.editCloseIntent ?? { save: true, notify: false };
+          panel.editCloseIntent = null;
+          if (openEditPanel === panel) openEditPanel = null;
+          if (intent.save) await saveEditedRecord(panel, detailsMap, Boolean(intent.notify));
+          else discardEditForm(panel);
+          if (!intent.keepUiEdit) rememberEditState(detailsMap, false);
+          panel.editCloseDone?.();
+          panel.editCloseDone = null;
+        }
+        contentToggleHandler(detailsMap, input.checked);
+      } else if (key === "skips") {
+        skipsToggleHandler(detailsMap, input.checked);
+      }
+    });
+  });
 }
 
 // Turning content off or opening another link writes this edit onto the saved form.
@@ -477,12 +460,17 @@ function extractRatingValue(value) {
 }
 
 function createSkipBox(detailsMap) {
-  const skipView = createExpandedView();
-  skipView.element.classList.add("link-details-panel__skip-box");
+  const element = document.createElement("div");
+  element.className = "link-details-panel__skip-box";
+  const clip = document.createElement("div");
+  clip.className = "expanded-view__clip";
+  element.appendChild(clip);
+  const motion = new ExpandedView(element, { expandAnimation: true, collapseAnimation: true });
   const timeSkips = createTimeSkips(detailsMap);
-  skipView.clip.appendChild(timeSkips.element);
-  skipView.element.loadSkips = timeSkips.load;
-  return skipView.element;
+  clip.appendChild(timeSkips.element);
+  element.loadSkips = timeSkips.load;
+  element.motion = motion;
+  return element;
 }
 
 function chipLabels(value) {
@@ -504,152 +492,9 @@ function formatValue(value) {
   return String(value).trim();
 }
 
-function createActionsRow(panel, detailsMap, handlers, skipBox) {
-  const actions = document.createElement("div");
-  actions.className = "link-details-panel__actions";
-
-  const left = document.createElement("div");
-  left.className = "link-details-panel__actions-left";
-
-  const editLabel = document.createElement("span");
-  editLabel.className = "link-details-panel__edit-label";
-  editLabel.textContent = "edit:";
-
-  const contentToggle = createSliderToggle("content", "content", detailsMap, handlers.contentToggleHandler);
-  const skipsToggle = createSliderToggle("skips", "skips", detailsMap, handlers.skipsToggleHandler);
-  const hideToggle = createSliderToggle("hide", "Hide", detailsMap);
-
-  if (detailsMap.hidden) {
-    setToggleOn(hideToggle, true);
-  }
-
-  const editGroup = document.createElement("div");
-  editGroup.className = "link-details-panel__edit-group";
-  editGroup.appendChild(contentToggle);
-  editGroup.appendChild(skipsToggle);
-
-  left.appendChild(editLabel);
-  left.appendChild(editGroup);
-
-  const deleteButton = document.createElement("button");
-  deleteButton.type = "button";
-  deleteButton.className = "link-details-panel__delete";
-  deleteButton.textContent = "Delete";
-  deleteButton.addEventListener("click", () => deleteRecord(panel, detailsMap));
-
-  const right = document.createElement("div");
-  right.className = "link-details-panel__actions-right";
-  right.appendChild(hideToggle);
-  right.appendChild(deleteButton);
-
-  actions.appendChild(wrapActionRow(left, "link-details-panel__edit-toggles"));
-  actions.appendChild(skipBox);
-  actions.appendChild(wrapActionRow(right, "link-details-panel__hide-delete"));
-  return actions;
-}
-
-function wrapActionRow(row, className) {
-  const view = createExpandedView({ open: true });
-  view.element.classList.add(className);
-  view.clip.appendChild(row);
-  return view.element;
-}
-
-function createSliderToggle(key, labelText, detailsMap, onChange) {
-  const toggle = document.createElement("label");
-  toggle.className = "link-details-panel__slider";
-  toggle.dataset.slider = key;
-
-  const label = document.createElement("span");
-  label.className = "link-details-panel__slider-label";
-  label.textContent = labelText;
-
-  const input = document.createElement("input");
-  input.className = "link-details-panel__slider-input";
-  input.type = "checkbox";
-
-  const switchEl = document.createElement("span");
-  switchEl.className = "link-details-panel__slider-switch";
-  switchEl.setAttribute("aria-hidden", "true");
-
-  const thumb = document.createElement("span");
-  thumb.className = "link-details-panel__slider-thumb";
-  switchEl.appendChild(thumb);
-
-  input.addEventListener("change", async () => {
-    toggle.classList.toggle("is-on", input.checked);
-    const panel = toggle.closest(".link-details-panel");
-    if (panel) {
-      syncEditGroupState(panel);
-      const rowSlide = key === "hide" || key === "skips" ? key : undefined;
-      syncSkipBoxVisibility(panel, rowSlide);
-      syncContentEditView(panel, rowSlide);
-
-      if (key === "hide" && panel.dataset.restoring !== "true") {
-        const linkText = panel.closest(".link-item")?.querySelector(".link-row__text");
-        if (linkText && input.checked) {
-          linkText.dataset.prevText = linkText.textContent;
-          linkText.dataset.prevColor = linkText.style.color;
-          linkText.textContent = "hidden";
-          linkText.style.color = "#1d4ed8";
-        } else if (linkText && linkText.dataset.prevText != null) {
-          linkText.textContent = linkText.dataset.prevText;
-          linkText.style.color = linkText.dataset.prevColor || "";
-        }
-        setFormHidden(detailsMap, input.checked);
-      }
-
-      if (key === "content") {
-        if (input.checked) {
-          await closeOtherEditView(panel);
-          openEditPanel = panel;
-          if (panel.dataset.restoring !== "true") {
-            rememberEditState(detailsMap, true);
-          }
-        } else {
-          const intent = panel.editCloseIntent ?? { save: true, notify: false };
-          panel.editCloseIntent = null;
-
-          if (openEditPanel === panel) {
-            openEditPanel = null;
-          }
-
-          if (intent.save) {
-            await saveEditedRecord(panel, detailsMap, Boolean(intent.notify));
-          } else {
-            discardEditForm(panel);
-          }
-
-          if (!intent.keepUiEdit) {
-            rememberEditState(detailsMap, false);
-          }
-
-          panel.editCloseDone?.();
-          panel.editCloseDone = null;
-        }
-      }
-    }
-    if (key !== "hide" && onChange) onChange(detailsMap, input.checked);
-  });
-
-  toggle.appendChild(label);
-  toggle.appendChild(input);
-  toggle.appendChild(switchEl);
-
-  if (key === "content") {
-    const tooltip = document.createElement("span");
-    tooltip.className = "link-details-panel__slider-tooltip";
-    tooltip.textContent = "save";
-    toggle.appendChild(tooltip);
-  }
-
-  toggle.setAttribute("aria-label", labelText);
-  return toggle;
-}
-
 function syncEditGroupState(panel) {
-  const editGroup = panel.querySelector(".link-details-panel__edit-group");
-  const editLabel = panel.querySelector(".link-details-panel__edit-label");
+  const editGroup = panel.querySelector(".show-form__edit-group");
+  const editLabel = panel.querySelector(".show-form__edit-label");
   const contentOn = panel.querySelector('[data-slider="content"]')?.classList.contains("is-on");
   const editOn = Boolean(contentOn);
 
@@ -676,12 +521,19 @@ function setToggleDisabled(toggleEl, disabled) {
 }
 **/
 function setElementHidden(element, hidden) {
-  if (element.classList.contains("expanded-view")) {
-    setExpanded(element, !hidden);
-    return;
-  }
-
   element.classList.toggle("is-hidden", hidden);
   element.hidden = hidden;
+}
+
+function setFormHidden(detailsMap, isHidden) {
+  if (!detailsMap?.url) throw new Error("Url is required");
+  if (!window.LinkRecords) throw new Error("Link records are required");
+
+  detailsMap.hidden = isHidden;
+  return window.LinkRecords.send({
+    type: window.LinkRecords.HIDE_FORM,
+    url: detailsMap.url,
+    hidden: isHidden,
+  });
 }
 

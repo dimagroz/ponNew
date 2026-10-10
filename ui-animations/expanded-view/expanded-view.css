@@ -13,11 +13,3 @@
   min-height: 0;
   overflow: hidden;
 }
-
-.expanded-view.is-open.is-settled > .expanded-view__clip {
-  overflow: visible;
-}
-
-.expanded-view.is-render-after.is-open:not(.is-settled) > .expanded-view__clip {
-  visibility: hidden;
-}

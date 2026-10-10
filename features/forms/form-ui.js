@@ -30,7 +30,8 @@ function makeFormObj(shared) {
 function initFormEnter(shared, next, includeUrl) {
   const order = [];
   if (includeUrl) order.push(shared.url.input);
-  order.push(shared.names.field, shared.categories.field, shared.description, shared.rating, next);
+  order.push(shared.names.field, shared.categories.field, shared.description, shared.rating);
+  if (next) order.push(next);
   initEnterNavigation(order);
 }
 
