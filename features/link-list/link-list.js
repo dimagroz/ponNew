@@ -405,7 +405,7 @@ function expandByUrl(url) {
   }
 
   if (!match.classList.contains("is-expanded")) {
-    expandLinkItem(match, match.querySelector(".link-row__toggle"));
+    expandLinkItem(match, match.querySelector(".link-row__toggle"), true);
   }
 
   return match;
@@ -431,14 +431,17 @@ function urlsEqual(left, right) {
   return false;
 }
 
-function expandLinkItem(linkItem, toggleButton) {
+function expandLinkItem(linkItem, toggleButton, still) {
   linkItem.classList.add("is-expanded");
   toggleButton.classList.add("is-open");
   toggleButton.textContent = "-";
   expandedLinkItem = linkItem;
   persistExpandedState(linkItem.linkItemData?.url ?? "");
 
+  const panel = linkItem.querySelector(".link-details-panel");
+  if (still && panel) panel.dataset.restoring = "true";
   window.LinkDetailsFeature?.setOpen?.(linkItem, true);
+  if (still && panel) delete panel.dataset.restoring;
 
   void window.LinkDetailsFeature?.openEditForDraft?.(linkItem);
 }

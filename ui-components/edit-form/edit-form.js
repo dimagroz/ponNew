@@ -7,43 +7,41 @@ function createEditForm() {
   panel.className = "add-item-panel";
   panel.setAttribute("aria-label", "Edit item");
 
-  const shared = createSharedFormPanel(
-    {
-      url: "URL",
-      names: "Names",
-      categories: "Categories",
-      description: "Description",
-      rating: "Rating",
-    },
-    true
-  );
+  const shared = createSharedFormPanel({
+    names: "Names",
+    categories: "Categories",
+    description: "Description",
+    rating: "Rating",
+  });
 
   shared.actions.hidden = true;
   panel.appendChild(shared.element);
 
-  return { panel, shared, url: shared.url.line };
+  return { panel, shared };
 }
 
 function createEditFormComponent(container, next) {
   const edit = createEditForm();
   container.appendChild(edit.panel);
-  initFormEnter(edit.shared, next, false);
+  initFormEnter(edit.shared, next);
   let cancelHandler = () => {};
+  let savedUrl = "";
 
   function show(values = {}) {
-    edit.url.textContent = values.url ?? "";
+    savedUrl = values.url ?? "";
     populatePanel(edit.shared, values);
   }
 
   function read() {
     return {
-      url: edit.url.textContent.trim(),
+      url: savedUrl,
       ...makeFormObj(edit.shared),
     };
   }
 
   return {
     panel: edit.panel,
+    shared: edit.shared,
     show,
     read,
     loadForm(url) {

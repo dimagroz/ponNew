@@ -3,6 +3,7 @@ import "../../../ui-components/link-details/link-details.js";
 import "../../../features/link-list/link-records.js";
 import "../../../features/ui-state/ui-state.js";
 import { createInfoPanel } from "../../../ui-components/info/info.js";
+import { ExpandedView } from "../../../ui-animations/expanded-view/expanded-view.js";
 
 const EXTENSION_NAME = "PonNew";
 
@@ -13,15 +14,15 @@ const EXAMPLE_INFO_LINES = [
 ];
 
 const homeExtensionTitle = document.getElementById("home-extension-title");
-const homeHeader = document.querySelector(".home-header");
-const skipPartsToggle = document.getElementById("skip-parts-toggle");
-const skipPartsInput = document.getElementById("skip-parts-input");
 const privateButton = document.getElementById("private-btn");
 const homeSiteDetails = document.querySelector(".home-site-details");
 const homeLinkDetails = document.getElementById("home-link-details");
+const privateSlide = new ExpandedView(privateButton, { slide: true });
+const detailsSlide = new ExpandedView(homeSiteDetails, { slide: true });
+let warningSlide = null;
+let infoSlide = null;
 
 let tabState = {};
-
 function onOpenSaveState() {
   tabState = window.parent?.saveState?.home ?? {};
 }
@@ -44,14 +45,16 @@ async function init() {
   try {
     homeExtensionTitle.textContent = EXTENSION_NAME;
     await initWarningPanel();
-    initSkipPartsToggle();
     initPrivateButton();
     initQuickAdd();
     await initInfoPanel();
     initHomeLinkDetails();
-    await restoreSkipPartsToggle();
-    await showCurrentTabDetails();
+    await showCurrentTabDetails({ restore: true });
     await restoreHomeState();
+    const restoredPanel = homeLinkDetails.querySelector(".link-details-panel");
+    if (restoredPanel && !restoredPanel.classList.contains("is-open")) {
+      LinkDetailsFeature.setOpen(homeLinkDetails, true);
+    }
   } finally {
     window.UiState?.reveal();
   }
@@ -62,43 +65,9 @@ async function restoreHomeState() {
   await window.LinkDetailsFeature?.openEditForDraft?.(homeLinkDetails);
 }
 
-async function restoreSkipPartsToggle() {
-  if (!window.LinkRecords) {
-    return;
-  }
-
-  const response = await LinkRecords.send({ type: LinkRecords.GET_USER_SETTINGS });
-  const skipParts = Boolean(response?.skipParts);
-
-  skipPartsInput.checked = skipParts;
-  skipPartsToggle.classList.toggle("is-on", skipParts);
-
-  if (window.LinkDetailsFeature) {
-    LinkDetailsFeature.setSkipPartsEnabled(homeLinkDetails, skipParts);
-  }
-}
-
-function initSkipPartsToggle() {
-  skipPartsInput.addEventListener("change", () => {
-    skipPartsToggle.classList.toggle("is-on", skipPartsInput.checked);
-    if (window.LinkDetailsFeature) {
-      LinkDetailsFeature.setSkipPartsEnabled(homeLinkDetails, skipPartsInput.checked);
-    }
-    onSkipPartsToggle(skipPartsInput.checked);
-    persistSkipParts(skipPartsInput.checked);
-  });
-}
-
-function persistSkipParts(enabled) {
-  if (!window.LinkRecords) {
-    return;
-  }
-
-  LinkRecords.send({
-    type: LinkRecords.SET_USER_SETTING,
-    key: "skipParts",
-    value: Boolean(enabled),
-  });
+async function skipPartsIsOn() {
+  const stored = chrome?.storage?.local ? await chrome.storage.local.get("settings") : null;
+  return Boolean(stored?.settings?.skipParts);
 }
 
 function initPrivateButton() {
@@ -153,7 +122,8 @@ async function initWarningPanel() {
     size: "max",
     onClose: onWarningPanelClose,
   });
-  homeHeader.after(warning.element);
+  warningSlide = new ExpandedView(warning.element, { slide: true });
+  document.querySelector(".home-actions").after(warning.element);
 }
 
 function warningTitle(count) {
@@ -193,6 +163,7 @@ async function initInfoPanel() {
     size: "88px",
     onClose: onInfoPanelClose,
   });
+  infoSlide = new ExpandedView(info.element, { slide: true });
   homeSiteDetails.before(info.element);
 }
 
@@ -215,23 +186,54 @@ function initHomeLinkDetails() {
 
 // Current Tab is only for sites that are already saved. An unsaved site leaves
 // the area under the heading empty.
-async function showCurrentTabDetails() {
+async function showCurrentTabDetails(options = {}) {
   const currentUrl = await getCurrentUrl();
   const form = currentUrl ? await getCurrentForm(currentUrl) : null;
 
   setQuickAddState(Boolean(form));
 
-  if (!form) {
+  if (form) {
+    LinkDetailsFeature.render(homeLinkDetails, LinkRecords.toLinkDetails(form), {
+      skipPartsEnabled: await skipPartsIsOn(),
+      onContentToggle: onHomeContentToggle,
+      open: options.restore ? false : undefined,
+    });
+    onHomeContentToggle(null, Boolean(homeLinkDetails.querySelector('[data-slider="content"] input')?.checked));
+  } else {
     homeLinkDetails.replaceChildren();
-    return;
+    onHomeContentToggle(null, false);
   }
-
-  LinkDetailsFeature.render(homeLinkDetails, LinkRecords.toLinkDetails(form), {
-    skipPartsEnabled: skipPartsInput.checked,
-  });
 }
 
-function onSkipPartsToggle(_enabled) {}
+function onHomeContentToggle(_detailsMap, isOn) {
+  const distance = privateSlideDistance();
+  const slides = [privateSlide, warningSlide, infoSlide, detailsSlide].filter((slide) => slide?.element.isConnected);
+  const restoring = homeLinkDetails.querySelector(".link-details-panel")?.dataset.restoring === "true";
+  if (restoring) {
+    if (isOn) slides.forEach((slide) => slide.slideUp(distance, false));
+    else slides.forEach((slide) => slide.slideDown(distance, false));
+    homeSiteDetails.style.marginBottom = isOn ? `${-distance}px` : "";
+  } else if (isOn) {
+    slides.forEach((slide) => slide.slideUp(distance));
+    tuckSection(distance);
+  } else {
+    slides.forEach((slide) => slide.slideDown(distance));
+    tuckSection(0);
+  }
+}
+
+function tuckSection(distance) {
+  homeSiteDetails.style.transition = "transform 180ms ease, margin-bottom 180ms ease";
+  homeSiteDetails.style.marginBottom = distance ? `${-distance}px` : "";
+}
+
+function privateSlideDistance() {
+  const title = homeExtensionTitle.getBoundingClientRect();
+  const button = privateButton.getBoundingClientRect();
+  const titleMid = title.top + title.height / 2;
+  const buttonMid = button.top + button.height / 2 - privateSlide.currentTranslate();
+  return buttonMid - titleMid;
+}
 
 function onInfoPanelClose() {
   if (!window.LinkRecords) {

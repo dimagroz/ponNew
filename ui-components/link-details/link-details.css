@@ -21,6 +21,12 @@
   margin-top: 2px;
 }
 
+.link-details-panel__skip-box {
+  width: 100%;
+  align-self: flex-start;
+  justify-items: start;
+}
+
 .link-details-panel__skip-box.is-open {
   margin-top: 6px;
 }

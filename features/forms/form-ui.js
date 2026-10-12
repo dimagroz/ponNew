@@ -1,5 +1,3 @@
-import { createUrlValue } from "./url.js";
-
 function populatePanel(shared, values = {}) {
   shared.names.setValue(values.names, values.namesTyped);
   shared.categories.setValue(values.categories, values.categoriesTyped);
@@ -12,8 +10,6 @@ function clearPanel(shared) {
   shared.categories.clear();
   shared.rating.textbox.clear();
   shared.description.textbox.clear();
-  if (shared.url.input) createUrlValue(shared.url.input).clear();
-  return shared.url.afterClear?.() ?? Promise.resolve();
 }
 
 function makeFormObj(shared) {
@@ -27,10 +23,8 @@ function makeFormObj(shared) {
   };
 }
 
-function initFormEnter(shared, next, includeUrl) {
-  const order = [];
-  if (includeUrl) order.push(shared.url.input);
-  order.push(shared.names.field, shared.categories.field, shared.description, shared.rating);
+function initFormEnter(shared, next) {
+  const order = [shared.names.field, shared.categories.field, shared.description, shared.rating];
   if (next) order.push(next);
   initEnterNavigation(order);
 }

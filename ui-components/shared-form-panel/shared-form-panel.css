@@ -128,29 +128,6 @@
   overflow: hidden;
 }
 
-.field-static-url {
-  margin: 0;
-  min-width: 0;
-  max-width: 100%;
-  font-size: 12px;
-  line-height: 1.35;
-  color: #4b5563;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.field-static-url.is-overflowing {
-  cursor: pointer;
-}
-
-.field-static-url.is-expanded {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  overflow: visible;
-  cursor: text;
-}
-
 .field-input--description {
   width: 100%;
   min-width: 0;
@@ -213,6 +190,18 @@
   background: #fef2f2;
   color: #b91c1c;
   text-decoration: line-through;
+}
+
+.field-row:has(.field-picker__menu:not([hidden])) {
+  z-index: 30;
+}
+
+.expanded-view__clip:has(.field-picker__menu:not([hidden])) {
+  overflow: visible;
+}
+
+.show-form__editor:has(.field-picker__menu:not([hidden])) {
+  z-index: 2;
 }
 
 .field-picker__menu {

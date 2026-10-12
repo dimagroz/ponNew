@@ -9,21 +9,29 @@ function createTimeSkips(detailsMap) {
   function show(next) {
     const list = Array.isArray(next) ? next : [];
     element.replaceChildren();
+    element.classList.toggle("time-skips--empty", list.length === 0);
 
-    list.forEach((skip, index) => {
-      const chip = document.createElement("button");
-      chip.className = "time-skips__chip";
-      chip.type = "button";
-      chip.textContent = formatSkipChip(skip);
-      chip.title = "Remove";
-      chip.addEventListener("click", () => {
-        const updated = list.slice();
-        updated.splice(index, 1);
-        show(updated);
-        save(updated);
+    if (list.length === 0) {
+      const note = document.createElement("p");
+      note.className = "time-skips__note";
+      note.textContent = "Parts of the video to skip over will be added here";
+      element.appendChild(note);
+    } else {
+      list.forEach((skip, index) => {
+        const chip = document.createElement("button");
+        chip.className = "time-skips__chip";
+        chip.type = "button";
+        chip.textContent = formatSkipChip(skip);
+        chip.title = "Remove";
+        chip.addEventListener("click", () => {
+          const updated = list.slice();
+          updated.splice(index, 1);
+          show(updated);
+          save(updated);
+        });
+        element.appendChild(chip);
       });
-      element.appendChild(chip);
-    });
+    }
   }
 
   function save(seeker) {

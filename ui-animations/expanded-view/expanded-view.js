@@ -1,4 +1,5 @@
 const EXPAND_MS = 180;
+const FINISH_EARLY_MS = 40;
 let scrollToken = 0;
 
 class ExpandedView {
@@ -9,27 +10,52 @@ class ExpandedView {
     this.collapseAnimation = options.collapseAnimation !== false;
     this.scrollFit = options.scrollFit === true;
     this.scrollBack = options.scrollBack === true;
-    this.scrollStart = null;
-    element.classList.add("expanded-view");
+    this.scrollMoved = 0;
+    if (!options.slide) element.classList.add("expanded-view");
   }
 
-  expand(height) {
+  expand(height, onFinish) {
     const wasOpen = this.element.classList.contains("is-open");
     if (!wasOpen) {
-      if (this.scrollBack) this.rememberScroll();
-      this.scrollToHeight(height);
       this.setOpen(true, this.expandAnimation);
+      const moved = this.scrollToHeight(height);
+      if (this.scrollBack) this.scrollMoved = moved;
+      this.runAfter(this.expandAnimation, onFinish);
     } else {
       this.scrollToHeight(height);
+      if (onFinish) onFinish();
     }
   }
 
-  collapse(height) {
+  collapse(height, onFinish) {
     const wasOpen = this.element.classList.contains("is-open");
     if (wasOpen) {
       this.setOpen(false, this.collapseAnimation);
       if (height > 0) this.scrollToHeight(height);
-      else if (this.scrollBack) this.scrollToStart();
+      else if (this.scrollBack) this.undoOpenScroll();
+      this.runAfter(this.collapseAnimation, onFinish);
+    }
+  }
+
+  runAfter(animated, onFinish) {
+    this.finishToken = (this.finishToken || 0) + 1;
+    const token = this.finishToken;
+    if (onFinish && animated) {
+      let ran = false;
+      const finish = () => {
+        if (!ran && token === this.finishToken) {
+          ran = true;
+          this.element.removeEventListener("transitionend", done);
+          onFinish();
+        }
+      };
+      const done = (event) => {
+        if (event.target === this.element && event.propertyName === "grid-template-rows") finish();
+      };
+      this.element.addEventListener("transitionend", done);
+      setTimeout(finish, EXPAND_MS - FINISH_EARLY_MS);
+    } else if (onFinish) {
+      onFinish();
     }
   }
 
@@ -44,19 +70,28 @@ class ExpandedView {
     }
   }
 
-  rememberScroll() {
-    const scroller = document.scrollingElement || document.documentElement;
-    this.scrollStart = scroller.scrollTop;
-  }
-
   scrollToHeight(height) {
-    if (this.scrollFit && height != null) {
+    if (this.scrollFit) {
       const scroller = document.scrollingElement || document.documentElement;
       const from = scroller.scrollTop;
       const style = getComputedStyle(this.element);
       const chrome = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
       const bottom = this.element.getBoundingClientRect().top + chrome + height;
-      if (bottom > window.innerHeight) this.animateScroll(scroller, from, from + bottom - window.innerHeight);
+      const distance = bottom - window.innerHeight;
+      if (distance > 0) {
+        this.animateScroll(scroller, from, from + distance);
+        return distance;
+      }
+    }
+    return 0;
+  }
+
+  undoOpenScroll() {
+    if (this.scrollMoved) {
+      const scroller = document.scrollingElement || document.documentElement;
+      const moved = this.scrollMoved;
+      this.scrollMoved = 0;
+      this.animateScroll(scroller, scroller.scrollTop, scroller.scrollTop - moved);
     }
   }
 
@@ -72,14 +107,37 @@ class ExpandedView {
     requestAnimationFrame(step);
   }
 
-  scrollToStart() {
-    if (this.scrollStart != null) {
-      const scroller = document.scrollingElement || document.documentElement;
-      const target = this.scrollStart;
-      this.scrollStart = null;
-      this.animateScroll(scroller, scroller.scrollTop, target);
+  slideUp(distance, animated = true) {
+    this.moveSlide(-distance, animated);
+  }
+
+  slideDown(distance, animated = true) {
+    const from = this.currentTranslate();
+    const to = from + distance;
+    this.moveSlide(to > 0 ? 0 : to, animated);
+  }
+
+  moveSlide(to, animated) {
+    const from = this.currentTranslate();
+    if (Math.abs(from - to) > 0.5) {
+      if (animated) {
+        this.element.style.transition = `transform ${EXPAND_MS}ms ease`;
+      } else {
+        this.element.style.transition = "none";
+      }
+      this.element.style.transform = `translateY(${to}px)`;
     }
   }
+
+  currentTranslate() {
+    const transform = getComputedStyle(this.element).transform;
+    if (transform === "none") {
+      return 0;
+    } else {
+      return new DOMMatrix(transform).m42;
+    }
+  }
+
 }
 
 function ease(t) {

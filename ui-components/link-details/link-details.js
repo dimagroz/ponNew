@@ -1,4 +1,4 @@
-﻿import { ExpandedView } from "../../ui-animations/expanded-view/expanded-view.js";
+import { ExpandedView } from "../../ui-animations/expanded-view/expanded-view.js";
 import { createShowForm } from "../show-form/show-form.js";
 import { createTimeSkips } from "../time-skips/time-skips.js";
 import { saveDraftObj, saveFormObj } from "../../features/forms/form-data.js";
@@ -125,7 +125,7 @@ function applySkipPartsState(panel, skipPartsEnabled) {
 function syncRows(panel) {
   const contentOn = Boolean(panel.querySelector('[data-slider="content"] input')?.checked);
   const skipsOn = Boolean(panel.querySelector('[data-slider="skips"] input')?.checked);
-  if (panel.editCancel) panel.editCancel.hidden = !contentOn;
+  if (panel.editCancel && !contentOn) panel.editCancel.hidden = true;
 
   const changes = [];
   const hideView = panel.showForm?.hideDelete;

@@ -4,19 +4,8 @@
   align-items: center;
   gap: 4px;
   min-width: 0;
+  padding-top: 8px;
   text-align: center;
-}
-
-.expanded-link-view__site {
-  margin: 0;
-  max-width: 100%;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: #0f172a;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .expanded-link-view__columns {
@@ -28,6 +17,12 @@
 
 .expanded-link-view__columns:has(> [hidden]) {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.expanded-link-view__columns[hidden],
+.expanded-link-view__block[hidden],
+.expanded-link-view__value[hidden] {
+  display: none;
 }
 
 .expanded-link-view__block {

@@ -26,6 +26,8 @@ const closePrivateToggle = document.getElementById("close-private-toggle");
 const closePrivateInput = document.getElementById("close-private-input");
 const hideRemovedVideosToggle = document.getElementById("hide-removed-videos-toggle");
 const hideRemovedVideosInput = document.getElementById("hide-removed-videos-input");
+const skipPartsToggle = document.getElementById("skip-parts-toggle");
+const skipPartsInput = document.getElementById("skip-parts-input");
 const updateRedirectToggle = document.getElementById("update-redirect-toggle");
 const updateRedirectInput = document.getElementById("update-redirect-input");
 const viewStorageButton = document.getElementById("view-storage-btn");
@@ -80,6 +82,7 @@ async function init() {
     initToggle(openPrivateToggle, openPrivateInput, onOpenPrivateToggle);
     initToggle(closePrivateToggle, closePrivateInput, onClosePrivateToggle);
     initToggle(hideRemovedVideosToggle, hideRemovedVideosInput, onHideRemovedVideosToggle);
+    initToggle(skipPartsToggle, skipPartsInput, onSkipPartsToggle);
     initToggle(updateRedirectToggle, updateRedirectInput, onUpdateRedirectToggle);
     initStorageButtons();
     initToggle(syncStorageToggle, syncStorageInput, onSyncStorageToggle);
@@ -112,6 +115,7 @@ async function restoreUserSettings() {
   openPrivateInput.checked = Boolean(automatic.autoPrivate);
   closePrivateInput.checked = Boolean(automatic.closePrivate);
   hideRemovedVideosInput.checked = Boolean(automatic.hideRemoved);
+  skipPartsInput.checked = Boolean(settings.skipParts);
   updateRedirectInput.checked = Boolean(automatic.updateRedirect);
   syncStorageInput.checked = Boolean(settings.syncStorage);
   setFilterModeWord(settings.filterMode === "Delete" ? "Delete" : "Hide");
@@ -336,6 +340,10 @@ function onClosePrivateToggle(enabled) {
 
 function onHideRemovedVideosToggle(enabled) {
   persistUserSetting("hideRemoved", Boolean(enabled), "automatic");
+}
+
+function onSkipPartsToggle(enabled) {
+  persistUserSetting("skipParts", Boolean(enabled));
 }
 
 function onUpdateRedirectToggle(enabled) {

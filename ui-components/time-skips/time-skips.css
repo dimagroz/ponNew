@@ -26,6 +26,26 @@
   background: #f8fafc;
 }
 
+.time-skips--empty {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  justify-content: flex-start;
+}
+
+.time-skips__note {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .time-skips__chip {
   flex-shrink: 0;
   border: 1px solid #3b82f6;

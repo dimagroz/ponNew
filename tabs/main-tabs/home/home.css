@@ -25,7 +25,7 @@ body {
 }
 
 .tab-content {
-  padding: 12px 14px 14px;
+  padding: 12px 14px 6px;
 }
 
 .home-panel {
@@ -50,81 +50,16 @@ body {
 
 .home-title {
   margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #0f172a;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .home-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.home-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  background: #ffffff;
-  cursor: pointer;
-  user-select: none;
-}
-
-.home-toggle__label {
-  font-size: 11px;
-  color: #374151;
-  line-height: 1;
-}
-
-.home-toggle__input {
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-
-.home-toggle__switch {
-  position: relative;
-  width: 28px;
-  height: 16px;
-  border-radius: 999px;
-  background: #d1d5db;
-  flex-shrink: 0;
-  transition: background 0.15s ease;
-}
-
-.home-toggle__thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #ffffff;
-  transition: transform 0.15s ease;
-}
-
-.home-toggle.is-on {
-  border-color: #2563eb;
-  background: #eff6ff;
-}
-
-.home-toggle.is-on .home-toggle__label {
-  color: #1e3a8a;
-}
-
-.home-toggle.is-on .home-toggle__switch {
-  background: #2563eb;
-}
-
-.home-toggle.is-on .home-toggle__thumb {
-  transform: translateX(12px);
+  justify-content: flex-start;
 }
 
 .home-action-btn {

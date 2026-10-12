@@ -1,7 +1,7 @@
 import { createSharedFormPanel } from "../../../ui-components/shared-form-panel/shared-form-panel.js";
 import { createSaveStatus, showSaveStatus } from "../../../features/forms/form-status.js";
 import { createUrlValue, initAddUrl } from "../../../features/forms/url.js";
-import { populatePanel, clearPanel, makeFormObj, initFormEnter } from "../../../features/forms/form-ui.js";
+import { populatePanel, clearPanel, makeFormObj, initEnterNavigation } from "../../../features/forms/form-ui.js";
 import { getDraftObj, saveDraftObj, saveFormObj } from "../../../features/forms/form-data.js";
 import { UiState } from "../../../features/ui-state/ui-state.js";
 
@@ -82,28 +82,25 @@ function createAddForm() {
   panel.className = "add-item-panel";
   panel.setAttribute("aria-label", "Add new item");
 
-  const shared = createSharedFormPanel(
-    {
-      url: "URL",
-      names: "Names",
-      categories: "Categories",
-      description: "Description",
-      rating: "Rating",
-    },
-    false
-  );
+  const url = createUrlField();
+  const shared = createSharedFormPanel({
+    names: "Names",
+    categories: "Categories",
+    description: "Description",
+    rating: "Rating",
+  });
 
   const actions = createActionRow("Add", "Clear");
   const status = createSaveStatus();
 
   shared.actions.appendChild(actions.row);
   shared.actions.appendChild(status.line);
-  panel.appendChild(shared.element);
+  panel.append(url.block, shared.element);
 
   return {
     panel,
     shared,
-    url: shared.url,
+    url,
     addButton: actions.primary,
     clearButton: actions.secondary,
     status,
@@ -118,6 +115,26 @@ function createActionRow(primaryText, secondaryText) {
   row.appendChild(primary);
   row.appendChild(secondary);
   return { row, primary, secondary };
+}
+
+function createUrlField() {
+  const block = document.createElement("div");
+  block.className = "field-url";
+  const title = document.createElement("div");
+  title.className = "field-url__title";
+  const label = document.createElement("label");
+  label.className = "field-label";
+  label.textContent = "URL";
+  const input = document.createElement("div");
+  input.className = "field-input field-input--url";
+  input.contentEditable = "true";
+  input.setAttribute("role", "textbox");
+  input.setAttribute("aria-multiline", "false");
+  title.appendChild(label);
+  block.append(title, input);
+  const url = createAddUrlUi(input, label);
+  title.appendChild(url.row);
+  return { block, ...url };
 }
 
 function createButton(text, className) {
@@ -140,7 +157,14 @@ function mountAddForm(root) {
     description: { getValue: () => form.shared.description.textContent.trim() },
   };
 
-  initFormEnter(form.shared, form.addButton, true);
+  initEnterNavigation([
+    form.url.input,
+    form.shared.names.field,
+    form.shared.categories.field,
+    form.shared.description,
+    form.shared.rating,
+    form.addButton,
+  ]);
   initAddUrl(form.url, form.panel, valueBoxes, true);
 
   form.addButton.addEventListener("click", async () => {
@@ -154,10 +178,16 @@ function mountAddForm(root) {
   form.clearButton.addEventListener("click", () => {
     keepDraftCleared = false;
     clearPanel(form.shared);
+    clearAddUrl(form);
     showSaveStatus(form.status);
   });
 
   return { form, urlValue };
+}
+
+function clearAddUrl(form) {
+  createUrlValue(form.url.input).clear();
+  return form.url.afterClear?.() ?? Promise.resolve();
 }
 
 function snapshotAddForm(form) {
@@ -189,6 +219,7 @@ async function submitAddForm(form, urlValue) {
   }
 
   await clearPanel(form.shared);
+  await clearAddUrl(form);
   showSaveStatus(form.status, "saved");
   return true;
 }
