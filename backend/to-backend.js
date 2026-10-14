@@ -4,7 +4,7 @@
 //reviewed this file
 const BACKEND_HANDLERS = {
   [ADD_FORM]: (message) => applyAddForm(message.form),
-  [GET_ALL_FORMS]: (message) => getVisiblePopupForms(message.sortMode),
+  [GET_ALL_FORMS]: (message) => getShowAll(message.sortMode),
   [IS_URL_ADDED]: (message) => isUrlAdded(message.url),
   [UPDATE_FORM]: (message) => applyUpdateForm(message.form),
   [REMOVE_FORM]: (message) => applyRemoveForm(message.url),

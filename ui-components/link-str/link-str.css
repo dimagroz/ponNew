@@ -1,0 +1,135 @@
+.link-str__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 18px;
+  width: 100%;
+  padding: 3px 0;
+  border-radius: 4px;
+}
+
+.link-str__expand {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+}
+
+.link-str__mark[data-mark="open"] {
+  display: none;
+}
+
+.link-str.is-expanded .link-str__mark[data-mark="closed"] {
+  display: none;
+}
+
+.link-str.is-expanded .link-str__mark[data-mark="open"] {
+  display: inline;
+}
+
+.link-str__expand::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 0;
+  width: 10px;
+}
+
+.link-str__expand.is-shown,
+.link-str__expand:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.link-str__expand.is-shown + .link-str__content {
+  margin-left: 22px;
+}
+
+.link-str__content {
+  flex: 1;
+  min-width: 0;
+  padding-right: 22px;
+  transition: margin-left 0.15s ease;
+}
+
+.link-str__text {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #475569;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.link-str__text:hover,
+.link-str__text:focus-visible {
+  color: #0f172a;
+  transform: scale(1.02);
+  transform-origin: left center;
+}
+
+.link-str.is-expanded .link-str__text {
+  color: #0f172a;
+}
+
+.link-str.is-selected .link-str__row {
+  background: #dbeafe;
+}
+
+.link-str.is-selected .link-str__text {
+  color: #1e3a8a;
+}
+
+.link-str.is-tab-open .link-str__row {
+  background: #d1fae5;
+}
+
+.link-str.is-tab-open .link-str__text:hover,
+.link-str.is-tab-open .link-str__text:focus-visible {
+  color: #065f46;
+  transform: none;
+}
+
+.link-str__close {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+}
+
+.link-str__close.is-shown {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.link-str__close.is-shown:hover,
+.link-str__close.is-shown:focus-visible {
+  color: #b91c1c;
+}

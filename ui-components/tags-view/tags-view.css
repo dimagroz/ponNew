@@ -1,4 +1,4 @@
-.expanded-link-view {
+.tags-view {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -8,24 +8,24 @@
   text-align: center;
 }
 
-.expanded-link-view__columns {
+.tags-view__columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 2px 12px;
   width: 100%;
 }
 
-.expanded-link-view__columns:has(> [hidden]) {
+.tags-view__columns:has(> [hidden]) {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.expanded-link-view__columns[hidden],
-.expanded-link-view__block[hidden],
-.expanded-link-view__value[hidden] {
+.tags-view__columns[hidden],
+.tags-view__block[hidden],
+.tags-view__value[hidden] {
   display: none;
 }
 
-.expanded-link-view__block {
+.tags-view__block {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -33,7 +33,7 @@
   min-width: 0;
 }
 
-.expanded-link-view__label {
+.tags-view__label {
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -42,7 +42,7 @@
   line-height: 1.2;
 }
 
-.expanded-link-view__value {
+.tags-view__value {
   margin: 0;
   max-width: 100%;
   font-size: 12px;
@@ -51,6 +51,6 @@
   overflow-wrap: anywhere;
 }
 
-.expanded-link-view__value--description {
+.tags-view__value--description {
   color: #64748b;
 }

@@ -1,12 +1,12 @@
-const viewTemplate = await fetch(new URL("./expanded-link-view.html", import.meta.url))
+const tagsViewTemplate = await fetch(new URL("./tags-view.html", import.meta.url))
   .then((response) => response.text())
   .then((html) => {
     const parsed = new DOMParser().parseFromString(html, "text/html");
-    return parsed.getElementById("expanded-link-view");
+    return parsed.getElementById("tags-view");
   });
 
-function createExpandedLinkView(link) {
-  const element = viewTemplate.content.firstElementChild.cloneNode(true);
+function createTagsView(tags) {
+  const element = tagsViewTemplate.content.firstElementChild.cloneNode(true);
   const columns = element.querySelector("[data-field=columns]");
   const names = element.querySelector("[data-field=names]");
   const namesValue = element.querySelector("[data-field=names-value]");
@@ -25,8 +25,8 @@ function createExpandedLinkView(link) {
     description.hidden = description.textContent === "";
   }
 
-  show(link);
+  show(tags);
   return { element, show };
 }
 
-export { createExpandedLinkView };
+export { createTagsView };

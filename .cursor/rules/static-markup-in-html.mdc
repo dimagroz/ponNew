@@ -1,0 +1,25 @@
+---
+description: Keep static component markup in HTML
+alwaysApply: true
+---
+
+# Static markup stays in HTML
+
+Put structure, labels, and starting attributes in the component HTML. JavaScript sets only what changes: text from arguments, state classes, and event handlers.
+
+```html
+<!-- GOOD -->
+<button type="button" data-part="expand" aria-expanded="false" aria-label="Expand link details">
+  <span class="link-str__mark" data-mark="closed">+</span>
+  <span class="link-str__mark" data-mark="open">-</span>
+</button>
+```
+
+```js
+// BAD
+button.textContent = "+";
+button.setAttribute("aria-label", "Expand link details");
+
+// GOOD
+element.classList.toggle("is-expanded", open);
+```

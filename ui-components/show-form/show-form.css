@@ -9,12 +9,10 @@
 }
 
 .show-form__link {
-  align-self: stretch;
-  width: 100%;
   margin: 0;
   max-width: 100%;
   min-width: 0;
-  text-align: left;
+  text-align: center;
   font-size: 12px;
   line-height: 1.35;
   color: #4b5563;
@@ -25,6 +23,8 @@
 }
 
 .show-form__link.is-expanded {
+  width: 100%;
+  text-align: center;
   white-space: pre-wrap;
   overflow-wrap: break-word;
   overflow: visible;
@@ -173,6 +173,16 @@
 .show-form__choice[data-slider="content"].is-on::after,
 .show-form__choice[data-slider="skips"].is-on::after {
   transform: rotate(45deg);
+}
+
+.show-form__choice[data-slider="content"]:hover::after,
+.show-form__choice[data-slider="skips"]:hover::after {
+  transform: rotate(45deg);
+}
+
+.show-form__choice[data-slider="content"].is-on:hover::after,
+.show-form__choice[data-slider="skips"].is-on:hover::after {
+  transform: rotate(-135deg);
 }
 
 .show-form__choice[data-slider="skips"].is-on:hover {

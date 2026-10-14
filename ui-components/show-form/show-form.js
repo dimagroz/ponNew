@@ -1,7 +1,7 @@
 import { ExpandedView } from "../../ui-animations/expanded-view/expanded-view.js";
 import { clearPanel } from "../../features/forms/form-ui.js";
 import { createEditFormComponent } from "../edit-form/edit-form.js";
-import { createExpandedLinkView } from "../expanded-link-view/expanded-link-view.js";
+import { createTagsView } from "../tags-view/tags-view.js";
 
 const formTemplate = await fetch(new URL("./show-form.html", import.meta.url))
   .then((response) => response.text())
@@ -13,7 +13,7 @@ const formTemplate = await fetch(new URL("./show-form.html", import.meta.url))
 function createShowForm(form) {
   const element = formTemplate.content.firstElementChild.cloneNode(true);
   const linkLine = bindStaticUrl(element.querySelector(".show-form__link"));
-  const link = createExpandedLinkView(form);
+  const link = createTagsView(form);
   element.querySelector("[data-part=expanded-clip]").appendChild(link.element);
 
   const cancel = element.querySelector("[data-part=cancel]");

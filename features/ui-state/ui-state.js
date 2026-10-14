@@ -61,34 +61,45 @@ function installBootStyle() {
 }
 
 const SAVE_CLOSE = "ponnew-save-close";
+const SAVE_ACK = "ponnew-save-ack";
 const SAVE_BUILT = "ponnew-save-built";
+const ACK_WAIT_MS = 50;
 
 function requestChildSave(frameWindow) {
-  if (!frameWindow) throw new Error("Frame is required");
+  if (frameWindow) {
+    return new Promise((resolve) => {
+      let connected = false;
+      const timer = window.setTimeout(() => {
+        if (!connected) finish(null);
+      }, ACK_WAIT_MS);
 
-  return new Promise((resolve) => {
-    // const timer = window.setTimeout(() => finish(null), 300);
-
-    function finish(state) {
-      // window.clearTimeout(timer);
-      window.removeEventListener("message", onMessage);
-      resolve(state);
-    }
-
-    function onMessage(event) {
-      if (event.source === frameWindow && event.data?.type === SAVE_BUILT) {
-        finish(event.data.state);
+      function finish(state) {
+        window.clearTimeout(timer);
+        window.removeEventListener("message", onMessage);
+        resolve(state);
       }
-    }
 
-    window.addEventListener("message", onMessage);
-    frameWindow.postMessage({ type: SAVE_CLOSE }, "*");
-  });
+      function onMessage(event) {
+        if (event.source === frameWindow && event.data?.type === SAVE_ACK) {
+          connected = true;
+          window.clearTimeout(timer);
+        } else if (event.source === frameWindow && event.data?.type === SAVE_BUILT && connected) {
+          finish(event.data.state);
+        }
+      }
+
+      window.addEventListener("message", onMessage);
+      frameWindow.postMessage({ type: SAVE_CLOSE }, "*");
+    });
+  } else {
+    return Promise.resolve(null);
+  }
 }
 
 function onSaveClose(buildState) {
   window.addEventListener("message", async (event) => {
     if (event.source === window.parent && event.data?.type === SAVE_CLOSE) {
+      window.parent.postMessage({ type: SAVE_ACK }, "*");
       const state = await buildState();
       window.parent.postMessage({ type: SAVE_BUILT, state }, "*");
     }

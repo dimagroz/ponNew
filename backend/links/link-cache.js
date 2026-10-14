@@ -1,5 +1,6 @@
 // Scroll is cached for pons, cats, choose, and showAll.
-// Links are cached for showAll and choose.
+// Show all and choose store the link lists from link-query.
+// Choose also keeps the picked categories and names.
 // Pons and cats cache the label indexes, not the links.
 // A rebuild sets that part's scroll back to its default.
 
@@ -52,25 +53,32 @@ async function refreshIndexCache(parts) {
 // Show all: cached links.
 async function refreshShowAllCache() {
   const sortMode = (await getSettings()).sortMode;
-  const forms = await buildVisiblePopupForms(sortMode);
-  await storage("set", SHOW_ALL_KEY, forms);
+  await storage("set", SHOW_ALL_KEY, await getShowAllLinks(sortMode));
 }
 
 // Choose: cached links.
 async function refreshChooseCache() {
   const cached = await storage("get", CHOOSE_LINKS_KEY);
-  if (!cached) return;
-  cached.groups = await buildPickedPopupGroups(cached.categories, cached.names, (await getSettings()).sortMode);
-  await storage("set", CHOOSE_LINKS_KEY, cached);
+  if (cached) {
+    const lists = await getPickedLinks(cached.categories, cached.names, (await getSettings()).sortMode);
+    await storage("set", CHOOSE_LINKS_KEY, {
+      categories: cached.categories,
+      names: cached.names,
+      ...lists,
+    });
+  }
 }
 
 async function getVisiblePopupForms(sortMode) {
   const scroll = (await getScrollPos()).showAll;
   const cached = await storage("get", SHOW_ALL_KEY);
-  if (cached) return { list: cached, scroll };
-  const forms = await buildVisiblePopupForms(sortMode);
-  void storage("set", SHOW_ALL_KEY, forms);
-  return { list: forms, scroll };
+  if (cached && cached.titleStrs) {
+    return { list: cached, scroll };
+  } else {
+    const lists = await getShowAllLinks(sortMode);
+    void storage("set", SHOW_ALL_KEY, lists);
+    return { list: lists, scroll };
+  }
 }
 
 async function getChooseLists() {
@@ -85,14 +93,15 @@ async function getPickedPopupGroups(categories, names, sortMode) {
   if (!categories) throw new Error("Categories are required");
   if (!names) throw new Error("Names are required");
   const cached = await storage("get", CHOOSE_LINKS_KEY);
-  if (cached && samePickedSelection(cached, categories, names)) {
-    return { list: cached.groups, scroll: (await getScrollPos()).choose };
+  if (cached && cached.titleStrs && samePickedSelection(cached, categories, names)) {
+    return { list: cached, scroll: (await getScrollPos()).choose };
+  } else {
+    const links = { categories, names, ...await getPickedLinks(categories, names, sortMode) };
+    await storage("set", CHOOSE_LINKS_KEY, links);
+    const choose = defaultScrollPos().choose;
+    await setScrollPos({ choose });
+    return { list: links, scroll: choose };
   }
-  const groups = await buildPickedPopupGroups(categories, names, sortMode);
-  await storage("set", CHOOSE_LINKS_KEY, { categories, names, groups });
-  const choose = defaultScrollPos().choose;
-  await setScrollPos({ choose });
-  return { list: groups, scroll: choose };
 }
 
 function samePickedSelection(cached, categories, names) {

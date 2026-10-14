@@ -2,6 +2,7 @@
 
 const CHECK_PASSWORD = "check-password";
 const GET_OPEN_TABS = "get-open-tabs";
+const UPDATE_LINKS = "update links";
 const ADD_FORM = "add-form";
 const GET_ALL_FORMS = "get-all-forms";
 const IS_URL_ADDED = "is-url-added";

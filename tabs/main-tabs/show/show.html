@@ -8,67 +8,8 @@
     <link rel="stylesheet" href="show.css" />
   </head>
   <body>
-    <section class="show-shell">
-      <nav class="show-sub-nav" aria-label="Show views">
-        <div class="show-sub-nav__views">
-          <button class="show-sub-btn is-active" data-show-view="show_all" type="button">
-            Show All
-          </button>
-          <button class="show-sub-btn" data-show-view="choose" type="button">Choose</button>
+    <iframe id="show-view-frame" class="show-view-frame" title="Show All"></iframe>
 
-          <div class="show-sort-menu">
-            <button
-              id="show-sort-btn"
-              class="show-sort-btn"
-              type="button"
-              aria-label="Sort by"
-              aria-haspopup="menu"
-              aria-expanded="false"
-            >
-              <span class="show-sort-btn__tooltip">sort by</span>
-              ˅
-            </button>
-            <ul id="show-sort-menu" class="show-sort-menu__list" role="menu" hidden>
-              <li role="none">
-                <button class="show-sort-menu__option" type="button" data-sort="rating" role="menuitem">
-                  Rating
-                </button>
-              </li>
-              <li role="none">
-                <button class="show-sort-menu__option" type="button" data-sort="newest" role="menuitem">
-                  Newest
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="show-sub-nav__open-controls">
-          <button id="open-selected-btn" class="show-open-btn" type="button" hidden>
-            Open links
-          </button>
-          <button
-            id="multi-select-toggle"
-            class="show-mode-toggle"
-            type="button"
-            aria-pressed="false"
-            aria-label="Select multiple"
-          >
-            <span class="show-mode-toggle__tooltip">Select multiple</span>
-            <span class="show-mode-toggle__switch" aria-hidden="true">
-              <span class="show-mode-toggle__thumb"></span>
-            </span>
-          </button>
-        </div>
-      </nav>
-      <div class="show-view-host">
-        <iframe id="show-view-frame" class="show-view-frame" title="Show view"></iframe>
-      </div>
-    </section>
-
-    <script src="../../../shared/messages.js"></script>
-    <script src="../../../front-shared/url-id.js"></script>
-    <script src="../../../front-shared/send-background.js"></script>
-    <script type="module" src="expanded-form.js"></script>
+    <script type="module" src="show.js"></script>
   </body>
 </html>

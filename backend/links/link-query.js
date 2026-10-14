@@ -1,4 +1,6 @@
 // Sorted lists and Choose groups.
+// Show all and Choose lists are { titleStrs, linkStrs, urlStrs }.
+// A null title means that group has no heading.
 
 
 async function getLinks(ids, sortMode = "rating") {
@@ -72,6 +74,61 @@ function sortLinksByMode(links, sortMode, ids) {
   }
 
   return list.sort((a, b) => Number(b.rating) - Number(a.rating));
+}
+
+async function getShowAllLinks(sortMode) {
+  const forms = await buildVisiblePopupForms(sortMode);
+  return linkLists([{ label: null, forms }]);
+}
+
+async function getPickedLinks(categories, names, sortMode) {
+  const groups = await buildPickedPopupGroups(categories, names, sortMode);
+  return linkLists(groups);
+}
+
+function linkLists(groups) {
+  const titleStrs = [];
+  const linkStrs = [];
+  const urlStrs = [];
+
+  for (let groupIndex = 0; groupIndex < groups.length; groupIndex++) {
+    const group = groups[groupIndex];
+    const links = [];
+    const urls = [];
+    for (let formIndex = 0; formIndex < group.forms.length; formIndex++) {
+      const form = group.forms[formIndex];
+      links.push(linkString(form));
+      urls.push(form.url);
+    }
+    titleStrs.push(group.label);
+    linkStrs.push(links);
+    urlStrs.push(urls);
+  }
+
+  return { titleStrs, linkStrs, urlStrs };
+}
+
+const MAX_LINK_TEXT = 38;
+
+function linkString(form) {
+  const written = [
+    form.rating,
+    form.description ? `${form.description}:` : "",
+    dropPlaceholder(form.names),
+    dropPlaceholder(form.categories),
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const fullText = [written, `(${form.siteName})`].filter(Boolean).join(" ");
+  return fullText.slice(0, MAX_LINK_TEXT).trimEnd();
+}
+
+function dropPlaceholder(value) {
+  const text = Array.isArray(value)
+    ? value.map((item) => String(item ?? "").trim()).filter(Boolean).join(", ")
+    : String(value ?? "").trim();
+  return text.toLowerCase() === "none" ? "" : text;
 }
 
 function idsFromIndex(index, all = false, selected = null) {
