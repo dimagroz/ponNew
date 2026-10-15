@@ -20,12 +20,12 @@ async function sendDisplay(readCache) {
   const cached = await cachePromise;
 
   if (windows.done) {
-    return linksMessage(cached.list, draft, windows.tabs);
+    return linksMessage(cached.list, draft, windows.tabs, cached.scroll);
   } else {
     windows.promise.then((tabs) => {
       sendWindowUpdate(cached.list, tabs);
     });
-    return linksMessage(cached.list, draft, null);
+    return linksMessage(cached.list, draft, null, cached.scroll);
   }
 }
 
@@ -43,8 +43,9 @@ function watchWindows() {
   return watched;
 }
 
-function linksMessage(list, draft, tabs) {
+function linksMessage(list, draft, tabs, scroll) {
   const walked = walkLinks(list, draft, tabs);
+  walked.set.scroll = scroll;
   if (walked.update) return { set: walked.set, update: walked.update };
   else return { set: walked.set };
 }
@@ -52,11 +53,7 @@ function linksMessage(list, draft, tabs) {
 function sendWindowUpdate(list, tabs) {
   if (tabs) {
     const walked = walkLinks(list, null, tabs);
-    if (walked.update) {
-      chrome.runtime.sendMessage({ type: UPDATE_LINKS, update: walked.update }, () => {
-        void chrome.runtime.lastError;
-      });
-    }
+    sendLinkStrUpdate(walked.update);
   }
 }
 

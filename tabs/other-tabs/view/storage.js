@@ -14,7 +14,7 @@ let formsByUrl = new Map();
 
 function onOpenSaveState() {
   const storage = window.parent?.saveState?.Settings?.storage ?? {};
-  if (window.UiState) UiState.restoreScroll(storage.scroll);
+  if (window.UiState) window.UiState.restoreScroll(storage.scroll);
 }
 
 function onCloseSaveState() {

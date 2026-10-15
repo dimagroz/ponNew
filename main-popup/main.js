@@ -86,7 +86,7 @@ async function onCloseSaveState(doSessionSave = true) { //or doSessionSave
 
 async function collectOpenTab() {
   const frameWindow = (incomingTabFrame || tabFrame).contentWindow;
-  const state = await UiState.requestChildSave(frameWindow);
+  const state = await window.UiState.requestChildSave(frameWindow);
   if (saveState && state) saveState[activeTabName] = state;
 }
 

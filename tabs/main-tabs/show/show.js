@@ -1,15 +1,33 @@
 import "../../../features/ui-state/frame-swap.js";
 import "../../../features/ui-state/ui-state.js";
+import { initSelectMultiple } from "../../../features/select-multiple/select-multiple.js";
 
 const showViewFrame = document.getElementById("show-view-frame");
 
-function onCloseSaveState() {
-  return { open: "showAll" };
+let tabState = {};
+
+Object.defineProperty(window, "tabState", {
+  get() {
+    return tabState;
+  },
+});
+
+function onOpenSaveState() {
+  tabState = window.parent.saveState.show;
+}
+
+async function onCloseSaveState() {
+  tabState.showAll = await window.UiState.requestChildSave(showViewFrame.contentWindow);
+  tabState.open = "showAll";
+  return tabState;
 }
 
 window.UiState?.onSaveClose(onCloseSaveState);
 
 function init() {
+  initSelectMultiple(document.getElementById("select-multiple"), document.getElementById("open-selected"));
+  onOpenSaveState();
+
   window.addEventListener("message", (event) => {
     if (event.source === showViewFrame.contentWindow && event.data?.type === PAGE_READY) {
       showViewFrame.classList.add("is-ready");

@@ -3,7 +3,7 @@ import "../../../ui-components/link-details/link-details.js";
 import "../../../features/link-list/link-records.js";
 import "../../../features/ui-state/ui-state.js";
 import { createInfoPanel } from "../../../ui-components/info/info.js";
-import { ExpandedView } from "../../../ui-animations/expanded-view/expanded-view.js";
+import { ExpandedView, EXPAND_MS } from "../../../ui-animations/expanded-view/expanded-view.js";
 
 const EXTENSION_NAME = "PonNew";
 
@@ -61,7 +61,7 @@ async function init() {
 }
 
 async function restoreHomeState() {
-  if (window.UiState) UiState.restoreScroll(tabState.scroll);
+  if (window.UiState) window.UiState.restoreScroll(tabState.scroll);
   await window.LinkDetailsFeature?.openEditForDraft?.(homeLinkDetails);
 }
 
@@ -223,7 +223,7 @@ function onHomeContentToggle(_detailsMap, isOn) {
 }
 
 function tuckSection(distance) {
-  homeSiteDetails.style.transition = "transform 180ms ease, margin-bottom 180ms ease";
+  homeSiteDetails.style.transition = `transform ${EXPAND_MS}ms ease, margin-bottom ${EXPAND_MS}ms ease`;
   homeSiteDetails.style.marginBottom = distance ? `${-distance}px` : "";
 }
 

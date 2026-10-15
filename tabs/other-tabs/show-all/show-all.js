@@ -4,16 +4,20 @@ import "../../../features/ui-state/ui-state.js";
 const linkList = document.getElementById("link-list");
 
 function onCloseSaveState() {
-  return {};
+  return {
+    scroll: document.scrollingElement?.scrollTop ?? 0,
+  };
 }
 
 window.UiState?.onSaveClose(onCloseSaveState);
 
 async function init() {
+  const saved = window.parent.tabState.showAll;
   try {
     await loadLinks("show all", linkList);
+    window.UiState.restoreScroll(saved.scroll);
   } finally {
-    window.UiState?.reveal();
+    window.UiState.reveal();
   }
 }
 

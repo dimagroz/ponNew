@@ -2,7 +2,6 @@
   display: grid;
   grid-template-rows: 0fr;
   min-width: 0;
-  transition: grid-template-rows 0.18s ease;
 }
 
 .expanded-view.is-open {

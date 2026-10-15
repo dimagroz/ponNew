@@ -126,7 +126,7 @@ async function restoreSettingsState() {
     return;
   }
 
-  UiState.restoreScroll(tabState.scroll);
+  window.UiState.restoreScroll(tabState.scroll);
 }
 
 function initToggle(toggleElement, inputElement, handler) {

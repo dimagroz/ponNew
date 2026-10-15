@@ -7,15 +7,23 @@ class LinkStr {
     this.expandButton = element.querySelector("[data-part=expand]");
     this.text = element.querySelector("[data-part=text]");
     this.closeButton = element.querySelector("[data-part=close]");
+    this.formAnchor = element.querySelector("[data-part=form]");
     this.hovering = false;
     this.selected = false;
+    this.focused = false;
+    this.hidden = false;
+    this.deleted = false;
     this.expanded = false;
+    this.expandLocked = false;
 
     this.setLinkStr(linkStr);
     this.setShortUrl(shortUrl);
     this.setExpandShown(false);
     this.setSelected(false);
-    this.setTabOpen(tabOpen);
+    this.setFocused(false);
+    this.setHidden(false);
+    this.setDeleted(false);
+    this.setOpen(tabOpen);
   }
 
   setLinkStr(next) {
@@ -28,27 +36,95 @@ class LinkStr {
     this.text.title = this.shortUrl;
   }
 
-  setTabOpen(open) {
+  setOpen(open) {
     this.tabOpen = Boolean(open);
     this.element.classList.toggle("is-tab-open", this.tabOpen);
     this.setCloseShown(this.hovering);
   }
 
+  clearOpen() {
+    this.setOpen(false);
+    this.setFocused(false);
+  }
+
   setSelected(selected) {
-    this.selected = Boolean(selected);
-    this.element.classList.toggle("is-selected", this.selected);
+    if (!this.tabOpen) {
+      this.selected = Boolean(selected);
+      this.element.classList.toggle("is-selected", this.selected);
+    }
+  }
+
+  setFocused(focused) {
+    this.focused = Boolean(focused);
+    this.element.classList.toggle("is-focused", this.focused);
+  }
+
+  setHidden(hidden) {
+    this.hidden = Boolean(hidden);
+    this.element.classList.toggle("is-hidden", this.hidden);
+  }
+
+  setDeleted(deleted) {
+    this.deleted = Boolean(deleted);
+    this.element.classList.toggle("is-deleted", this.deleted);
   }
 
   setExpanded(expanded) {
     this.expanded = Boolean(expanded);
     this.element.classList.toggle("is-expanded", this.expanded);
     this.expandButton.setAttribute("aria-expanded", String(this.expanded));
-    this.setExpandShown(this.expanded || this.hovering);
+    this.setExpandShown(this.expanded);
   }
 
   setExpandShown(shown) {
     this.expandShown = Boolean(shown);
     this.expandButton.classList.toggle("is-shown", this.expandShown);
+  }
+
+  clickLink(selectMultiple) {
+    if (selectMultiple) {
+      return "select";
+    } else if (this.tabOpen) {
+      return "focus";
+    } else {
+      return "open";
+    }
+  }
+
+  clickX() {
+    if (this.tabOpen) {
+      return "close";
+    } else {
+      return "nothing";
+    }
+  }
+
+  clickPlus() {
+    if (this.expandLocked || this.expanded) {
+      return "nothing";
+    } else {
+      this.lockExpand();
+      return "expand";
+    }
+  }
+
+  clickMinus() {
+    if (this.expandLocked || !this.expanded) {
+      return "nothing";
+    } else {
+      this.lockExpand();
+      return "collapse";
+    }
+  }
+
+  lockExpand() {
+    this.expandLocked = true;
+    this.expandButton.disabled = true;
+  }
+
+  unlockExpand() {
+    this.expandLocked = false;
+    this.expandButton.disabled = false;
   }
 
   setCloseShown(shown) {
@@ -58,7 +134,6 @@ class LinkStr {
 
   onHover(hovering) {
     this.hovering = Boolean(hovering);
-    this.setExpandShown(this.hovering || this.expanded);
     this.setCloseShown(this.hovering);
   }
 }

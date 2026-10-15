@@ -5,10 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Show</title>
     <style>html{opacity:0}</style>
+    <link rel="stylesheet" href="../../../features/select-multiple/select-multiple.css" />
     <link rel="stylesheet" href="show.css" />
   </head>
   <body>
-    <iframe id="show-view-frame" class="show-view-frame" title="Show All"></iframe>
+    <section class="show-shell">
+      <div class="show-select-line">
+        <button id="open-selected" class="select-multiple__open" type="button" disabled hidden>Open 0 links</button>
+        <button id="select-multiple" class="select-multiple" type="button" aria-pressed="false" aria-label="Select multiple">
+          <span class="select-multiple__switch" aria-hidden="true">
+            <span class="select-multiple__thumb"></span>
+          </span>
+        </button>
+      </div>
+      <div class="show-view-host">
+        <iframe id="show-view-frame" class="show-view-frame" title="Show All"></iframe>
+      </div>
+    </section>
 
     <script type="module" src="show.js"></script>
   </body>

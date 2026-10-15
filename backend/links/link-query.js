@@ -108,7 +108,7 @@ function linkLists(groups) {
   return { titleStrs, linkStrs, urlStrs };
 }
 
-const MAX_LINK_TEXT = 38;
+const MAX_LINK_TEXT = 46;
 
 function linkString(form) {
   const written = [
@@ -121,7 +121,15 @@ function linkString(form) {
     .join(" ");
 
   const fullText = [written, `(${form.siteName})`].filter(Boolean).join(" ");
-  return fullText.slice(0, MAX_LINK_TEXT).trimEnd();
+  return fitLinkText(fullText);
+}
+
+function fitLinkText(fullText) {
+  if (fullText.length > MAX_LINK_TEXT) {
+    return fullText.slice(0, MAX_LINK_TEXT - 3) + "...";
+  } else {
+    return fullText;
+  }
 }
 
 function dropPlaceholder(value) {

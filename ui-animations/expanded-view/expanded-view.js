@@ -1,4 +1,4 @@
-const EXPAND_MS = 180;
+const EXPAND_MS = 300;
 const FINISH_EARLY_MS = 40;
 let scrollToken = 0;
 
@@ -11,7 +11,17 @@ class ExpandedView {
     this.scrollFit = options.scrollFit === true;
     this.scrollBack = options.scrollBack === true;
     this.scrollMoved = 0;
-    if (!options.slide) element.classList.add("expanded-view");
+    this.slide = options.slide === true;
+    if (!this.slide) {
+      element.classList.add("expanded-view");
+      this.applyTiming();
+    }
+  }
+
+  applyTiming() {
+    this.element.style.transition = `grid-template-rows ${EXPAND_MS}ms ease, margin-top ${EXPAND_MS}ms ease`;
+    const clip = this.element.querySelector(":scope > .expanded-view__clip");
+    if (clip) clip.style.transition = `padding-bottom ${EXPAND_MS}ms ease`;
   }
 
   expand(height, onFinish) {
@@ -20,10 +30,11 @@ class ExpandedView {
       this.setOpen(true, this.expandAnimation);
       const moved = this.scrollToHeight(height);
       if (this.scrollBack) this.scrollMoved = moved;
-      this.runAfter(this.expandAnimation, onFinish);
+      return this.runAfter(this.expandAnimation, onFinish);
     } else {
       this.scrollToHeight(height);
       if (onFinish) onFinish();
+      return Promise.resolve();
     }
   }
 
@@ -33,40 +44,49 @@ class ExpandedView {
       this.setOpen(false, this.collapseAnimation);
       if (height > 0) this.scrollToHeight(height);
       else if (this.scrollBack) this.undoOpenScroll();
-      this.runAfter(this.collapseAnimation, onFinish);
+      return this.runAfter(this.collapseAnimation, onFinish);
+    } else {
+      if (onFinish) onFinish();
+      return Promise.resolve();
     }
   }
 
   runAfter(animated, onFinish) {
     this.finishToken = (this.finishToken || 0) + 1;
     const token = this.finishToken;
-    if (onFinish && animated) {
+    return new Promise((resolve) => {
       let ran = false;
+      let done = null;
       const finish = () => {
         if (!ran && token === this.finishToken) {
           ran = true;
-          this.element.removeEventListener("transitionend", done);
-          onFinish();
+          if (done) this.element.removeEventListener("transitionend", done);
+          if (onFinish) onFinish();
+          resolve();
         }
       };
-      const done = (event) => {
-        if (event.target === this.element && event.propertyName === "grid-template-rows") finish();
-      };
-      this.element.addEventListener("transitionend", done);
-      setTimeout(finish, EXPAND_MS - FINISH_EARLY_MS);
-    } else if (onFinish) {
-      onFinish();
-    }
+      if (animated) {
+        done = (event) => {
+          if (event.target === this.element && event.propertyName === "grid-template-rows") finish();
+        };
+        this.element.addEventListener("transitionend", done);
+        setTimeout(finish, EXPAND_MS - FINISH_EARLY_MS);
+      } else {
+        finish();
+      }
+    });
   }
 
   setOpen(open, animated) {
     if (animated) {
       this.element.classList.toggle("is-open", open);
     } else {
+      const clip = this.element.querySelector(":scope > .expanded-view__clip");
       this.element.style.transition = "none";
+      if (clip) clip.style.transition = "none";
       this.element.classList.toggle("is-open", open);
       void this.element.offsetHeight;
-      this.element.style.transition = "";
+      if (!this.slide) this.applyTiming();
     }
   }
 
@@ -144,4 +164,4 @@ function ease(t) {
   return t * t * (3 - 2 * t);
 }
 
-export { ExpandedView };
+export { ExpandedView, EXPAND_MS };

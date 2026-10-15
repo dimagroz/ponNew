@@ -22,7 +22,6 @@
   line-height: 1;
   padding: 0;
   opacity: 0;
-  pointer-events: none;
   cursor: pointer;
 }
 
@@ -47,12 +46,13 @@
   width: 10px;
 }
 
-.link-str__expand.is-shown,
-.link-str__expand:focus-visible {
+.link-str__expand:hover,
+.link-str__expand:focus-visible,
+.link-str__expand.is-shown {
   opacity: 1;
-  pointer-events: auto;
 }
 
+.link-str__expand:hover + .link-str__content,
 .link-str__expand.is-shown + .link-str__content {
   margin-left: 22px;
 }
@@ -92,10 +92,6 @@
   background: #dbeafe;
 }
 
-.link-str.is-selected .link-str__text {
-  color: #1e3a8a;
-}
-
 .link-str.is-tab-open .link-str__row {
   background: #d1fae5;
 }
@@ -104,6 +100,37 @@
 .link-str.is-tab-open .link-str__text:focus-visible {
   color: #065f46;
   transform: none;
+}
+
+.link-str.is-selected .link-str__text {
+  color: #1e3a8a;
+}
+
+.link-str.is-focused .link-str__text,
+.link-str.is-focused .link-str__text:hover,
+.link-str.is-focused .link-str__text:focus-visible {
+  color: #064e3b;
+  font-weight: 700;
+}
+
+.link-str.is-hidden .link-str__row {
+  background: #eff6ff;
+}
+
+.link-str.is-hidden .link-str__text,
+.link-str.is-hidden .link-str__text:hover,
+.link-str.is-hidden .link-str__text:focus-visible {
+  color: #1d4ed8;
+}
+
+.link-str.is-deleted .link-str__row {
+  background: #fee2e2;
+}
+
+.link-str.is-deleted .link-str__text,
+.link-str.is-deleted .link-str__text:hover,
+.link-str.is-deleted .link-str__text:focus-visible {
+  color: #b91c1c;
 }
 
 .link-str__close {

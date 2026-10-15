@@ -1,5 +1,4 @@
 const UiState = {
-  CLEAR: CLEAR_UI_STATE,
   clear,
   restoreScroll,
   reveal,
@@ -8,8 +7,6 @@ const UiState = {
 };
 
 window.UiState = UiState;
-
-export { UiState };
 
 if (history.scrollRestoration) history.scrollRestoration = "manual";
 

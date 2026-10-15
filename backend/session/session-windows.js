@@ -44,6 +44,50 @@ async function openUrlsFromExtension(urls) {
   return openUrlsInWindow(list, await getTabWindowId());
 }
 
+async function focusTabByUrl(url) {
+  const id = storedIdForUrl(url);
+  const windowId = await getTabWindowId();
+  if (typeof windowId !== "number") return { focused: false };
+
+  const tabs = await chrome.tabs.query({ windowId });
+  let match = null;
+  for (let index = 0; index < tabs.length; index++) {
+    const tabUrl = tabs[index].url;
+    if (tabUrl && storedIdForUrl(tabUrl) === id) match = tabs[index];
+  }
+  if (match) {
+    await chrome.tabs.update(match.id, { active: true });
+    if (windowId !== (await getFocusedWindowId())) {
+      await chrome.windows.update(windowId, { focused: true });
+    }
+    return { focused: true };
+  }
+  return { focused: false };
+}
+
+async function closeWindowByUrl(url, setHome) {
+  const id = storedIdForUrl(url);
+  const windowId = await getTabWindowId();
+  if (typeof windowId !== "number") return false;
+
+  const tabs = await chrome.tabs.query({ windowId });
+  const ids = [];
+  for (let index = 0; index < tabs.length; index++) {
+    const tabUrl = tabs[index].url;
+    if (tabUrl && storedIdForUrl(tabUrl) === id) ids.push(tabs[index].id);
+  }
+
+  if (!ids.length) return false;
+  if (setHome) {
+    for (let index = 0; index < ids.length; index++) {
+      await chrome.tabs.update(ids[index], { url: "chrome://newtab/" });
+    }
+  } else {
+    await chrome.tabs.remove(ids);
+  }
+  return true;
+}
+
 async function openUrlsInWindow(list, windowId) {
   for (let index = 0; index < list.length; index += 1) {
     const createInfo = { url: list[index], active: index === 0 };

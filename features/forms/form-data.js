@@ -20,6 +20,16 @@ function saveFormObj(form, update = false) {
   return sendBackgroundMessage({ type, form });
 }
 
+function removeFormObj(url) {
+  if (!url) throw new Error("Url is required");
+  return sendBackgroundMessage({ type: REMOVE_FORM, url });
+}
+
+function hideFormObj(url, hidden) {
+  if (!url) throw new Error("Url is required");
+  return sendBackgroundMessage({ type: HIDE_FORM, url, hidden });
+}
+
 let chooseListsRequest = null;
 
 function loadFieldSuggestions() {
@@ -33,4 +43,4 @@ function loadFieldSuggestions() {
   }));
 }
 
-export { getDraftObj, saveDraftObj, getFormObj, saveFormObj, loadFieldSuggestions };
+export { getDraftObj, saveDraftObj, getFormObj, saveFormObj, removeFormObj, hideFormObj, loadFieldSuggestions };

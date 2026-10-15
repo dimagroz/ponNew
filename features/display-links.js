@@ -1,7 +1,7 @@
 import { addLinkStr } from "../ui-components/link-str/add-link-str.js";
 
 let rows = [];
-let focusedPos = null;
+let expandedPos = null;
 
 onBackgroundMessage(UPDATE_LINKS, (message) => {
   displayLinks(message);
@@ -36,7 +36,7 @@ function displayLinks(links, element) {
 function showRows(links, element, update) {
   element.replaceChildren();
   rows = [];
-  focusedPos = null;
+  expandedPos = null;
   let position = 0;
 
   for (let groupIndex = 0; groupIndex < links.linkStrs.length; groupIndex++) {
@@ -53,8 +53,11 @@ function showRows(links, element, update) {
       const row = addLinkStr(element, group[linkIndex], links.urlStrs[groupIndex][linkIndex], false);
       row.element.dataset.row = String(position);
       rows[position] = row;
-      if (update && update[position]) applyActions(row, position, update[position]);
-      if (position === links.editPos) row.setExpanded(true);
+      if (update && update[position]) applyActions(row, update[position]);
+      if (position === links.editPos) {
+        row.setExpanded(true);
+        expandedPos = position;
+      }
       position += 1;
     }
   }
@@ -66,29 +69,36 @@ function showUpdate(links) {
     const key = positions[index];
     const position = Number(key);
     const row = rowAt(position);
-    if (row) applyActions(row, position, links[key]);
+    if (row) applyActions(row, links[key]);
   }
 }
 
-function applyActions(row, position, actions) {
+function applyActions(row, actions) {
   for (let index = 0; index < actions.length; index++) {
     const action = actions[index];
     const name = Array.isArray(action) ? action[0] : action;
     if (name === "update url") {
       if (Array.isArray(action)) row.setShortUrl(action[1]);
     } else if (name === "set window open") {
-      row.setTabOpen(true);
+      row.setOpen(true);
     } else if (name === "set window focused") {
-      if (focusedPos != null && focusedPos !== position) {
-        const previous = rowAt(focusedPos);
-        if (previous) previous.setSelected(false);
-      }
-      row.setSelected(true);
-      focusedPos = position;
+      row.setFocused(true);
     } else {
       throw new Error("Unknown link update");
     }
   }
+}
+
+function expandLink(position) {
+  if (expandedPos !== null && expandedPos !== position) {
+    const previous = rowAt(expandedPos);
+    if (previous) previous.requestClose();
+  }
+  expandedPos = position;
+}
+
+function clearExpanded(position) {
+  if (expandedPos === position) expandedPos = null;
 }
 
 function rowAt(position) {
@@ -97,4 +107,4 @@ function rowAt(position) {
   else return null;
 }
 
-export { loadLinks };
+export { loadLinks, expandLink, clearExpanded };

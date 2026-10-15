@@ -39,6 +39,8 @@ const DISCARD_DRAFTS = "discard-drafts";
 const OPEN_PRIVATE_WINDOW = "open-private-window";
 const GET_PRIVATE_WINDOW_STATE = "get-private-window-state";
 const OPEN_URLS = "open-urls";
+const CLOSE_WINDOW_BY_URL = "close-window-by-url";
+const FOCUS_TAB_BY_URL = "focus-tab-by-url";
 const HAS_PASSWORD = "has-password";
 const SET_PASSWORD = "set-password";
 const REMOVE_PASSWORD = "remove-password";
@@ -50,4 +52,3 @@ const CLOSE_POPUPS = "close-popups";
 const SKIP_STATE_CHANGED = "skip-state-changed";
 const REFRESH_OPEN_LINK = "refresh-open-link";
 //will later make these into enum types for JS with 0,1,2,3...
-// Classic scripts keep these consts. Page modules only see names on window.

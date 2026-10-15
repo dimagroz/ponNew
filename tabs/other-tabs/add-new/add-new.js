@@ -3,7 +3,7 @@ import { createSaveStatus, showSaveStatus } from "../../../features/forms/form-s
 import { createUrlValue, initAddUrl } from "../../../features/forms/url.js";
 import { populatePanel, clearPanel, makeFormObj, initEnterNavigation } from "../../../features/forms/form-ui.js";
 import { getDraftObj, saveDraftObj, saveFormObj } from "../../../features/forms/form-data.js";
-import { UiState } from "../../../features/ui-state/ui-state.js";
+import "../../../features/ui-state/ui-state.js";
 
 const SETTINGS_VIEW = "ponnew-settings-view";
 

@@ -50,8 +50,8 @@ function render(container, detailsMap, options = {}) {
     const skipPartsEnabled = Boolean(options.skipPartsEnabled);
     const skipsOn = Boolean(options.skipsOn);
 
-    const showForm = createShowForm(detailsMap);
-    const panel = showForm.element;
+    const panel = document.createElement("div");
+    const showForm = createShowForm(panel, detailsMap);
     panel.classList.add("link-details", "link-details-panel");
     panel.dataset.hideSkipToggle = hideSkipToggle ? "true" : "false";
     panel.detailsMap = detailsMap;

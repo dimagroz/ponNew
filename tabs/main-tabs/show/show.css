@@ -15,6 +15,29 @@ body {
   background: #ffffff;
 }
 
+.show-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.show-select-line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 8px 10px 6px;
+  flex-shrink: 0;
+  background: #ffffff;
+}
+
+.show-view-host {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
 .show-view-frame {
   width: 100%;
   height: 100%;

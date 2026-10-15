@@ -3,15 +3,19 @@ import { clearPanel } from "../../features/forms/form-ui.js";
 import { createEditFormComponent } from "../edit-form/edit-form.js";
 import { createTagsView } from "../tags-view/tags-view.js";
 
-const formTemplate = await fetch(new URL("./show-form.html", import.meta.url))
+const formHtml = await fetch(new URL("./show-form.html", import.meta.url))
   .then((response) => response.text())
   .then((html) => {
     const parsed = new DOMParser().parseFromString(html, "text/html");
-    return parsed.getElementById("show-form");
+    return parsed.querySelector(".show-form").innerHTML;
   });
 
-function createShowForm(form) {
-  const element = formTemplate.content.firstElementChild.cloneNode(true);
+function createShowForm(anchor, form, options = {}) {
+  if (!anchor) throw new Error("Element is required");
+
+  anchor.classList.add("show-form");
+  anchor.innerHTML = formHtml;
+  const element = anchor;
   const linkLine = bindStaticUrl(element.querySelector(".show-form__link"));
   const link = createTagsView(form);
   element.querySelector("[data-part=expanded-clip]").appendChild(link.element);
@@ -25,6 +29,7 @@ function createShowForm(form) {
   clear.addEventListener("click", () => clearEditFields(editForm.shared));
 
   const animation = createFormAnimation(element, cancel, clear);
+  if (options.hideSkipToggle) element.querySelector('[data-slider="skips"]').hidden = true;
 
   element.querySelectorAll(".show-form__choice").forEach((button) => {
     button.addEventListener("click", () => {
@@ -65,6 +70,9 @@ function createShowForm(form) {
     show,
     expand: animation.expand,
     collapse: animation.collapse,
+    get editing() {
+      return animation.editing;
+    },
     expanded: animation.expanded,
     editor: animation.editor,
     editForm,
@@ -93,6 +101,7 @@ function createFormAnimation(element, cancel, clear) {
   });
   const parts = [expanded, editLine, hideDelete];
   const hiddenNote = element.querySelector(".show-form__hidden-note");
+  let editing = false;
 
   function expand() {
     const hideOn = element.querySelector('[data-slider="hide"] input').checked;
@@ -111,6 +120,7 @@ function createFormAnimation(element, cancel, clear) {
   }
 
   function collapse() {
+    editing = false;
     const open = parts.filter((part) => part.element.classList.contains("is-open"));
     const editorOpen = editor.element.classList.contains("is-open");
     if (open.length > 0 || editorOpen || element.classList.contains("is-open")) {
@@ -122,22 +132,25 @@ function createFormAnimation(element, cancel, clear) {
       const contentInput = contentSlider.querySelector("input");
       contentInput.checked = false;
       contentSlider.classList.remove("is-on");
-      shell.collapse(0);
+      return shell.collapse(0);
+    } else {
+      return Promise.resolve();
     }
   }
 
-  function showContentEdit(editing) {
+  function showContentEdit(open) {
+    editing = open;
     cancel.hidden = true;
     clear.hidden = true;
-    const opening = editing ? editor : expanded;
-    const closing = editing ? expanded : editor;
+    const opening = open ? editor : expanded;
+    const closing = open ? expanded : editor;
     const skipsOn = element.querySelector('[data-slider="skips"] input').checked;
     const changes = [
       { part: closing, open: false },
-      { part: opening, open: true, onFinish: editing ? () => { cancel.hidden = false; clear.hidden = false; } : null },
-      { part: hideDelete, open: !editing && !skipsOn },
+      { part: opening, open: true, onFinish: open ? () => { cancel.hidden = false; clear.hidden = false; } : null },
+      { part: hideDelete, open: !open && !skipsOn },
     ];
-    if (editing) changes.push({ part: editLine, open: true });
+    if (open) changes.push({ part: editLine, open: true });
     beginTogether(changes);
   }
 
@@ -181,8 +194,10 @@ function createFormAnimation(element, cancel, clear) {
   function settledHeight(changes) {
     const openByElement = new Map(changes.map((change) => [change.part.element, change.open]));
     const clip = element.querySelector(".show-form__clip");
+    const style = getComputedStyle(clip);
+    const frame = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
 
-    return [...clip.children].reduce((total, child) => {
+    return frame + [...clip.children].reduce((total, child) => {
       const open = openByElement.has(child) ? openByElement.get(child) : !child.classList.contains("expanded-view") || child.classList.contains("is-open");
       if (open && !child.hidden) {
         const content = child.classList.contains("expanded-view") ? child.firstElementChild : child;
@@ -195,7 +210,19 @@ function createFormAnimation(element, cancel, clear) {
     }, 0);
   }
 
-  return { expand, collapse, showContentEdit, setEditLineOpen, applyChanges: beginTogether, expanded, editor, hideDelete };
+  return {
+    expand,
+    collapse,
+    showContentEdit,
+    setEditLineOpen,
+    applyChanges: beginTogether,
+    expanded,
+    editor,
+    hideDelete,
+    get editing() {
+      return editing;
+    },
+  };
 }
 
 function bindStaticUrl(line) {
