@@ -1,5 +1,5 @@
 import { ExpandedView } from "../../ui-animations/expanded-view/expanded-view.js";
-import { createShowForm } from "../show-form/show-form.js";
+import { ShowForm } from "../show-form/show-form.js";
 import { createTimeSkips } from "../time-skips/time-skips.js";
 import { saveDraftObj, saveFormObj } from "../../features/forms/form-data.js";
 import "../../features/link-list/link-records.js";
@@ -51,7 +51,7 @@ function render(container, detailsMap, options = {}) {
     const skipsOn = Boolean(options.skipsOn);
 
     const panel = document.createElement("div");
-    const showForm = createShowForm(panel, detailsMap);
+    const showForm = new ShowForm(panel, detailsMap);
     panel.classList.add("link-details", "link-details-panel");
     panel.dataset.hideSkipToggle = hideSkipToggle ? "true" : "false";
     panel.detailsMap = detailsMap;

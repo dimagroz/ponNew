@@ -3,6 +3,8 @@ import "../../../features/ui-state/ui-state.js";
 
 const linkList = document.getElementById("link-list");
 
+window.loadLinks = (sortMode) => loadLinks("show all", linkList, sortMode);
+
 function onCloseSaveState() {
   return {
     scroll: document.scrollingElement?.scrollTop ?? 0,

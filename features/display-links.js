@@ -1,4 +1,4 @@
-import { addLinkStr } from "../ui-components/link-str/add-link-str.js";
+import { AddLinkStr } from "../ui-components/link-str/add-link-str.js";
 
 let rows = [];
 let expandedPos = null;
@@ -7,9 +7,11 @@ onBackgroundMessage(UPDATE_LINKS, (message) => {
   displayLinks(message);
 });
 
-function loadLinks(kind, element) {
+function loadLinks(kind, element, sortMode) {
   if (!element) throw new Error("Element is required");
-  return sendBackgroundMessage({ type: messageFor(kind) }).then((links) => {
+  const message = { type: messageFor(kind) };
+  if (sortMode) message.sortMode = sortMode;
+  return sendBackgroundMessage(message).then((links) => {
     displayLinks(links, element);
   });
 }
@@ -50,7 +52,7 @@ function showRows(links, element, update) {
 
     const group = links.linkStrs[groupIndex];
     for (let linkIndex = 0; linkIndex < group.length; linkIndex++) {
-      const row = addLinkStr(element, group[linkIndex], links.urlStrs[groupIndex][linkIndex], false);
+      const row = new AddLinkStr(element, group[linkIndex], links.urlStrs[groupIndex][linkIndex], false);
       row.element.dataset.row = String(position);
       rows[position] = row;
       if (update && update[position]) applyActions(row, update[position]);

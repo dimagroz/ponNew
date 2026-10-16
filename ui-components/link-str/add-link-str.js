@@ -1,5 +1,5 @@
 import { LinkStr } from "./link-str.js";
-import { createShowForm } from "../show-form/show-form.js";
+import { ShowForm } from "../show-form/show-form.js";
 import { ExpandedView } from "../../ui-animations/expanded-view/expanded-view.js";
 import { expandLink, clearExpanded } from "../../features/display-links.js";
 import { removeFormObj, hideFormObj } from "../../features/forms/form-data.js";
@@ -17,94 +17,92 @@ function makeLinkStrElement() {
   return holder.firstElementChild;
 }
 
-function addLinkStr(list, linkStr, shortUrl, tabOpen) {
-  const element = makeLinkStrElement();
-  const row = new LinkStr(element, linkStr, shortUrl, tabOpen);
-  list.appendChild(element);
+class AddLinkStr extends LinkStr {
+  constructor(list, linkStr, shortUrl, tabOpen) {
+    if (!list) throw new Error("Element is required");
+    const element = makeLinkStrElement();
+    super(element, linkStr, shortUrl, tabOpen);
+    list.appendChild(this.element);
 
-  row.text.addEventListener("click", () => {
-    const action = row.clickLink(window.parent.selectMultiple);
-    if (action === "select") row.setSelected(!row.selected);
-    else if (action === "focus") focus(row);
-    else if (action === "open") open(row);
-  });
+    this.text.addEventListener("click", () => {
+      const action = this.clickLink(window.parent.selectMultiple);
+      if (action === "select") this.setSelected(!this.selected);
+      else if (action === "focus") focus(this);
+      else if (action === "open") open(this);
+    });
 
-  const formClip = row.formAnchor.querySelector("[data-part=form-clip]");
-  const formSlot = new ExpandedView(row.formAnchor, {
-    expandAnimation: true,
-    collapseAnimation: true,
-    scrollFit: true,
-    scrollBack: true,
-  });
-  let showForm = null;
+    this.formClip = this.formAnchor.querySelector("[data-part=form-clip]");
+    this.formSlot = new ExpandedView(this.formAnchor, {
+      expandAnimation: true,
+      collapseAnimation: true,
+      scrollFit: true,
+      scrollBack: true,
+    });
+    this.showForm = null;
 
-  function openShowForm() {
-    row.lockExpand();
-    row.setExpanded(true);
-    sendBackgroundMessage({ type: GET_FORM_BY_URL, url: row.shortUrl }).then((form) => {
-      if (row.expanded) {
+    this.expandButton.addEventListener("click", () => {
+      const action = this.expanded ? this.clickMinus() : this.clickPlus();
+      if (action === "expand") {
+        expandLink(Number(this.element.dataset.row));
+        this.openShowForm();
+      } else if (action === "collapse") {
+        this.requestClose();
+      }
+    });
+
+    this.closeButton.addEventListener("click", () => {
+      const action = this.clickX();
+      if (action === "close") close(this);
+    });
+
+    this.element.addEventListener("mouseenter", () => {
+      this.onHover(true);
+    });
+
+    this.element.addEventListener("mouseleave", () => {
+      this.onHover(false);
+    });
+  }
+
+  openShowForm() {
+    this.lockExpand();
+    this.setExpanded(true);
+    sendBackgroundMessage({ type: GET_FORM_BY_URL, url: this.shortUrl }).then((form) => {
+      if (this.expanded) {
         const formElement = document.createElement("div");
-        showForm = createShowForm(formElement, form, { hideSkipToggle: true });
+        this.showForm = new ShowForm(formElement, form, { hideSkipToggle: true });
         formElement.querySelector(".show-form__delete").addEventListener("click", () => {
           removeFormObj(form.url);
         });
         formElement.querySelector('[data-slider="hide"] input').addEventListener("change", (event) => {
           hideFormObj(form.url, event.target.checked);
         });
-        formClip.replaceChildren(formElement);
+        this.formClip.replaceChildren(formElement);
         formElement.dataset.restoring = "true";
-        showForm.expand();
+        this.showForm.expand();
         delete formElement.dataset.restoring;
-        return formSlot.expand();
+        return this.formSlot.expand();
       }
-    }).then(() => row.unlockExpand());
+    }).then(() => this.unlockExpand());
   }
 
-  async function closeEdit() {
-    if (showForm && showForm.editing) {
-      showForm.editForm.saveForm();
-      showForm.collapse();
+  closeEdit() {
+    if (this.showForm.editing) {
+      this.showForm.editForm.saveForm();
+      this.showForm.collapse();
     }
-    return Promise.resolve();
   }
 
-  async function closeShowForm() {
-    row.lockExpand();
-    clearExpanded(Number(row.element.dataset.row));
-    row.setExpanded(false);
-    await closeEdit();
-    showForm = null;
-    await formSlot.collapse(0);
-    formClip.replaceChildren();
-    row.unlockExpand();
+  async requestClose() {
+    this.lockExpand();
+    clearExpanded(Number(this.element.dataset.row));
+    this.setExpanded(false);
+    this.closeEdit();
+    this.showForm = null;
+    await this.formSlot.collapse(0);
+    this.formClip.replaceChildren();
+    this.unlockExpand();
   }
-
-  row.requestClose = closeShowForm;
-
-  row.expandButton.addEventListener("click", () => {
-    const action = row.expanded ? row.clickMinus() : row.clickPlus();
-    if (action === "expand") {
-      expandLink(Number(row.element.dataset.row));
-      openShowForm();
-    } else if (action === "collapse") {
-      closeShowForm();
-    }
-  });
-
-  row.closeButton.addEventListener("click", () => {
-    const action = row.clickX();
-    if (action === "close") close(row);
-  });
-
-  element.addEventListener("mouseenter", () => {
-    row.onHover(true);
-  });
-
-  element.addEventListener("mouseleave", () => {
-    row.onHover(false);
-  });
-
-  return row;
 }
 
 function focus(row) {
@@ -125,4 +123,4 @@ function close(row) {
   });
 }
 
-export { addLinkStr };
+export { AddLinkStr };

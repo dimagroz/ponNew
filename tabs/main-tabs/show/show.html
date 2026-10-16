@@ -11,18 +11,46 @@
   <body>
     <section class="show-shell">
       <div class="show-select-line">
-        <button id="open-selected" class="select-multiple__open" type="button" disabled hidden>Open 0 links</button>
-        <button id="select-multiple" class="select-multiple" type="button" aria-pressed="false" aria-label="Select multiple">
-          <span class="select-multiple__switch" aria-hidden="true">
-            <span class="select-multiple__thumb"></span>
-          </span>
-        </button>
+        <div class="show-sort-menu">
+          <button
+            id="show-sort-btn"
+            class="show-sort-btn"
+            type="button"
+            aria-label="Sort by"
+            aria-haspopup="menu"
+            aria-expanded="false"
+          >
+            ˅
+          </button>
+          <ul id="show-sort-menu" class="show-sort-menu__list" role="menu" hidden>
+            <li role="none">
+              <button class="show-sort-menu__option is-selected" type="button" data-sort="rating" role="menuitem" aria-checked="true">
+                Rating
+              </button>
+            </li>
+            <li role="none">
+              <button class="show-sort-menu__option" type="button" data-sort="newest" role="menuitem" aria-checked="false">
+                Newest
+              </button>
+            </li>
+          </ul>
+        </div>
+        <div class="show-select-actions">
+          <button id="open-selected" class="select-multiple__open" type="button" disabled hidden>Open 0 links</button>
+          <button id="select-multiple" class="select-multiple" type="button" aria-pressed="false" aria-label="Select multiple">
+            <span class="select-multiple__switch" aria-hidden="true">
+              <span class="select-multiple__thumb"></span>
+            </span>
+          </button>
+        </div>
       </div>
       <div class="show-view-host">
         <iframe id="show-view-frame" class="show-view-frame" title="Show All"></iframe>
       </div>
     </section>
 
+    <script src="../../../shared/messages.js"></script>
+    <script src="../../../front-shared/send-background.js"></script>
     <script type="module" src="show.js"></script>
   </body>
 </html>

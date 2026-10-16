@@ -138,9 +138,6 @@ async function setSetting(key, value, bunch) {
     ? normalizeSettings({ [key]: value }, current)
     : { ...current, [key]: value };
   await setSettings(next, bunch);
-  if (key === "sortMode" && current.sortMode !== next.sortMode) {
-    await remakeCache(["showAll", "choose"]);
-  }
   return next;
 }
 
@@ -149,9 +146,16 @@ function setUserSettingFromMessage(message) {
   //review and fix myself once I focus on front end skip parts
   if (message.key === "skipParts") {
     return setSkipPartsSetting(message.value);
+  } else if (message.key === "sortMode") {
+    return setSortMode(message.value);
   } else {
     return setSetting(message.key, message.value, message.bunch);
   }
+}
+
+async function setSortMode(sortMode) {
+  await setSetting("sortMode", sortMode);
+  await clearShowCaches();
 }
 
 async function seedDefaultSettings(bunch) {

@@ -10,158 +10,141 @@ const formHtml = await fetch(new URL("./show-form.html", import.meta.url))
     return parsed.querySelector(".show-form").innerHTML;
   });
 
-function createShowForm(anchor, form, options = {}) {
-  if (!anchor) throw new Error("Element is required");
+const partMotion = { expandAnimation: true, collapseAnimation: true };
+const OPEN_MARGIN = 6;
+const EDITOR_BOTTOM = 12;
 
-  anchor.classList.add("show-form");
-  anchor.innerHTML = formHtml;
-  const element = anchor;
-  const linkLine = bindStaticUrl(element.querySelector(".show-form__link"));
-  const link = createTagsView(form);
-  element.querySelector("[data-part=expanded-clip]").appendChild(link.element);
+class ShowForm {
+  constructor(anchor, form, options = {}) {
+    if (!anchor) throw new Error("Element is required");
 
-  const cancel = element.querySelector("[data-part=cancel]");
-  const clear = element.querySelector("[data-part=clear]");
-  const setTags = element.querySelector('[data-slider="content"]');
-  const editForm = createEditFormComponent(element.querySelector("[data-part=editor-clip]"), setTags);
-  editForm.show(form);
-  cancel.addEventListener("click", () => editForm.cancel());
-  clear.addEventListener("click", () => clearEditFields(editForm.shared));
+    anchor.classList.add("show-form");
+    anchor.innerHTML = formHtml;
+    this.element = anchor;
+    this.editing = false;
+    this.linkLine = bindStaticUrl(this.element.querySelector(".show-form__link"));
+    this.link = createTagsView(form);
+    this.element.querySelector("[data-part=expanded-clip]").appendChild(this.link.element);
 
-  const animation = createFormAnimation(element, cancel, clear);
-  if (options.hideSkipToggle) element.querySelector('[data-slider="skips"]').hidden = true;
+    this.cancel = this.element.querySelector("[data-part=cancel]");
+    this.clear = this.element.querySelector("[data-part=clear]");
+    const setTags = this.element.querySelector('[data-slider="content"]');
+    this.editForm = createEditFormComponent(this.element.querySelector("[data-part=editor-clip]"), setTags);
+    this.editForm.show(form);
+    this.cancel.addEventListener("click", () => this.editForm.cancel());
+    this.clear.addEventListener("click", () => clearPanel(this.editForm.shared));
 
-  element.querySelectorAll(".show-form__choice").forEach((button) => {
-    button.addEventListener("click", () => {
-      const input = button.querySelector("input");
-      input.checked = !input.checked;
-      input.dispatchEvent(new Event("change"));
+    this.expanded = new ExpandedView(this.element.querySelector("[data-part=expanded]"), partMotion);
+    this.editor = new ExpandedView(this.element.querySelector("[data-part=editor]"), partMotion);
+    this.editLine = new ExpandedView(this.element.querySelector("[data-part=edit-line]"), partMotion);
+    this.hideDelete = new ExpandedView(this.element.querySelector("[data-part=hide-delete]"), partMotion);
+    this.shell = new ExpandedView(this.element, {
+      ...partMotion,
+      scrollFit: true,
+      scrollBack: true,
     });
-  });
+    this.parts = [this.expanded, this.editLine, this.hideDelete];
+    this.hiddenNote = this.element.querySelector(".show-form__hidden-note");
 
-  element.querySelectorAll(".show-form__slider-input").forEach((input) => {
-    input.addEventListener("change", () => {
-      const slider = input.closest(".show-form__slider");
-      slider.classList.toggle("is-on", input.checked);
-      if (slider.dataset.slider === "content") {
-        slider.setAttribute("aria-expanded", String(input.checked));
-        animation.showContentEdit(input.checked);
-      } else if (slider.classList.contains("show-form__choice")) slider.setAttribute("aria-pressed", String(input.checked));
-      else if (slider.dataset.slider === "hide") animation.setEditLineOpen(!input.checked);
+    if (options.hideSkipToggle) this.element.querySelector('[data-slider="skips"]').hidden = true;
+
+    this.element.querySelectorAll(".show-form__choice").forEach((button) => {
+      button.addEventListener("click", () => this.onChoice(button));
     });
-  });
+    this.element.querySelectorAll(".show-form__slider-input").forEach((input) => {
+      input.addEventListener("change", () => this.onSlider(input));
+    });
 
-  function show(next) {
+    this.show(form);
+  }
+
+  show(next) {
     const url = next.url ?? "";
     const prefix = "https://";
     if (url.slice(0, prefix.length) === prefix) {
-      linkLine.textContent = url.slice(prefix.length);
+      this.linkLine.textContent = url.slice(prefix.length);
     } else {
-      linkLine.textContent = url;
+      this.linkLine.textContent = url;
     }
-    linkLine.hidden = !next.url;
-    link.show(next);
+    this.linkLine.hidden = !next.url;
+    this.link.show(next);
   }
 
-  show(form);
+  onChoice(button) {
+    const input = button.querySelector("input");
+    input.checked = !input.checked;
+    input.dispatchEvent(new Event("change"));
+  }
 
-  return {
-    element,
-    show,
-    expand: animation.expand,
-    collapse: animation.collapse,
-    get editing() {
-      return animation.editing;
-    },
-    expanded: animation.expanded,
-    editor: animation.editor,
-    editForm,
-    hideDelete: animation.hideDelete,
-    applyChanges: animation.applyChanges,
-  };
-}
+  onSlider(input) {
+    const slider = input.closest(".show-form__slider");
+    slider.classList.toggle("is-on", input.checked);
+    if (slider.dataset.slider === "content") {
+      slider.setAttribute("aria-expanded", String(input.checked));
+      this.showContentEdit(input.checked);
+    } else if (slider.classList.contains("show-form__choice")) slider.setAttribute("aria-pressed", String(input.checked));
+    else if (slider.dataset.slider === "hide") this.setEditLineOpen(!input.checked);
+  }
 
-function clearEditFields(shared) {
-  clearPanel(shared);
-}
-
-function createFormAnimation(element, cancel, clear) {
-  const partMotion = { expandAnimation: true, collapseAnimation: true };
-  const OPEN_MARGIN = 6;
-  const EDITOR_BOTTOM = 12;
-
-  const expanded = new ExpandedView(element.querySelector("[data-part=expanded]"), partMotion);
-  const editor = new ExpandedView(element.querySelector("[data-part=editor]"), partMotion);
-  const editLine = new ExpandedView(element.querySelector("[data-part=edit-line]"), partMotion);
-  const hideDelete = new ExpandedView(element.querySelector("[data-part=hide-delete]"), partMotion);
-  const shell = new ExpandedView(element, {
-    ...partMotion,
-    scrollFit: true,
-    scrollBack: true,
-  });
-  const parts = [expanded, editLine, hideDelete];
-  const hiddenNote = element.querySelector(".show-form__hidden-note");
-  let editing = false;
-
-  function expand() {
-    const hideOn = element.querySelector('[data-slider="hide"] input').checked;
-    const contentOn = element.querySelector('[data-slider="content"] input').checked;
-    const skipsOn = element.querySelector('[data-slider="skips"] input').checked;
-    const closed = parts.filter((part) => {
-      if (part === editLine && hideOn) return false;
-      if (part === expanded && contentOn) return false;
-      if (part === hideDelete && (contentOn || skipsOn)) return false;
+  expand() {
+    const hideOn = this.element.querySelector('[data-slider="hide"] input').checked;
+    const contentOn = this.element.querySelector('[data-slider="content"] input').checked;
+    const skipsOn = this.element.querySelector('[data-slider="skips"] input').checked;
+    const closed = this.parts.filter((part) => {
+      if (part === this.editLine && hideOn) return false;
+      if (part === this.expanded && contentOn) return false;
+      if (part === this.hideDelete && (contentOn || skipsOn)) return false;
       return !part.element.classList.contains("is-open");
     });
-    if (closed.length > 0 || !element.classList.contains("is-open")) {
-      beginTogether(closed.map((part) => ({ part, open: true })));
+    if (closed.length > 0 || !this.element.classList.contains("is-open")) {
+      this.applyChanges(closed.map((part) => ({ part, open: true })));
     }
-    if (hideOn) hiddenNote.hidden = false;
+    if (hideOn) this.hiddenNote.hidden = false;
   }
 
-  function collapse() {
-    editing = false;
-    const open = parts.filter((part) => part.element.classList.contains("is-open"));
-    const editorOpen = editor.element.classList.contains("is-open");
-    if (open.length > 0 || editorOpen || element.classList.contains("is-open")) {
+  collapse() {
+    this.editing = false;
+    const open = this.parts.filter((part) => part.element.classList.contains("is-open"));
+    const editorOpen = this.editor.element.classList.contains("is-open");
+    if (open.length > 0 || editorOpen || this.element.classList.contains("is-open")) {
       open.forEach((part) => part.collapse());
-      if (editorOpen) editor.collapse();
-      cancel.hidden = true;
-      clear.hidden = true;
-      const contentSlider = element.querySelector('[data-slider="content"]');
+      if (editorOpen) this.editor.collapse();
+      this.cancel.hidden = true;
+      this.clear.hidden = true;
+      const contentSlider = this.element.querySelector('[data-slider="content"]');
       const contentInput = contentSlider.querySelector("input");
       contentInput.checked = false;
       contentSlider.classList.remove("is-on");
-      return shell.collapse(0);
+      return this.shell.collapse(0);
     } else {
       return Promise.resolve();
     }
   }
 
-  function showContentEdit(open) {
-    editing = open;
-    cancel.hidden = true;
-    clear.hidden = true;
-    const opening = open ? editor : expanded;
-    const closing = open ? expanded : editor;
-    const skipsOn = element.querySelector('[data-slider="skips"] input').checked;
+  showContentEdit(open) {
+    this.editing = open;
+    this.cancel.hidden = true;
+    this.clear.hidden = true;
+    const opening = open ? this.editor : this.expanded;
+    const closing = open ? this.expanded : this.editor;
+    const skipsOn = this.element.querySelector('[data-slider="skips"] input').checked;
     const changes = [
       { part: closing, open: false },
-      { part: opening, open: true, onFinish: open ? () => { cancel.hidden = false; clear.hidden = false; } : null },
-      { part: hideDelete, open: !open && !skipsOn },
+      { part: opening, open: true, onFinish: open ? () => { this.cancel.hidden = false; this.clear.hidden = false; } : null },
+      { part: this.hideDelete, open: !open && !skipsOn },
     ];
-    if (open) changes.push({ part: editLine, open: true });
-    beginTogether(changes);
+    if (open) changes.push({ part: this.editLine, open: true });
+    this.applyChanges(changes);
   }
 
-  function setEditLineOpen(open) {
-    hiddenNote.hidden = open;
-    beginTogether([{ part: editLine, open }]);
+  setEditLineOpen(open) {
+    this.hiddenNote.hidden = open;
+    this.applyChanges([{ part: this.editLine, open }]);
   }
 
-  function beginTogether(changes) {
-    const still = element.dataset.restoring === "true";
-    const views = [expanded, editor, editLine, hideDelete, shell];
+  applyChanges(changes) {
+    const still = this.element.dataset.restoring === "true";
+    const views = [this.expanded, this.editor, this.editLine, this.hideDelete, this.shell];
     if (still) {
       views.forEach((view) => {
         view.expandAnimation = false;
@@ -176,8 +159,8 @@ function createFormAnimation(element, cancel, clear) {
       const isOpen = change.part.element.classList.contains("is-open");
       if (change.open === isOpen && change.onFinish) change.onFinish();
     });
-    if (starting.length > 0 || !element.classList.contains("is-open")) {
-      shell.expand(settledHeight(changes));
+    if (starting.length > 0 || !this.element.classList.contains("is-open")) {
+      this.shell.expand(this.settledHeight(changes));
       starting.forEach((change) => {
         if (change.open) change.part.expand(undefined, change.onFinish);
         else change.part.collapse(undefined, change.onFinish);
@@ -191,9 +174,9 @@ function createFormAnimation(element, cancel, clear) {
     }
   }
 
-  function settledHeight(changes) {
+  settledHeight(changes) {
     const openByElement = new Map(changes.map((change) => [change.part.element, change.open]));
-    const clip = element.querySelector(".show-form__clip");
+    const clip = this.element.querySelector(".show-form__clip");
     const style = getComputedStyle(clip);
     const frame = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
 
@@ -209,20 +192,6 @@ function createFormAnimation(element, cancel, clear) {
       }
     }, 0);
   }
-
-  return {
-    expand,
-    collapse,
-    showContentEdit,
-    setEditLineOpen,
-    applyChanges: beginTogether,
-    expanded,
-    editor,
-    hideDelete,
-    get editing() {
-      return editing;
-    },
-  };
 }
 
 function bindStaticUrl(line) {
@@ -260,4 +229,4 @@ function bindStaticUrl(line) {
   return line;
 }
 
-export { createShowForm };
+export { ShowForm };

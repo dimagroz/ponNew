@@ -4,12 +4,24 @@
 // A lookup that is still running is sent in .then, after that reply goes back.
 
 
-async function getShowAll(sortMode) {
-  return sendDisplay(() => getVisiblePopupForms(sortMode));
+async function getShowAll(sortMode = null) {
+  const mode = await useSortMode(sortMode);
+  return sendDisplay(() => getVisiblePopupForms(mode));
 }
 
-async function getChoose(categories, names, sortMode) {
-  return sendDisplay(() => getPickedPopupGroups(categories, names, sortMode));
+async function getChoose(categories, names, sortMode = null) {
+  const mode = await useSortMode(sortMode);
+  return sendDisplay(() => getPickedPopupGroups(categories, names, mode));
+}
+
+async function useSortMode(sortMode) {
+  const saved = (await getSettings()).sortMode;
+  if (sortMode !== null && sortMode !== saved) {
+    await setSortMode(sortMode);
+    return sortMode;
+  } else {
+    return sortMode || saved;
+  }
 }
 
 async function sendDisplay(readCache) {

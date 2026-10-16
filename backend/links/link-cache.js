@@ -29,6 +29,10 @@ async function resetScrollPos(parts) {
   await setScrollPos(scroll);
 }
 
+async function clearShowCaches() {
+  await storage("remove", [SHOW_ALL_KEY, CHOOSE_LINKS_KEY]);
+}
+
 async function remakeCache(list = null) {
   const parts = list ?? ["cats", "pons", "showAll", "choose"];
   await resetScrollPos(parts);

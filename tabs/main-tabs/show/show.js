@@ -3,8 +3,13 @@ import "../../../features/ui-state/ui-state.js";
 import { initSelectMultiple } from "../../../features/select-multiple/select-multiple.js";
 
 const showViewFrame = document.getElementById("show-view-frame");
+const showSortButton = document.getElementById("show-sort-btn");
+const showSortMenu = document.getElementById("show-sort-menu");
+const showSortOptions = document.querySelectorAll(".show-sort-menu__option");
 
 let tabState = {};
+let sortMode = null;
+let sortMenuOpen = false;
 
 Object.defineProperty(window, "tabState", {
   get() {
@@ -26,6 +31,7 @@ window.UiState?.onSaveClose(onCloseSaveState);
 
 function init() {
   initSelectMultiple(document.getElementById("select-multiple"), document.getElementById("open-selected"));
+  initSortMenu();
   onOpenSaveState();
 
   window.addEventListener("message", (event) => {
@@ -36,6 +42,51 @@ function init() {
 
   showViewFrame.src = "../../other-tabs/show-all/show-all.html";
   window.UiState?.reveal();
+}
+
+function initSortMenu() {
+  sendBackgroundMessage({ type: GET_USER_SETTINGS, key: "sortMode" }).then((stored) => {
+    if (sortMode === null) {
+      sortMode = stored;
+      updateSortMenuSelection();
+    }
+  });
+
+  showSortButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setSortMenuOpen(!sortMenuOpen);
+  });
+
+  showSortOptions.forEach((option) => {
+    option.addEventListener("click", async () => {
+      const nextMode = option.dataset.sort;
+      setSortMenuOpen(false);
+      if (nextMode !== sortMode) {
+        sortMode = nextMode;
+        updateSortMenuSelection();
+        await showViewFrame.contentWindow.loadLinks(nextMode);
+      }
+    });
+  });
+
+  document.addEventListener("click", () => {
+    setSortMenuOpen(false);
+  });
+}
+
+function updateSortMenuSelection() {
+  showSortOptions.forEach((option) => {
+    const selected = option.dataset.sort === sortMode;
+    option.classList.toggle("is-selected", selected);
+    option.setAttribute("aria-checked", String(selected));
+  });
+}
+
+function setSortMenuOpen(open) {
+  sortMenuOpen = open;
+  showSortMenu.hidden = !open;
+  showSortButton.classList.toggle("is-open", open);
+  showSortButton.setAttribute("aria-expanded", String(open));
 }
 
 init();
