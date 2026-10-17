@@ -56,6 +56,7 @@ async function updateStoredLink(form) {
 
   await storage("set", id, next);
   await remakeCache();
+  return next;
 }
 
 
@@ -66,12 +67,13 @@ async function hideLink(id, hidden) {
   if (typeof hidden !== "boolean") throw new Error("Hidden flag is required");
   //--------------
   const form = await storage("get", id);
-  if (!form) return;
-  if (form.hidden === hidden) return;
+  if (!form) return false;
+  if (form.hidden === hidden) return false;
 
   form.hidden = hidden;
   await storage("set", id, form);
   await remakeCache();
+  return true;
 }
 
 //dealing with replacing links bellow

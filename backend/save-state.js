@@ -14,6 +14,7 @@ function defaultSaveState() {
     show: {
       open: "showAll",
       expandedUrl: "",
+      selectMultiple: false,
       showAll: {
         scroll: 0,
       },

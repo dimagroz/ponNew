@@ -11,9 +11,7 @@ function loadLinks(kind, element, sortMode) {
   if (!element) throw new Error("Element is required");
   const message = { type: messageFor(kind) };
   if (sortMode) message.sortMode = sortMode;
-  return sendBackgroundMessage(message).then((links) => {
-    displayLinks(links, element);
-  });
+  return sendBackgroundMessage(message).then((links) => displayLinks(links, element));
 }
 
 function messageFor(kind) {
@@ -27,7 +25,7 @@ function displayLinks(links, element) {
 
   if (links.set) {
     if (!element) throw new Error("Element is required");
-    showRows(links.set, element, links.update);
+    return showRows(links.set, element, links.update);
   } else if (links.update) {
     showUpdate(links.update);
   } else {
@@ -39,6 +37,7 @@ function showRows(links, element, update) {
   element.replaceChildren();
   rows = [];
   expandedPos = null;
+  const pending = [];
   let position = 0;
 
   for (let groupIndex = 0; groupIndex < links.linkStrs.length; groupIndex++) {
@@ -55,14 +54,12 @@ function showRows(links, element, update) {
       const row = new AddLinkStr(element, group[linkIndex], links.urlStrs[groupIndex][linkIndex], false);
       row.element.dataset.row = String(position);
       rows[position] = row;
-      if (update && update[position]) applyActions(row, update[position]);
-      if (position === links.editPos) {
-        row.setExpanded(true);
-        expandedPos = position;
-      }
+      if (update && update[position]) pending.push(...applyActions(row, update[position]));
       position += 1;
     }
   }
+
+  return Promise.all(pending);
 }
 
 function showUpdate(links) {
@@ -76,19 +73,12 @@ function showUpdate(links) {
 }
 
 function applyActions(row, actions) {
+  const pending = [];
   for (let index = 0; index < actions.length; index++) {
-    const action = actions[index];
-    const name = Array.isArray(action) ? action[0] : action;
-    if (name === "update url") {
-      if (Array.isArray(action)) row.setShortUrl(action[1]);
-    } else if (name === "set window open") {
-      row.setOpen(true);
-    } else if (name === "set window focused") {
-      row.setFocused(true);
-    } else {
-      throw new Error("Unknown link update");
-    }
+    const result = row.applyUpdate(actions[index]);
+    if (result) pending.push(result);
   }
+  return pending;
 }
 
 function expandLink(position) {

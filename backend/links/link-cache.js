@@ -29,8 +29,28 @@ async function resetScrollPos(parts) {
   await setScrollPos(scroll);
 }
 
-async function clearShowCaches() {
-  await storage("remove", [SHOW_ALL_KEY, CHOOSE_LINKS_KEY]);
+function defaultCacheHit() {
+  return { cats: false, pons: false, choose: false, showAll: false };
+}
+
+async function getCacheHit() {
+  const stored = await storage("get", CACHE_HIT_KEY);
+  if (stored === null) {
+    const hit = defaultCacheHit();
+    void storage("set", CACHE_HIT_KEY, hit);
+    return hit;
+  } else {
+    return stored;
+  }
+}
+
+async function setCacheHit(next) {
+  const current = await getCacheHit();
+  void storage("set", CACHE_HIT_KEY, { ...current, ...next });
+}
+
+function clearShowCaches() {
+  void setCacheHit({ showAll: false, choose: false });
 }
 
 async function remakeCache(list = null) {
@@ -39,6 +59,9 @@ async function remakeCache(list = null) {
   await refreshIndexCache(parts);
   if (parts.includes("showAll")) await refreshShowAllCache();
   if (parts.includes("choose")) await refreshChooseCache();
+  const hit = {};
+  for (const part of parts) hit[part] = true;
+  void setCacheHit(hit);
 }
 
 // Pons and cats: label indexes, not links. makeIndexes builds both maps. Only the requested one is written.
@@ -73,20 +96,38 @@ async function refreshChooseCache() {
   }
 }
 
+function getShowAllCache() {
+  return storage("get", SHOW_ALL_KEY);
+}
+
+function getChooseCache() {
+  return storage("get", CHOOSE_LINKS_KEY);
+}
+
 async function getVisiblePopupForms(sortMode) {
   const scroll = (await getScrollPos()).showAll;
-  const cached = await storage("get", SHOW_ALL_KEY);
-  if (cached && cached.titleStrs) {
-    return { list: cached, scroll };
+  if ((await getCacheHit()).showAll) {
+    return { list: await storage("get", SHOW_ALL_KEY), scroll };
   } else {
     const lists = await getShowAllLinks(sortMode);
     void storage("set", SHOW_ALL_KEY, lists);
+    void setCacheHit({ showAll: true });
     return { list: lists, scroll };
   }
 }
 
 async function getChooseLists() {
   const scroll = await getScrollPos();
+  const hit = await getCacheHit();
+  const parts = [];
+  if (!hit.cats) parts.push("cats");
+  if (!hit.pons) parts.push("pons");
+  if (parts.length) {
+    await refreshIndexCache(parts);
+    const next = {};
+    for (const part of parts) next[part] = true;
+    void setCacheHit(next);
+  }
   return {
     categories: { list: await getCategoryList(), scroll: scroll.cats },
     names: { list: await getNameList(), scroll: scroll.pons },
@@ -96,16 +137,26 @@ async function getChooseLists() {
 async function getPickedPopupGroups(categories, names, sortMode) {
   if (!categories) throw new Error("Categories are required");
   if (!names) throw new Error("Names are required");
-  const cached = await storage("get", CHOOSE_LINKS_KEY);
-  if (cached && cached.titleStrs && samePickedSelection(cached, categories, names)) {
-    return { list: cached, scroll: (await getScrollPos()).choose };
+  const scroll = (await getScrollPos()).choose;
+  if ((await getCacheHit()).choose) {
+    const stored = await storage("get", CHOOSE_LINKS_KEY);
+    if (samePickedSelection(stored, categories, names)) {
+      return { list: stored, scroll };
+    } else {
+      return replaceChoose(categories, names, sortMode);
+    }
   } else {
-    const links = { categories, names, ...await getPickedLinks(categories, names, sortMode) };
-    await storage("set", CHOOSE_LINKS_KEY, links);
-    const choose = defaultScrollPos().choose;
-    await setScrollPos({ choose });
-    return { list: links, scroll: choose };
+    return replaceChoose(categories, names, sortMode);
   }
+}
+
+async function replaceChoose(categories, names, sortMode) {
+  const links = { categories, names, ...await getPickedLinks(categories, names, sortMode) };
+  await storage("set", CHOOSE_LINKS_KEY, links);
+  void setCacheHit({ choose: true });
+  const choose = defaultScrollPos().choose;
+  await setScrollPos({ choose });
+  return { list: links, scroll: choose };
 }
 
 function samePickedSelection(cached, categories, names) {

@@ -1,5 +1,6 @@
 import { ExpandedView } from "../../ui-animations/expanded-view/expanded-view.js";
 import { clearPanel } from "../../features/forms/form-ui.js";
+import { getDraftObj } from "../../features/forms/form-data.js";
 import { createEditFormComponent } from "../edit-form/edit-form.js";
 import { createTagsView } from "../tags-view/tags-view.js";
 
@@ -21,6 +22,7 @@ class ShowForm {
     anchor.classList.add("show-form");
     anchor.innerHTML = formHtml;
     this.element = anchor;
+    this.url = form.url;
     this.editing = false;
     this.linkLine = bindStaticUrl(this.element.querySelector(".show-form__link"));
     this.link = createTagsView(form);
@@ -47,6 +49,7 @@ class ShowForm {
     this.hiddenNote = this.element.querySelector(".show-form__hidden-note");
 
     if (options.hideSkipToggle) this.element.querySelector('[data-slider="skips"]').hidden = true;
+    if (form.hidden) this.setHideOn(true);
 
     this.element.querySelectorAll(".show-form__choice").forEach((button) => {
       button.addEventListener("click", () => this.onChoice(button));
@@ -56,6 +59,24 @@ class ShowForm {
     });
 
     this.show(form);
+  }
+
+  setHideOn(hidden) {
+    const slider = this.element.querySelector('[data-slider="hide"]');
+    const input = slider.querySelector("input");
+    input.checked = hidden;
+    slider.classList.toggle("is-on", hidden);
+  }
+
+  openEdit() {
+    return getDraftObj("editing").then((draft) => {
+      if (draft !== null && draft.url === this.url) {
+        const input = this.element.querySelector('[data-slider="content"] input');
+        input.checked = true;
+        input.dispatchEvent(new Event("change"));
+        this.editForm.show(draft);
+      }
+    });
   }
 
   show(next) {

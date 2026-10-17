@@ -59,8 +59,8 @@ function createEditFormComponent(container, next) {
     saveDraft() {
       return saveDraftObj("editing", read());
     },
-    saveForm() {
-      return saveFormObj(read());
+    saveForm(row) {
+      return saveFormObj(read(), true, row);
     },
     onCancel(handler) {
       cancelHandler = handler;

@@ -113,18 +113,18 @@
   font-weight: 700;
 }
 
-.link-str.is-hidden .link-str__row {
-  background: #eff6ff;
-}
-
 .link-str.is-hidden .link-str__text,
 .link-str.is-hidden .link-str__text:hover,
 .link-str.is-hidden .link-str__text:focus-visible {
-  color: #1d4ed8;
+  color: #d97706;
 }
 
-.link-str.is-deleted .link-str__row {
-  background: #fee2e2;
+.link-str.is-deleted .link-str__expand,
+.link-str.is-deleted .link-str__expand:hover,
+.link-str.is-deleted .link-str__expand:focus-visible,
+.link-str.is-deleted .link-str__expand.is-shown {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .link-str.is-deleted .link-str__text,

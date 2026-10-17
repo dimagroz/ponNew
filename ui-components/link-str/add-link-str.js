@@ -26,8 +26,13 @@ class AddLinkStr extends LinkStr {
 
     this.text.addEventListener("click", () => {
       const action = this.clickLink(window.parent.selectMultiple);
-      if (action === "select") this.setSelected(!this.selected);
-      else if (action === "focus") focus(this);
+      if (action === "select") {
+        this.setSelected(true);
+        if (this.selected) addSelected(this);
+      } else if (action === "deselect") {
+        this.setSelected(false);
+        removeSelected(this);
+      } else if (action === "focus") focus(this);
       else if (action === "open") open(this);
     });
 
@@ -64,31 +69,46 @@ class AddLinkStr extends LinkStr {
     });
   }
 
-  openShowForm() {
+  setEditing(editing) {
+    super.setEditing(editing);
+    if (this.editing) {
+      expandLink(Number(this.element.dataset.row));
+      return this.openShowForm(true);
+    }
+  }
+
+  openShowForm(editing = null) {
     this.lockExpand();
     this.setExpanded(true);
-    sendBackgroundMessage({ type: GET_FORM_BY_URL, url: this.shortUrl }).then((form) => {
+    return sendBackgroundMessage({ type: GET_FORM_BY_URL, url: this.shortUrl }).then((form) => {
       if (this.expanded) {
         const formElement = document.createElement("div");
         this.showForm = new ShowForm(formElement, form, { hideSkipToggle: true });
         formElement.querySelector(".show-form__delete").addEventListener("click", () => {
-          removeFormObj(form.url);
+          removeFormObj(form.url, Number(this.element.dataset.row));
         });
         formElement.querySelector('[data-slider="hide"] input').addEventListener("change", (event) => {
-          hideFormObj(form.url, event.target.checked);
+          hideFormObj(form.url, event.target.checked, Number(this.element.dataset.row));
         });
         this.formClip.replaceChildren(formElement);
         formElement.dataset.restoring = "true";
         this.showForm.expand();
-        delete formElement.dataset.restoring;
-        return this.formSlot.expand();
+        if (editing === true) {
+          return this.showForm.openEdit().then(() => {
+            delete formElement.dataset.restoring;
+            return this.formSlot.expand();
+          });
+        } else {
+          delete formElement.dataset.restoring;
+          return this.formSlot.expand();
+        }
       }
     }).then(() => this.unlockExpand());
   }
 
   closeEdit() {
     if (this.showForm.editing) {
-      this.showForm.editForm.saveForm();
+      this.showForm.editForm.saveForm(Number(this.element.dataset.row));
       this.showForm.collapse();
     }
   }
@@ -96,13 +116,65 @@ class AddLinkStr extends LinkStr {
   async requestClose() {
     this.lockExpand();
     clearExpanded(Number(this.element.dataset.row));
-    this.setExpanded(false);
     this.closeEdit();
     this.showForm = null;
     await this.formSlot.collapse(0);
+    this.setExpanded(false);
     this.formClip.replaceChildren();
     this.unlockExpand();
   }
+
+  setHidden(hidden) {
+    super.setHidden(hidden);
+    if (this.hidden) this.markClosed("hidden", true, false);
+    else this.element.classList.remove("is-hidden");
+  }
+
+  setDeleted(deleted) {
+    super.setDeleted(deleted);
+    if (this.deleted) this.markClosed("deleted", false, true);
+    else this.element.classList.remove("is-deleted");
+  }
+
+  markClosed(text, animated, hideExpand) {
+    const apply = () => {
+      const active = text === "hidden" ? this.hidden : this.deleted;
+      if (active) {
+        this.element.classList.add(text === "hidden" ? "is-hidden" : "is-deleted");
+        this.setLinkStr(text);
+        if (hideExpand) this.expandButton.disabled = true;
+      }
+    };
+    if (this.formSlot && this.expanded) this.closeForm(animated).then(apply);
+    else apply();
+  }
+
+  closeForm(animated) {
+    this.lockExpand();
+    clearExpanded(Number(this.element.dataset.row));
+    this.showForm = null;
+    const finish = () => {
+      this.setExpanded(false);
+      this.formClip.replaceChildren();
+      this.unlockExpand();
+    };
+    if (animated) {
+      return this.formSlot.collapse(0).then(finish);
+    } else {
+      this.formSlot.setOpen(false, false);
+      this.formSlot.scrollMoved = 0;
+      finish();
+      return Promise.resolve();
+    }
+  }
+}
+
+function addSelected(row) {
+  return sendBackgroundMessage({ type: ADD_SELECTED_URL, url: row.shortUrl });
+}
+
+function removeSelected(row) {
+  return sendBackgroundMessage({ type: REMOVE_SELECTED_URL, url: row.shortUrl });
 }
 
 function focus(row) {

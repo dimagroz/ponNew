@@ -62,7 +62,6 @@ async function init() {
 
 async function restoreHomeState() {
   if (window.UiState) window.UiState.restoreScroll(tabState.scroll);
-  await window.LinkDetailsFeature?.openEditForDraft?.(homeLinkDetails);
 }
 
 async function skipPartsIsOn() {
@@ -193,10 +192,10 @@ async function showCurrentTabDetails(options = {}) {
   setQuickAddState(Boolean(form));
 
   if (form) {
-    LinkDetailsFeature.render(homeLinkDetails, LinkRecords.toLinkDetails(form), {
+    await LinkDetailsFeature.render(homeLinkDetails, LinkRecords.toLinkDetails(form), {
       skipPartsEnabled: await skipPartsIsOn(),
       onContentToggle: onHomeContentToggle,
-      open: options.restore ? false : undefined,
+      edit: options.restore === true ? true : null,
     });
     onHomeContentToggle(null, Boolean(homeLinkDetails.querySelector('[data-slider="content"] input')?.checked));
   } else {

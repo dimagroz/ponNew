@@ -56,20 +56,21 @@ function watchWindows() {
 }
 
 function linksMessage(list, draft, tabs, scroll) {
-  const walked = walkLinks(list, draft, tabs);
+  const walked = walkLinks(list, draft, tabs, selectedLookup());
   walked.set.scroll = scroll;
-  if (walked.update) return { set: walked.set, update: walked.update };
+  postSelectedCount();
+  if (walked.update !== null) return { set: walked.set, update: walked.update };
   else return { set: walked.set };
 }
 
 function sendWindowUpdate(list, tabs) {
   if (tabs) {
     const walked = walkLinks(list, null, tabs);
-    sendLinkStrUpdate(walked.update);
+    if (walked.update !== null) sendLinkStrUpdate("pos", walked.update);
   }
 }
 
-function walkLinks(list, draft, tabs) {
+function walkLinks(list, draft, tabs, selected = null) {
   const openIds = {};
   let focusedId = "";
   if (tabs) {
@@ -80,8 +81,7 @@ function walkLinks(list, draft, tabs) {
     }
   }
 
-  const draftId = draft ? linkId(draft.url) : "";
-  let editPos = null;
+  const editUrl = draft === null ? null : draft.url;
   const update = {};
   let position = 0;
 
@@ -89,11 +89,12 @@ function walkLinks(list, draft, tabs) {
     const group = list.urlStrs[groupIndex];
     for (let linkIndex = 0; linkIndex < group.length; linkIndex++) {
       const id = linkId(group[linkIndex]);
-      if (draftId && id === draftId) editPos = position;
 
       const actions = [];
-      if (openIds[id]) actions.push("set window open");
-      if (focusedId && id === focusedId) actions.push("set window focused");
+      if (openIds[id]) actions.push(["set window open"]);
+      if (focusedId && id === focusedId) actions.push(["set window focused"]);
+      if (selected !== null && selected[group[linkIndex]]) actions.push(["set selected", true]);
+      if (editUrl !== null && group[linkIndex] === editUrl) actions.push(["set editing", true]);
       if (actions.length) update[position] = actions;
       position += 1;
     }
@@ -103,10 +104,16 @@ function walkLinks(list, draft, tabs) {
     titleStrs: list.titleStrs,
     linkStrs: list.linkStrs,
     urlStrs: list.urlStrs,
-    editPos,
   };
   if (Object.keys(update).length) return { set, update };
-  else return { set };
+  else return { set, update: null };
+}
+
+function selectedLookup() {
+  const picked = {};
+  const urls = getSelectedUrls();
+  for (let index = 0; index < urls.length; index++) picked[urls[index]] = true;
+  return picked;
 }
 
 function linkId(url) {

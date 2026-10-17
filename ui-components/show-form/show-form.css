@@ -217,17 +217,8 @@
   line-height: 1;
 }
 
-.show-form__hide-text.show-form__box:hover {
-  background: #fffbeb;
-}
-
 .show-form__hide-text.is-on.show-form__box {
   border-color: #d97706;
-  background: #fffbeb;
-}
-
-.show-form__hide-text.is-on.show-form__box:hover {
-  background: #fef3c7;
 }
 
 .show-form__hidden-note {
@@ -241,6 +232,10 @@
   font-size: 12px;
   line-height: 1;
   color: #b45309;
+}
+
+.show-form__hide-text.is-on .show-form__hide-word {
+  color: #d97706;
 }
 
 .show-form__hide-word::before {

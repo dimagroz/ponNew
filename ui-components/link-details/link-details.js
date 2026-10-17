@@ -79,7 +79,13 @@ function render(container, detailsMap, options = {}) {
     syncEditGroupState(panel);
     syncRows(panel);
 
-    if (options.open !== false) {
+    if (options.edit === true) {
+      panel.dataset.restoring = "true";
+      showForm.expand();
+      return showForm.openEdit().then(() => {
+        delete panel.dataset.restoring;
+      });
+    } else if (options.open !== false) {
       requestAnimationFrame(() => showForm.expand());
     }
   }

@@ -24,15 +24,20 @@ function onOpenSaveState() {
 async function onCloseSaveState() {
   tabState.showAll = await window.UiState.requestChildSave(showViewFrame.contentWindow);
   tabState.open = "showAll";
+  tabState.selectMultiple = window.selectMultiple;
   return tabState;
 }
 
 window.UiState?.onSaveClose(onCloseSaveState);
 
 function init() {
-  initSelectMultiple(document.getElementById("select-multiple"), document.getElementById("open-selected"));
-  initSortMenu();
   onOpenSaveState();
+  initSelectMultiple(
+    document.getElementById("select-multiple"),
+    document.getElementById("open-selected"),
+    tabState.selectMultiple,
+  );
+  initSortMenu();
 
   window.addEventListener("message", (event) => {
     if (event.source === showViewFrame.contentWindow && event.data?.type === PAGE_READY) {

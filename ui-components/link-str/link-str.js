@@ -13,6 +13,7 @@ class LinkStr {
     this.focused = false;
     this.hidden = false;
     this.deleted = false;
+    this.editing = false;
     this.expanded = false;
     this.expandLocked = false;
 
@@ -23,6 +24,7 @@ class LinkStr {
     this.setFocused(false);
     this.setHidden(false);
     this.setDeleted(false);
+    this.setEditing(false);
     this.setOpen(tabOpen);
   }
 
@@ -48,7 +50,7 @@ class LinkStr {
   }
 
   setSelected(selected) {
-    if (!this.tabOpen) {
+    if (!this.tabOpen || !selected) {
       this.selected = Boolean(selected);
       this.element.classList.toggle("is-selected", this.selected);
     }
@@ -61,12 +63,14 @@ class LinkStr {
 
   setHidden(hidden) {
     this.hidden = Boolean(hidden);
-    this.element.classList.toggle("is-hidden", this.hidden);
   }
 
   setDeleted(deleted) {
     this.deleted = Boolean(deleted);
-    this.element.classList.toggle("is-deleted", this.deleted);
+  }
+
+  setEditing(editing) {
+    this.editing = Boolean(editing);
   }
 
   setExpanded(expanded) {
@@ -83,7 +87,8 @@ class LinkStr {
 
   clickLink(selectMultiple) {
     if (selectMultiple) {
-      return "select";
+      if (this.selected) return "deselect";
+      else return "select";
     } else if (this.tabOpen) {
       return "focus";
     } else {
@@ -100,7 +105,7 @@ class LinkStr {
   }
 
   clickPlus() {
-    if (this.expandLocked || this.expanded) {
+    if (this.expandLocked || this.expanded || this.deleted) {
       return "nothing";
     } else {
       this.lockExpand();
@@ -124,7 +129,11 @@ class LinkStr {
 
   unlockExpand() {
     this.expandLocked = false;
-    this.expandButton.disabled = false;
+    if (this.deleted) {
+      this.expandButton.disabled = true;
+    } else {
+      this.expandButton.disabled = false;
+    }
   }
 
   setCloseShown(shown) {
@@ -135,6 +144,29 @@ class LinkStr {
   onHover(hovering) {
     this.hovering = Boolean(hovering);
     this.setCloseShown(this.hovering);
+  }
+
+  applyUpdate(action) {
+    const name = action[0];
+    if (name === "update url") {
+      this.setShortUrl(action[1]);
+    } else if (name === "update string") {
+      this.setLinkStr(action[1]);
+    } else if (name === "set window open") {
+      this.setOpen(true);
+    } else if (name === "set window focused") {
+      this.setFocused(true);
+    } else if (name === "set hidden") {
+      this.setHidden(action[1]);
+    } else if (name === "set deleted") {
+      this.setDeleted(true);
+    } else if (name === "set selected") {
+      this.setSelected(action[1]);
+    } else if (name === "set editing") {
+      return this.setEditing(action[1]);
+    } else {
+      throw new Error("Unknown link update");
+    }
   }
 }
 

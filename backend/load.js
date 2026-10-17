@@ -25,6 +25,7 @@ importScripts(
   "save-state.js",
   "session/session-window-ids.js",
   "session/session-windows.js",
+  "select-multiple.js",
   "session/session-logon.js",
   "content/basic.js",
   "content/video-skips.js",

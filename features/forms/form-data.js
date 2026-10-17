@@ -15,19 +15,25 @@ function getFormObj(url) {
   return sendBackgroundMessage({ type: GET_FORM_BY_URL, url });
 }
 
-function saveFormObj(form, update = false) {
+function saveFormObj(form, update = false, row = null) {
   const type = update ? UPDATE_FORM : ADD_FORM;
-  return sendBackgroundMessage({ type, form });
+  const message = { type, form };
+  if (row !== null) message.row = row;
+  return sendBackgroundMessage(message);
 }
 
-function removeFormObj(url) {
+function removeFormObj(url, row = null) {
   if (!url) throw new Error("Url is required");
-  return sendBackgroundMessage({ type: REMOVE_FORM, url });
+  const message = { type: REMOVE_FORM, url };
+  if (row !== null) message.row = row;
+  return sendBackgroundMessage(message);
 }
 
-function hideFormObj(url, hidden) {
+function hideFormObj(url, hidden, row = null) {
   if (!url) throw new Error("Url is required");
-  return sendBackgroundMessage({ type: HIDE_FORM, url, hidden });
+  const message = { type: HIDE_FORM, url, hidden };
+  if (row !== null) message.row = row;
+  return sendBackgroundMessage(message);
 }
 
 let chooseListsRequest = null;
