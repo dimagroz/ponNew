@@ -1,23 +1,31 @@
-import { loadLinks } from "../../../features/display-links.js";
+import { loadLinks, saveEditingRow } from "../../../features/display-links.js";
 import "../../../features/ui-state/ui-state.js";
 
 const linkList = document.getElementById("link-list");
 
-window.loadLinks = (sortMode) => loadLinks("show all", linkList, sortMode);
+window.loadLinks = (sortMode) => {
+  return loadLinks("show all", linkList, sortMode).then((scroll) => {
+    if (scroll !== null) window.UiState.restoreScroll(scroll);
+  });
+};
 
-function onCloseSaveState() {
-  return {
-    scroll: document.scrollingElement?.scrollTop ?? 0,
-  };
+async function onCloseSaveState() {
+  const editing = window.parent.tabState.editing ?? null;
+  if (editing !== null) await saveEditingRow(editing);
+  delete window.parent.tabState.editing;
+  const scroll = document.scrollingElement?.scrollTop ?? 0;
+  await sendBackgroundMessage({
+    type: SET_SCROLL_POS,
+    scroll: { showAll: scroll },
+  });
+  return { scroll };
 }
 
 window.UiState?.onSaveClose(onCloseSaveState);
 
 async function init() {
-  const saved = window.parent.tabState.showAll;
   try {
-    await loadLinks("show all", linkList);
-    window.UiState.restoreScroll(saved.scroll);
+    await window.loadLinks();
   } finally {
     window.UiState.reveal();
   }

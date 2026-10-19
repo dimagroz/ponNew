@@ -34,6 +34,12 @@ body {
   background: #ffffff;
 }
 
+.show-select-left {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
 .show-select-actions {
   display: flex;
   align-items: center;
@@ -119,6 +125,33 @@ body {
 .show-sort-menu__option.is-selected:hover,
 .show-sort-menu__option.is-selected:focus-visible {
   background: #bfdbfe;
+}
+
+.show-subtabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.show-subtab {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #111827;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.show-subtab:hover {
+  background: #f3f4f6;
+}
+
+.show-subtab.is-selected {
+  border-color: #2563eb;
+  background: #dbeafe;
+  color: #1e3a8a;
 }
 
 .show-view-host {

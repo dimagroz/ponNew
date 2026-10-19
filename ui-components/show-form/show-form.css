@@ -2,13 +2,25 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 8px 0;
-  border-top: 1px solid #64748b;
-  border-bottom: 1px solid #64748b;
 }
 
 .show-form__clip > * {
   min-height: 0;
+}
+
+.show-form__pad {
+  flex: 0 0 8px;
+  width: 100%;
+  height: 8px;
+  min-height: 8px;
+}
+
+.show-form__pad--top {
+  border-top: 1px solid #64748b;
+}
+
+.show-form__pad--bottom {
+  border-bottom: 1px solid #64748b;
 }
 
 .show-form__link {
@@ -37,8 +49,14 @@
 .show-form__expanded,
 .show-form__editor,
 .show-form__edit,
+.show-form__skips,
 .show-form__hide {
   width: 100%;
+}
+
+.show-form__skips {
+  align-self: flex-start;
+  justify-items: start;
 }
 
 .show-form__expanded .expanded-view__clip {
@@ -53,6 +71,7 @@
 /* Open and close animation. These sections gain 6px when they open. The height change itself is .expanded-view. */
 .show-form__editor.is-open,
 .show-form__edit.is-open,
+.show-form__skips.is-open,
 .show-form__hide.is-open {
   margin-top: 6px;
 }
@@ -246,6 +265,15 @@
   content: "Show";
 }
 
+.show-form__hide-text.show-form__box:active {
+  border-color: #b45309;
+}
+
+.show-form__hide-text.show-form__box:active .show-form__hide-word {
+  color: #92400e;
+  font-weight: 700;
+}
+
 .show-form__delete {
   box-sizing: border-box;
   border: 1px solid #fecaca;
@@ -261,4 +289,11 @@
 .show-form__delete:hover {
   border-color: #b91c1c;
   background: #fef2f2;
+}
+
+.show-form__delete:active {
+  border-color: #991b1b;
+  background: #fee2e2;
+  color: #7f1d1d;
+  font-weight: 700;
 }

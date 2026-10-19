@@ -10,6 +10,27 @@ async function getPopupFormByUrl(url) {
   }
 }
 
+async function getShowFormItems(url) {
+  if (url == null || url === "") throw new Error("Url is required");
+  const id = makeIDfromURL(url);
+  const keys = [EDITING_KEY, SETTINGS_KEY, NAMES_KEY, CATEGORIES_KEY];
+  if (id) keys.push(id);
+  const stored = await storage("get", keys);
+  const link = id ? stored[id] ?? null : null;
+  const form = link === null ? null : toPopupForm(link);
+  const savedDraft = stored[EDITING_KEY] ?? null;
+  const names = stored[NAMES_KEY] ?? null;
+  const categories = stored[CATEGORIES_KEY] ?? null;
+  const settings = stored[SETTINGS_KEY] ?? null;
+  return {
+    form,
+    draft: form !== null && savedDraft !== null && savedDraft.url === form.url ? savedDraft : null,
+    names: names === null ? [] : sortedIndexLabels(names),
+    categories: categories === null ? [] : sortedIndexLabels(categories),
+    skipParts: settings === null ? false : settings.skipParts,
+  };
+}
+
 async function buildVisiblePopupForms(sortMode) {
   const links = await getLinks(await getIds(), sortMode || "rating");
   return links.filter((link) => !link.hidden).map(toPopupForm);

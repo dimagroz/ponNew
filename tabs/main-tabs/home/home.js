@@ -1,9 +1,9 @@
-import "../../../features/forms/quick-add.js";
-import "../../../ui-components/link-details/link-details.js";
-import "../../../features/link-list/link-records.js";
+import { addCurrentTab as saveCurrentTab, setQuickAddState } from "../../../features/forms/quick-add.js";
 import "../../../features/ui-state/ui-state.js";
+import { getShowFormItems } from "../../../features/forms/form-data.js";
+import { getErrors, clearErrors, infoDismissed, dismissInfo } from "../../../features/notices.js";
 import { createInfoPanel } from "../../../ui-components/info/info.js";
-import { ExpandedView, EXPAND_MS } from "../../../ui-animations/expanded-view/expanded-view.js";
+import { ShowForm } from "../../../ui-components/show-form/show-form.js";
 
 const EXTENSION_NAME = "PonNew";
 
@@ -17,21 +17,20 @@ const homeExtensionTitle = document.getElementById("home-extension-title");
 const privateButton = document.getElementById("private-btn");
 const homeSiteDetails = document.querySelector(".home-site-details");
 const homeLinkDetails = document.getElementById("home-link-details");
-const privateSlide = new ExpandedView(privateButton, { slide: true });
-const detailsSlide = new ExpandedView(homeSiteDetails, { slide: true });
-let warningSlide = null;
-let infoSlide = null;
+let homeForm = null;
 
 let tabState = {};
 function onOpenSaveState() {
   tabState = window.parent?.saveState?.home ?? {};
 }
 
+function saveHomeForm() {
+  return true;
+}
+
 async function onCloseSaveState() {
-  await window.LinkDetailsFeature?.saveDraftIfOpen?.();
-  tabState = {
-    scroll: document.scrollingElement?.scrollTop ?? 0,
-  };
+  tabState.scroll = document.scrollingElement?.scrollTop ?? 0;
+  if (homeForm) await homeForm.saveStateEdit();
   return tabState;
 }
 
@@ -46,15 +45,11 @@ async function init() {
     homeExtensionTitle.textContent = EXTENSION_NAME;
     await initWarningPanel();
     initPrivateButton();
-    initQuickAdd();
+    initAddTab();
     await initInfoPanel();
     initHomeLinkDetails();
-    await showCurrentTabDetails({ restore: true });
+    await showCurrentTabDetails();
     await restoreHomeState();
-    const restoredPanel = homeLinkDetails.querySelector(".link-details-panel");
-    if (restoredPanel && !restoredPanel.classList.contains("is-open")) {
-      LinkDetailsFeature.setOpen(homeLinkDetails, true);
-    }
   } finally {
     window.UiState?.reveal();
   }
@@ -64,36 +59,20 @@ async function restoreHomeState() {
   if (window.UiState) window.UiState.restoreScroll(tabState.scroll);
 }
 
-async function skipPartsIsOn() {
-  const stored = chrome?.storage?.local ? await chrome.storage.local.get("settings") : null;
-  return Boolean(stored?.settings?.skipParts);
-}
-
 function initPrivateButton() {
   privateButton.addEventListener("click", onPrivateButtonClick);
   refreshPrivateButton();
 }
 
 async function onPrivateButtonClick() {
-  if (privateButton.disabled) {
-    return;
+  if (!privateButton.disabled) {
+    await sendBackgroundMessage({ type: OPEN_PRIVATE_WINDOW });
+    await refreshPrivateButton();
   }
-
-  const windowId = window.LinkRecords ? await LinkRecords.getCurrentWindowId() : null;
-  await LinkRecords.send({ type: LinkRecords.OPEN_PRIVATE_WINDOW, windowId });
-  await refreshPrivateButton();
 }
 
 async function refreshPrivateButton() {
-  if (!window.LinkRecords) {
-    return;
-  }
-
-  const windowId = await LinkRecords.getCurrentWindowId();
-  const response = await LinkRecords.send({
-    type: LinkRecords.GET_PRIVATE_WINDOW_STATE,
-    windowId,
-  });
+  const response = await sendBackgroundMessage({ type: GET_PRIVATE_WINDOW_STATE });
   const isCurrent = Boolean(response?.isCurrent);
 
   privateButton.disabled = isCurrent;
@@ -103,26 +82,18 @@ async function refreshPrivateButton() {
 
 //warning message code--------------------
 async function initWarningPanel() {
-  if (!window.LinkRecords) {
-    return;
-  }
-
-  const response = await LinkRecords.send({ type: LinkRecords.GET_ERRORS });
-  const warnings = response;
+  const warnings = await getErrors();
   const lines = warningLines(warnings?.lines);
-  if (!lines) {
-    return;
+  if (lines) {
+    const warning = createInfoPanel({
+      title: warningTitle(warnings.count),
+      kind: "warning",
+      lines,
+      size: "max",
+      onClose: clearErrors,
+    });
+    document.querySelector(".home-actions").after(warning.element);
   }
-
-  const warning = createInfoPanel({
-    title: warningTitle(warnings.count),
-    kind: "warning",
-    lines,
-    size: "max",
-    onClose: onWarningPanelClose,
-  });
-  warningSlide = new ExpandedView(warning.element, { slide: true });
-  document.querySelector(".home-actions").after(warning.element);
 }
 
 function warningTitle(count) {
@@ -140,108 +111,74 @@ function warningLines(errors) {
   return lines;
 }
 
-function onWarningPanelClose() {
-  if (!window.LinkRecords) {
-    return;
-  }
-
-  LinkRecords.send({ type: LinkRecords.CLEAR_ERRORS });
-}
-
-//-------------------------------
-
 async function initInfoPanel() {
-  if (await isInfoDismissed()) {
-    return;
+  const dismissed = await infoDismissed();
+  if (!dismissed) {
+    const info = createInfoPanel({
+      title: "Info",
+      kind: "info",
+      lines: EXAMPLE_INFO_LINES,
+      size: "88px",
+      onClose: dismissInfo,
+    });
+    homeSiteDetails.before(info.element);
   }
-
-  const info = createInfoPanel({
-    title: "Info",
-    kind: "info",
-    lines: EXAMPLE_INFO_LINES,
-    size: "88px",
-    onClose: onInfoPanelClose,
-  });
-  infoSlide = new ExpandedView(info.element, { slide: true });
-  homeSiteDetails.before(info.element);
 }
 
-async function isInfoDismissed() {
-  if (!window.LinkRecords) {
-    return false;
-  }
+function initAddTab() {
+  document.getElementById("current-tab-quick-add").addEventListener("click", () => {
+    addCurrentTab();
+  });
+}
 
-  const response = await LinkRecords.send({ type: GET_INFO_DISMISSED });
-  return Boolean(response);
+function addCurrentTab() {
+  return saveCurrentTab().then((shortUrl) => {
+    if (shortUrl) return openHomeForm(shortUrl);
+  });
 }
 
 function initHomeLinkDetails() {
-  if (!window.LinkDetailsFeature || !window.LinkRecords) {
-    return;
-  }
-
-  LinkRecords.onChanged(showCurrentTabDetails);
+  onBackgroundMessage(UPDATE_LINKS, onLinkChange);
 }
 
-// Current Tab is only for sites that are already saved. An unsaved site leaves
-// the area under the heading empty.
-async function showCurrentTabDetails(options = {}) {
-  const currentUrl = await getCurrentUrl();
-  const form = currentUrl ? await getCurrentForm(currentUrl) : null;
-
-  setQuickAddState(Boolean(form));
-
-  if (form) {
-    await LinkDetailsFeature.render(homeLinkDetails, LinkRecords.toLinkDetails(form), {
-      skipPartsEnabled: await skipPartsIsOn(),
-      onContentToggle: onHomeContentToggle,
-      edit: options.restore === true ? true : null,
-    });
-    onHomeContentToggle(null, Boolean(homeLinkDetails.querySelector('[data-slider="content"] input')?.checked));
-  } else {
-    homeLinkDetails.replaceChildren();
-    onHomeContentToggle(null, false);
+function onLinkChange(message) {
+  const actions = message.update.h ?? null;
+  if (actions !== null) {
+    for (let index = 0; index < actions.length; index++) {
+      if (actions[index][0] === "set deleted") removeHomeForm();
+    }
   }
 }
 
-function onHomeContentToggle(_detailsMap, isOn) {
-  const distance = privateSlideDistance();
-  const slides = [privateSlide, warningSlide, infoSlide, detailsSlide].filter((slide) => slide?.element.isConnected);
-  const restoring = homeLinkDetails.querySelector(".link-details-panel")?.dataset.restoring === "true";
-  if (restoring) {
-    if (isOn) slides.forEach((slide) => slide.slideUp(distance, false));
-    else slides.forEach((slide) => slide.slideDown(distance, false));
-    homeSiteDetails.style.marginBottom = isOn ? `${-distance}px` : "";
-  } else if (isOn) {
-    slides.forEach((slide) => slide.slideUp(distance));
-    tuckSection(distance);
-  } else {
-    slides.forEach((slide) => slide.slideDown(distance));
-    tuckSection(0);
-  }
-}
-
-function tuckSection(distance) {
-  homeSiteDetails.style.transition = `transform ${EXPAND_MS}ms ease, margin-bottom ${EXPAND_MS}ms ease`;
-  homeSiteDetails.style.marginBottom = distance ? `${-distance}px` : "";
-}
-
-function privateSlideDistance() {
-  const title = homeExtensionTitle.getBoundingClientRect();
-  const button = privateButton.getBoundingClientRect();
-  const titleMid = title.top + title.height / 2;
-  const buttonMid = button.top + button.height / 2 - privateSlide.currentTranslate();
-  return buttonMid - titleMid;
-}
-
-function onInfoPanelClose() {
-  if (!window.LinkRecords) {
-    return;
-  }
-
-  LinkRecords.send({
-    type: LinkRecords.SET_USER_SETTING,
-    key: "infoDismissed",
-    value: true,
+function showCurrentTabDetails() {
+  return getCurrentUrl().then((currentUrl) => {
+    if (currentUrl) {
+      return getShowFormItems(currentUrl).then((items) => {
+        setQuickAddState(items.form !== null);
+        if (items.form !== null) return openHomeForm(currentUrl, items);
+        removeHomeForm();
+      });
+    } else {
+      setQuickAddState(false);
+      removeHomeForm();
+    }
   });
 }
+
+function openHomeForm(url, items = null) {
+  homeLinkDetails.replaceChildren();
+  homeLinkDetails.classList.remove("show-form", "expanded-view", "is-open");
+  return ShowForm.open(saveHomeForm, homeLinkDetails, { items }, url, "h").then((showForm) => {
+    homeForm = showForm;
+    return showForm;
+  });
+}
+
+function removeHomeForm() {
+  if (homeForm) homeForm.tuck(false);
+  homeLinkDetails.replaceChildren();
+  homeLinkDetails.classList.remove("show-form", "expanded-view", "is-open");
+  homeForm = null;
+  setQuickAddState(false);
+}
+

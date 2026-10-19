@@ -1,0 +1,29 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  overflow-anchor: none;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  color: #111827;
+  background: #ffffff;
+}
+
+.tab-content {
+  padding: 12px 14px 6px;
+}
+
+.tab-content__title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.link-list {
+  margin: 0;
+}

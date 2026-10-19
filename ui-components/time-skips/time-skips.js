@@ -1,4 +1,4 @@
-import "../../features/link-list/link-records.js";
+import { getFormObj } from "../../features/forms/form-data.js";
 
 function createTimeSkips(detailsMap) {
   const record = Array.isArray(detailsMap) ? null : detailsMap;
@@ -35,29 +35,29 @@ function createTimeSkips(detailsMap) {
   }
 
   function save(seeker) {
-    if (!record) return;
-    record.seeker = seeker;
-    if (!window.LinkRecords || !record.url) return;
-    LinkRecords.send({
-      type: LinkRecords.SET_SEEKER,
-      url: record.url,
-      seeker,
-    });
+    if (record) {
+      record.seeker = seeker;
+      if (record.url) {
+        sendBackgroundMessage({
+          type: SET_SEEKER,
+          url: record.url,
+          seeker,
+        });
+      }
+    }
   }
 
   function load() {
-    if (!record || !window.LinkRecords || !record.url) {
+    if (record && record.url) {
+      getFormObj(record.url).then((response) => {
+        if (element.isConnected) {
+          if (response) record.seeker = response.seeker;
+          show(record.seeker);
+        }
+      });
+    } else {
       show(record?.seeker);
-      return;
     }
-
-    LinkRecords.send({ type: LinkRecords.GET_FORM_BY_URL, url: record.url }).then((response) => {
-      if (!element.isConnected) return;
-      if (response) {
-        record.seeker = Array.isArray(response.seeker) ? response.seeker : [];
-      }
-      show(record.seeker);
-    });
   }
 
   show(record ? record.seeker : detailsMap);

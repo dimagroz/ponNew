@@ -56,21 +56,33 @@ function watchWindows() {
 }
 
 function linksMessage(list, draft, tabs, scroll) {
-  const walked = walkLinks(list, draft, tabs, selectedLookup());
+  const walked = walkLinks(list, tabs, selectedLookup());
   walked.set.scroll = scroll;
   postSelectedCount();
-  if (walked.update !== null) return { set: walked.set, update: walked.update };
-  else return { set: walked.set };
+  const message = { set: walked.set };
+  if (walked.update !== null) message.update = walked.update;
+  const editing = editingPosition(list.urlStrs, draft === null ? null : draft.url);
+  if (editing !== null) message.editing = editing;
+  return message;
 }
 
 function sendWindowUpdate(list, tabs) {
   if (tabs) {
-    const walked = walkLinks(list, null, tabs);
+    const walked = walkLinks(list, tabs);
     if (walked.update !== null) sendLinkStrUpdate("pos", walked.update);
   }
 }
 
-function walkLinks(list, draft, tabs, selected = null) {
+function editingPosition(urlStrs, editUrl) {
+  let position = null;
+  if (editUrl !== null) {
+    const index = urlStrs.flat().indexOf(editUrl);
+    if (index !== -1) position = index;
+  }
+  return position;
+}
+
+function walkLinks(list, tabs, selected = null) {
   const openIds = {};
   let focusedId = "";
   if (tabs) {
@@ -81,7 +93,6 @@ function walkLinks(list, draft, tabs, selected = null) {
     }
   }
 
-  const editUrl = draft === null ? null : draft.url;
   const update = {};
   let position = 0;
 
@@ -94,7 +105,6 @@ function walkLinks(list, draft, tabs, selected = null) {
       if (openIds[id]) actions.push(["set window open"]);
       if (focusedId && id === focusedId) actions.push(["set window focused"]);
       if (selected !== null && selected[group[linkIndex]]) actions.push(["set selected", true]);
-      if (editUrl !== null && group[linkIndex] === editUrl) actions.push(["set editing", true]);
       if (actions.length) update[position] = actions;
       position += 1;
     }

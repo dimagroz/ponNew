@@ -114,6 +114,10 @@ async function getInfoDismissed() {
   return Boolean(stored.infoDismissed);
 }
 
+function dismissInfo() {
+  return setSetting("infoDismissed", true);
+}
+
 // Write
 
 async function setSettings(settings, bunch) {

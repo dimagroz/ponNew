@@ -11,24 +11,26 @@ const panelTemplate = await fetch(new URL("./shared-form-panel.html", import.met
 
 let panelCount = 0;
 
-function createSharedFormPanel(fields) {
+function createSharedFormPanel(fields, suggestions = null) {
   const panelId = `shared-form-panel-${++panelCount}`;
   const element = panelTemplate.content.firstElementChild.cloneNode(true);
-  const suggestions = loadFieldSuggestions();
+  const loaded = suggestions === null ? loadFieldSuggestions() : null;
+  const namesList = suggestions === null ? loaded.then((lists) => lists.names) : Promise.resolve(suggestions.names);
+  const categoriesList = suggestions === null ? loaded.then((lists) => lists.categories) : Promise.resolve(suggestions.categories);
 
   const names = bindPicker(
     element,
     "names",
     `${panelId}-names`,
     fields.names,
-    suggestions.then((lists) => lists.names)
+    namesList
   );
   const categories = bindPicker(
     element,
     "categories",
     `${panelId}-categories`,
     fields.categories,
-    suggestions.then((lists) => lists.categories)
+    categoriesList
   );
   const description = bindText(element, "description", `${panelId}-description`, fields.description, "grow");
   const rating = bindText(element, "rating", `${panelId}-rating`, fields.rating, "fixed");

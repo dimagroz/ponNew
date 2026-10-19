@@ -1,0 +1,32 @@
+.check-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 6px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  height: 100%;
+  max-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  direction: rtl;
+}
+
+.check-list > li {
+  direction: ltr;
+}
+
+.check-list__empty {
+  padding: 2px 0;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.check-list__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+  font-size: 12px;
+  color: #334155;
+  cursor: pointer;
+}

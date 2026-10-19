@@ -1,14 +1,13 @@
 // Home current-tab button. Saves the open tab with only its URL filled in.
 
-import { getFormObj, saveFormObj } from "./form-data.js";
-import "../link-list/link-records.js";
+import { saveFormObj } from "./form-data.js";
 
 function initQuickAdd() {
   const button = quickAddButton();
   if (!button) return;
 
   button.addEventListener("click", () => {
-    onQuickAddClick();
+    addCurrentTab();
   });
 }
 
@@ -21,31 +20,17 @@ function setQuickAddState(isSaved) {
   button.classList.toggle("is-added", isSaved);
 }
 
-async function onQuickAddClick() {
-  if (!window.LinkRecords) {
-    return;
-  }
-
-  const currentUrl = await getCurrentUrl();
-
-  if (!currentUrl || (await getCurrentForm(currentUrl))) {
-    return;
-  }
-
-  const response = await saveFormObj({ url: currentUrl });
-
-  if (response) {
-    LinkRecords.notifyChanged();
-  }
-}
-
-async function getCurrentUrl() {
-  const response = await LinkRecords.send({ type: LinkRecords.GET_CURRENT_URL });
-  return response || "";
-}
-
-function getCurrentForm(url) {
-  return getFormObj(url);
+function addCurrentTab() {
+  return getCurrentUrl().then((url) => {
+    if (url) {
+      return saveFormObj({ url }).then((added) => {
+        if (added === true) {
+          setQuickAddState(true);
+          return sendBackgroundMessage({ type: GET_URL_ID, url });
+        }
+      });
+    }
+  });
 }
 
 function quickAddButton() {
@@ -55,6 +40,7 @@ function quickAddButton() {
 Object.assign(globalThis, {
   initQuickAdd,
   setQuickAddState,
-  getCurrentUrl,
-  getCurrentForm,
+  addCurrentTab,
 });
+
+export { initQuickAdd, setQuickAddState, addCurrentTab };

@@ -58,9 +58,9 @@ async function remakeCache(list = null) {
   await resetScrollPos(parts);
   await refreshIndexCache(parts);
   if (parts.includes("showAll")) await refreshShowAllCache();
-  if (parts.includes("choose")) await refreshChooseCache();
   const hit = {};
   for (const part of parts) hit[part] = true;
+  if (parts.includes("choose")) hit.choose = await refreshChooseCache();
   void setCacheHit(hit);
 }
 
@@ -93,6 +93,9 @@ async function refreshChooseCache() {
       names: cached.names,
       ...lists,
     });
+    return true;
+  } else {
+    return false;
   }
 }
 

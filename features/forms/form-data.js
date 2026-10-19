@@ -11,8 +11,17 @@ function saveDraftObj(kind, draft) {
   return sendBackgroundMessage({ type, draft: draft});
 }
 
+function discardDraftObj(kind) {
+  const type = kind === "editing" ? DISCARD_EDITING_DRAFT : DISCARD_ADD_NEW_DRAFT;
+  return sendBackgroundMessage({ type });
+}
+
 function getFormObj(url) {
   return sendBackgroundMessage({ type: GET_FORM_BY_URL, url });
+}
+
+function getShowFormItems(url) {
+  return sendBackgroundMessage({ type: GET_SHOW_FORM_ITEMS, url });
 }
 
 function saveFormObj(form, update = false, row = null) {
@@ -24,16 +33,12 @@ function saveFormObj(form, update = false, row = null) {
 
 function removeFormObj(url, row = null) {
   if (!url) throw new Error("Url is required");
-  const message = { type: REMOVE_FORM, url };
-  if (row !== null) message.row = row;
-  return sendBackgroundMessage(message);
+  return sendBackgroundMessage({ type: REMOVE_FORM, url, row });
 }
 
 function hideFormObj(url, hidden, row = null) {
   if (!url) throw new Error("Url is required");
-  const message = { type: HIDE_FORM, url, hidden };
-  if (row !== null) message.row = row;
-  return sendBackgroundMessage(message);
+  return sendBackgroundMessage({ type: HIDE_FORM, url, hidden, row });
 }
 
 let chooseListsRequest = null;
@@ -49,4 +54,4 @@ function loadFieldSuggestions() {
   }));
 }
 
-export { getDraftObj, saveDraftObj, getFormObj, saveFormObj, removeFormObj, hideFormObj, loadFieldSuggestions };
+export { getDraftObj, saveDraftObj, discardDraftObj, getFormObj, getShowFormItems, saveFormObj, removeFormObj, hideFormObj, loadFieldSuggestions };

@@ -2,7 +2,7 @@ import { createSharedFormPanel } from "../shared-form-panel/shared-form-panel.js
 import { populatePanel, makeFormObj, initFormEnter } from "../../features/forms/form-ui.js";
 import { getDraftObj, saveDraftObj, getFormObj, saveFormObj } from "../../features/forms/form-data.js";
 
-function createEditForm() {
+function createEditForm(suggestions = null) {
   const panel = document.createElement("section");
   panel.className = "add-item-panel";
   panel.setAttribute("aria-label", "Edit item");
@@ -12,7 +12,7 @@ function createEditForm() {
     categories: "Categories",
     description: "Description",
     rating: "Rating",
-  });
+  }, suggestions);
 
   shared.actions.hidden = true;
   panel.appendChild(shared.element);
@@ -20,8 +20,8 @@ function createEditForm() {
   return { panel, shared };
 }
 
-function createEditFormComponent(container, next) {
-  const edit = createEditForm();
+function createEditFormComponent(container, next, suggestions = null) {
+  const edit = createEditForm(suggestions);
   container.appendChild(edit.panel);
   initFormEnter(edit.shared, next);
   let cancelHandler = () => {};

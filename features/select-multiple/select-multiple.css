@@ -6,6 +6,8 @@
   padding: 4px 8px;
   font-size: 11px;
   white-space: nowrap;
+  min-width: 92px;
+  text-align: center;
   cursor: default;
 }
 

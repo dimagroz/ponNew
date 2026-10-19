@@ -7,11 +7,19 @@ onBackgroundMessage(UPDATE_LINKS, (message) => {
   displayLinks(message);
 });
 
-function loadLinks(kind, element, sortMode) {
+function loadLinks(kind, element, sortMode, picked = null) {
   if (!element) throw new Error("Element is required");
   const message = { type: messageFor(kind) };
   if (sortMode) message.sortMode = sortMode;
-  return sendBackgroundMessage(message).then((links) => displayLinks(links, element));
+  if (picked !== null) {
+    message.categories = picked.categories;
+    message.names = picked.names;
+  }
+  return sendBackgroundMessage(message).then((links) => {
+    const shown = displayLinks(links, element);
+    const scroll = links.set ? links.set.scroll : null;
+    return Promise.resolve(shown).then(() => scroll);
+  });
 }
 
 function messageFor(kind) {
@@ -25,7 +33,7 @@ function displayLinks(links, element) {
 
   if (links.set) {
     if (!element) throw new Error("Element is required");
-    return showRows(links.set, element, links.update);
+    return showRows(links.set, element, links.update, links.editing ?? null);
   } else if (links.update) {
     showUpdate(links.update);
   } else {
@@ -33,7 +41,7 @@ function displayLinks(links, element) {
   }
 }
 
-function showRows(links, element, update) {
+function showRows(links, element, update, editing = null) {
   element.replaceChildren();
   rows = [];
   expandedPos = null;
@@ -42,24 +50,26 @@ function showRows(links, element, update) {
 
   for (let groupIndex = 0; groupIndex < links.linkStrs.length; groupIndex++) {
     const title = links.titleStrs[groupIndex];
-    if (title) {
-      const heading = document.createElement("p");
-      heading.className = "display-links__title";
-      heading.textContent = title;
-      element.appendChild(heading);
-    }
-
+    if (title !== null) element.appendChild(groupTitle(title));
     const group = links.linkStrs[groupIndex];
     for (let linkIndex = 0; linkIndex < group.length; linkIndex++) {
       const row = new AddLinkStr(element, group[linkIndex], links.urlStrs[groupIndex][linkIndex], false);
       row.element.dataset.row = String(position);
       rows[position] = row;
       if (update && update[position]) pending.push(...applyActions(row, update[position]));
+      if (editing !== null && position === editing) row.setEditing(true);
       position += 1;
     }
   }
 
   return Promise.all(pending);
+}
+
+function groupTitle(title) {
+  const heading = document.createElement("p");
+  heading.className = "link-list__title";
+  heading.textContent = title;
+  return heading;
 }
 
 function showUpdate(links) {
@@ -99,4 +109,9 @@ function rowAt(position) {
   else return null;
 }
 
-export { loadLinks, expandLink, clearExpanded };
+function saveEditingRow(row) {
+  const link = rowAt(Number(row));
+  if (link) return link.saveStateEdit();
+}
+
+export { loadLinks, expandLink, clearExpanded, saveEditingRow };

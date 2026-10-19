@@ -2,7 +2,6 @@ import { LinkStr } from "./link-str.js";
 import { ShowForm } from "../show-form/show-form.js";
 import { ExpandedView } from "../../ui-animations/expanded-view/expanded-view.js";
 import { expandLink, clearExpanded } from "../../features/display-links.js";
-import { removeFormObj, hideFormObj } from "../../features/forms/form-data.js";
 
 const rowHtml = await fetch(new URL("./link-str.html", import.meta.url))
   .then((response) => response.text())
@@ -80,43 +79,50 @@ class AddLinkStr extends LinkStr {
   openShowForm(editing = null) {
     this.lockExpand();
     this.setExpanded(true);
-    return sendBackgroundMessage({ type: GET_FORM_BY_URL, url: this.shortUrl }).then((form) => {
-      if (this.expanded) {
-        const formElement = document.createElement("div");
-        this.showForm = new ShowForm(formElement, form, { hideSkipToggle: true });
-        formElement.querySelector(".show-form__delete").addEventListener("click", () => {
-          removeFormObj(form.url, Number(this.element.dataset.row));
-        });
-        formElement.querySelector('[data-slider="hide"] input').addEventListener("change", (event) => {
-          hideFormObj(form.url, event.target.checked, Number(this.element.dataset.row));
-        });
-        this.formClip.replaceChildren(formElement);
-        formElement.dataset.restoring = "true";
-        this.showForm.expand();
-        if (editing === true) {
-          return this.showForm.openEdit().then(() => {
-            delete formElement.dataset.restoring;
-            return this.formSlot.expand();
-          });
-        } else {
-          delete formElement.dataset.restoring;
-          return this.formSlot.expand();
-        }
+    const anchor = document.createElement("div");
+    this.formClip.replaceChildren(anchor);
+    const options = { showSkips: false, outerSlide: false };
+    if (editing !== true) options.draftCheck = false;
+    return ShowForm.open(
+      (which) => this.setEditView(which),
+      anchor,
+      options,
+      this.shortUrl,
+      this.element.dataset.row,
+    ).then((showForm) => {
+      if (this.expanded && anchor.isConnected) {
+        this.showForm = showForm;
+        return this.formSlot.expand();
       }
     }).then(() => this.unlockExpand());
   }
 
+  setEditView(which) {
+    if (which === "add") window.parent.tabState.editing = this.element.dataset.row;
+    else if (which === "remove") window.parent.tabState.editing = null;
+    return true;
+  }
+
+  saveEdit() {
+    if (this.showForm) return this.showForm.saveEdit();
+  }
+
+  saveStateEdit() {
+    if (this.showForm) return this.showForm.saveStateEdit();
+  }
+
   closeEdit() {
-    if (this.showForm.editing) {
-      this.showForm.editForm.saveForm(Number(this.element.dataset.row));
-      this.showForm.collapse();
+    if (this.showForm && this.showForm.edit.on) {
+      this.setEditView("remove");
+      return this.saveEdit();
     }
   }
 
   async requestClose() {
     this.lockExpand();
     clearExpanded(Number(this.element.dataset.row));
-    this.closeEdit();
+    const saving = this.closeEdit();
+    if (saving) await saving;
     this.showForm = null;
     await this.formSlot.collapse(0);
     this.setExpanded(false);
@@ -152,6 +158,7 @@ class AddLinkStr extends LinkStr {
   closeForm(animated) {
     this.lockExpand();
     clearExpanded(Number(this.element.dataset.row));
+    if (this.showForm && this.showForm.edit.on) this.setEditView("remove");
     this.showForm = null;
     const finish = () => {
       this.setExpanded(false);

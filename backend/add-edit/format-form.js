@@ -2,19 +2,31 @@
 
 
 function formatDraft(raw = {}) {
-  const draft = {
-    url: CleanInputs.cleanText(raw?.url),
-    names: CleanInputs.cleanLabels(raw?.names),
-    namesTyped: CleanInputs.cleanText(raw?.namesTyped),
-    categories: CleanInputs.cleanLabels(raw?.categories),
-    categoriesTyped: CleanInputs.cleanText(raw?.categoriesTyped),
-    rating: CleanInputs.cleanText(raw?.rating),
-    description: CleanInputs.cleanText(raw?.description),
-    hidden: Boolean(raw?.hidden),
+  const source = {
+    url: "",
+    names: "",
+    namesTyped: "",
+    categories: "",
+    categoriesTyped: "",
+    rating: "",
+    description: "",
+    hidden: false,
+    ...raw,
   };
 
-  if (Array.isArray(raw?.seeker) && raw.seeker.length > 0) {
-    draft.seeker = raw.seeker.slice();
+  const draft = {
+    url: CleanInputs.cleanText(source.url),
+    names: CleanInputs.cleanLabels(source.names),
+    namesTyped: CleanInputs.cleanText(source.namesTyped),
+    categories: CleanInputs.cleanLabels(source.categories),
+    categoriesTyped: CleanInputs.cleanText(source.categoriesTyped),
+    rating: CleanInputs.cleanText(source.rating),
+    description: CleanInputs.cleanText(source.description),
+    hidden: Boolean(source.hidden),
+  };
+
+  if (Array.isArray(source.seeker) && source.seeker.length > 0) {
+    draft.seeker = source.seeker.slice();
   }
   return draft;
 }
