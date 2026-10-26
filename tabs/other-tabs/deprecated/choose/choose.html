@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>html{opacity:0;overflow-anchor:none;background:#ffffff}</style>
+    <title>Choose</title>
+    <link rel="stylesheet" href="../../../ui-components/shared-form-panel/shared-form-panel.css" />
+    <link rel="stylesheet" href="../../../ui-components/edit-form/edit-form.css" />
+    <link rel="stylesheet" href="../../../ui-components/tags-view/tags-view.css" />
+    <link rel="stylesheet" href="../../../ui-components/show-form/show-form.css" />
+    <link rel="stylesheet" href="../../../ui-animations/expanded-view/expanded-view.css" />
+    <link rel="stylesheet" href="../../../ui-components/link-str/link-str.css" />
+    <link rel="stylesheet" href="../../../ui-components/check-list/check-list.css" />
+    <link rel="stylesheet" href="choose.css" />
+  </head>
+  <body>
+    <section class="tab-content">
+      <div class="choose-columns">
+        <section class="choose-column" aria-label="Categories">
+          <h2 class="choose-column__title">Categories</h2>
+          <div id="categories" class="choose-column__list"></div>
+        </section>
+        <section class="choose-column" aria-label="Names">
+          <h2 class="choose-column__title">Names</h2>
+          <div id="names" class="choose-column__list"></div>
+        </section>
+      </div>
+      <div class="choose-actions">
+        <button id="show-picked" class="choose-action" type="button" disabled>Show picked</button>
+        <button id="clear-picked" class="choose-action choose-action--secondary" type="button">Clear</button>
+      </div>
+      <section id="picked" class="choose-picked" hidden>
+        <div id="link-list" class="link-list"></div>
+      </section>
+    </section>
+
+    <script src="../../../shared/messages.js"></script>
+    <script src="../../../shared/front.js"></script>
+    <script type="module" src="choose.js"></script>
+  </body>
+</html>

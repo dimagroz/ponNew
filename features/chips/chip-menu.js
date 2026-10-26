@@ -1,48 +1,36 @@
-// Chips and the suggestion menu for a names or categories box.
+// The names or categories box: field, chips, and suggestion menu.
 
-class ChipMenu {
-  constructor(field, suggestionsPromise) {
+import { Chips } from "./chips.js";
+
+class ChipMenu extends Chips {
+  constructor(field, menu, chosenBox, suggestionsPromise, keepMenuOpen = false, menuOnly = false) {
+    super();
+    if (!field) throw new Error("Text box is required");
+    if (!menu) throw new Error("Drop down is required");
+    if (!chosenBox) throw new Error("Chips element is required");
+
     this.field = field;
-    this.chosenLabels = new Set();
-    this.suggestions = [];
-
-    const picker = field.parentElement?.classList.contains("field-picker") ? field.parentElement : null;
-    const chosenBox = picker?.querySelector(":scope > .field-picker__chosen");
-    const menu = picker?.querySelector(":scope > .field-picker__menu");
-
-    if (picker && chosenBox && menu) {
-      this.element = picker;
-      this.chosenBox = chosenBox;
-      this.menu = menu;
-    } else {
-      this.element = document.createElement("div");
-      this.element.className = "field-picker";
-      this.chosenBox = document.createElement("div");
-      this.chosenBox.className = "field-picker__chosen";
-      this.menu = document.createElement("ul");
-      this.menu.className = "field-picker__menu";
-      this.menu.hidden = true;
-      this.element.append(this.field, this.chosenBox, this.menu);
-    }
+    this.menu = menu;
+    this.chosenBox = chosenBox;
+    this.keepMenuOpen = keepMenuOpen;
+    this.menuOnly = menuOnly;
 
     this.bindField();
     suggestionsPromise?.then((labels) => this.setSuggestions(labels));
   }
 
   addChip(label) {
-    if (!label || this.chosenLabels.has(label)) {
-      return;
-    }
+    if (this.add(label)) this.paintChip(label);
+  }
 
-    this.chosenLabels.add(label);
-
+  paintChip(label) {
     const chip = document.createElement("button");
     chip.className = "field-picker__chip";
     chip.type = "button";
     chip.textContent = label;
     chip.title = "Remove";
     chip.addEventListener("click", () => {
-      this.chosenLabels.delete(label);
+      this.remove(label);
       chip.remove();
       this.syncMenu();
       //this.field.focus();
@@ -52,52 +40,56 @@ class ChipMenu {
     this.chosenBox.scrollTop = this.chosenBox.scrollHeight;
   }
 
-  typedWords() {
-    return String(this.field.textContent)
-      .split(",")
-      .map((word) => word.trim())
-      .filter(Boolean);
+  paintChosen() {
+    this.chosenBox.replaceChildren();
+    this.field.textContent = this.typed;
+    this.snapshotChosen().forEach((label) => this.paintChip(label));
+    this.syncMenu();
   }
 
   commitTypedLabels() {
+    this.typed = this.field.textContent;
     const labels = this.typedWords();
-
-    if (!labels.length) { //0 is false
+    if (!labels.length) {
       return false;
+    } else {
+      labels.forEach((label) => this.addChip(label));
+      this.field.textContent = "";
+      this.syncMenu();
+      return true;
     }
-
-    labels.forEach((label) => this.addChip(label));
-    this.field.textContent = "";
-    this.syncMenu();
-    return true;
   }
 
   syncMenu() {
-    const typed = this.field.textContent.trim().toLowerCase();
+    this.typed = this.field.textContent;
     let visibleCount = 0;
 
     Array.from(this.menu.children).forEach((option) => {
-      const label = option.dataset.label;
-      const isHidden = this.chosenLabels.has(label) || !label.toLowerCase().includes(typed);
+      const isHidden = this.labelHidden(option.dataset.label);
       option.hidden = isHidden;
-
-      if (!isHidden) {
-        visibleCount += 1;
-      }
+      if (!isHidden) visibleCount += 1;
     });
 
-    this.menu.hidden = visibleCount === 0 || !this.isPickerActive();
+    if (this.keepMenuOpen) this.menu.hidden = visibleCount === 0;
+    else this.menu.hidden = visibleCount === 0 || !this.isPickerActive();
   }
 
   // The menu needs the box to be clicked into, plus either the pointer inside
   // the control or something typed in the box. Typing keeps it open so the
   // filtered list stays visible while the mouse is elsewhere.
-  isPickerActive() {
-    if (!this.element.contains(document.activeElement)) {
-      return false;
-    }
+  containsFocus() {
+    const active = document.activeElement;
+    return this.field.contains(active)
+      || this.chosenBox.contains(active)
+      || this.menu.contains(active);
+  }
 
-    return this.isPointerInside() || this.field.textContent.trim() !== "";
+  isPickerActive() {
+    if (!this.containsFocus()) {
+      return false;
+    } else {
+      return this.isPointerInside() || this.typed.trim() !== "";
+    }
   }
 
   // Only the field and the menu count. The picker stretches across the whole
@@ -109,14 +101,13 @@ class ChipMenu {
 
   bindField() {
     this.field.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== ",") {
-        return;
-      }
-
-      event.preventDefault();
-
-      if (this.commitTypedLabels()) {
+      if (event.key === "Enter" && this.menuOnly) {
+        event.preventDefault();
+        this.focusTopOption();
         event.stopImmediatePropagation();
+      } else if ((event.key === "Enter" || event.key === ",") && !this.menuOnly) {
+        event.preventDefault();
+        if (this.commitTypedLabels()) event.stopImmediatePropagation();
       }
     });
 
@@ -140,9 +131,7 @@ class ChipMenu {
     });
 
     document.addEventListener("focusin", () => {
-      if (!this.element.contains(document.activeElement)) {
-        this.menu.hidden = true;
-      }
+      if (!this.keepMenuOpen && !this.containsFocus()) this.menu.hidden = true;
     });
 
     // Scrolling can move the box out from under a resting pointer, which fires no
@@ -150,8 +139,16 @@ class ChipMenu {
     document.addEventListener("scroll", () => this.syncMenu(), true);
   }
 
+  focusTopOption() {
+    let top = null;
+    Array.from(this.menu.children).forEach((option) => {
+      if (!option.hidden && top === null) top = option.querySelector("button");
+    });
+    if (top) top.focus();
+  }
+
   setSuggestions(labels) {
-    this.suggestions = Array.isArray(labels) ? labels : [];
+    super.setSuggestions(labels);
     this.menu.replaceChildren();
 
     this.suggestions.forEach((label) => {
@@ -177,40 +174,15 @@ class ChipMenu {
     this.syncMenu();
   }
 
-  getValue() {
-    return [...this.chosenLabels];
-  }
-
-  snapshotChosen() {
-    return [...this.chosenLabels];
-  }
-
-  snapshotTyped() {
-    return this.field.textContent;
-  }
-
   setValue(value, typed) {
-    this.chosenLabels.clear();
-    this.chosenBox.replaceChildren();
-    this.field.textContent = "";
-
-    if (Array.isArray(value)) {
-      value.forEach((label) => this.addChip(label));
-    }
-
-    if (typed != null) {
-      this.field.textContent = String(typed);
-    }
-
-    this.syncMenu();
+    super.setValue(value, typed);
+    this.paintChosen();
   }
 
   clear() {
-    this.chosenLabels.clear();
-    this.chosenBox.replaceChildren();
-    this.field.textContent = "";
-    this.syncMenu();
+    super.clear();
+    this.paintChosen();
   }
 }
 
-globalThis.ChipMenu = ChipMenu;
+export { ChipMenu };

@@ -1,5 +1,5 @@
 import "../../features/forms/textbox.js";
-import "../../features/forms/chips.js";
+import { ChipMenu } from "../../features/chips/chip-menu.js";
 import { loadFieldSuggestions } from "../../features/forms/form-data.js";
 
 const panelTemplate = await fetch(new URL("./shared-form-panel.html", import.meta.url))
@@ -56,11 +56,14 @@ function createSharedFormPanel(fields, suggestions = null) {
 function bindPicker(element, key, id, titleText, suggestions) {
   const label = element.querySelector(`[data-field=${key}-label]`);
   const box = element.querySelector(`[data-field=${key}]`);
+  const picker = box.parentElement;
+  const menu = picker.querySelector(".field-picker__menu");
+  const chosen = picker.querySelector(".field-picker__chosen");
   label.textContent = titleText;
   label.htmlFor = id;
   box.id = id;
   new Textbox(box, label, "fixed");
-  return new ChipMenu(box, suggestions);
+  return new ChipMenu(box, menu, chosen, suggestions);
 }
 
 function bindText(element, key, id, titleText, mode) {

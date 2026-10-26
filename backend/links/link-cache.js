@@ -1,13 +1,13 @@
-// Scroll is cached for pons, cats, choose, and showAll.
+// Scroll is cached for choose and showAll.
 // Show all and choose store the link lists from link-query.
 // Choose also keeps the picked categories and names.
 // Pons and cats cache the label indexes, not the links.
 // A rebuild sets that part's scroll back to its default.
 
 
-// Scroll for pons, cats, choose, and showAll. Choose's default is the top of the picked links.
+// Scroll for choose and showAll. Choose's default is the top of the picked links.
 function defaultScrollPos() {
-  return { pons: 0, cats: 0, choose: -1, showAll: 0 };
+  return { choose: -1, showAll: 0 };
 }
 
 async function getScrollPos() {
@@ -25,7 +25,9 @@ async function setScrollPos(scroll) {
 async function resetScrollPos(parts) {
   const defaults = defaultScrollPos();
   const scroll = {};
-  for (const part of parts) scroll[part] = defaults[part];
+  for (const part of parts) {
+    if (part in defaults) scroll[part] = defaults[part];
+  }
   await setScrollPos(scroll);
 }
 
@@ -120,7 +122,6 @@ async function getVisiblePopupForms(sortMode) {
 }
 
 async function getChooseLists() {
-  const scroll = await getScrollPos();
   const hit = await getCacheHit();
   const parts = [];
   if (!hit.cats) parts.push("cats");
@@ -132,8 +133,8 @@ async function getChooseLists() {
     void setCacheHit(next);
   }
   return {
-    categories: { list: await getCategoryList(), scroll: scroll.cats },
-    names: { list: await getNameList(), scroll: scroll.pons },
+    categories: { list: await getCategoryList() },
+    names: { list: await getNameList() },
   };
 }
 

@@ -11,24 +11,47 @@
     <link rel="stylesheet" href="../../../ui-components/show-form/show-form.css" />
     <link rel="stylesheet" href="../../../ui-animations/expanded-view/expanded-view.css" />
     <link rel="stylesheet" href="../../../ui-components/link-str/link-str.css" />
-    <link rel="stylesheet" href="../../../ui-components/check-list/check-list.css" />
     <link rel="stylesheet" href="choose.css" />
   </head>
   <body>
     <section class="tab-content">
-      <div class="choose-columns">
-        <section class="choose-column" aria-label="Categories">
-          <h2 class="choose-column__title">Categories</h2>
-          <div id="categories" class="choose-column__list"></div>
-        </section>
-        <section class="choose-column" aria-label="Names">
-          <h2 class="choose-column__title">Names</h2>
-          <div id="names" class="choose-column__list"></div>
-        </section>
-      </div>
-      <div class="choose-actions">
-        <button id="show-picked" class="choose-action" type="button" disabled>Show picked</button>
-        <button id="clear-picked" class="choose-action choose-action--secondary" type="button">Clear</button>
+      <div class="choose-pick">
+        <div class="choose-bar">
+          <div class="choose-actions">
+            <button id="show-picked" class="choose-action" type="button" disabled>Show picked</button>
+            <button id="clear-picked" class="choose-action choose-action--secondary" type="button" disabled>Clear</button>
+          </div>
+          <div class="choose-fields">
+            <div class="choose-row">
+              <div
+                class="choose-box"
+                data-field="categories"
+                data-title="Categories"
+                contenteditable="false"
+                role="textbox"
+                aria-label="Categories"
+                aria-multiline="false"
+              ></div>
+              <div class="field-picker__chosen choose-chips" data-chips="categories"></div>
+            </div>
+            <div class="choose-row">
+              <div
+                class="choose-box"
+                data-field="names"
+                data-title="Names"
+                contenteditable="false"
+                role="textbox"
+                aria-label="Names"
+                aria-multiline="false"
+              ></div>
+              <div class="field-picker__chosen choose-chips" data-chips="names"></div>
+            </div>
+          </div>
+        </div>
+        <div class="choose-menus">
+          <ul class="field-picker__menu choose-menu" data-menu="categories"></ul>
+          <ul class="field-picker__menu choose-menu" data-menu="names"></ul>
+        </div>
       </div>
       <section id="picked" class="choose-picked" hidden>
         <div id="link-list" class="link-list"></div>
