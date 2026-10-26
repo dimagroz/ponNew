@@ -1,400 +1,381 @@
-import { ExpandedView, EXPAND_MS } from "../../ui-animations/expanded-view/expanded-view.js";
-import { clearPanel } from "../../features/forms/form-ui.js";
-import { discardDraftObj, getShowFormItems, hideFormObj, removeFormObj } from "../../features/forms/form-data.js";
+import { ExpandedView } from "../../ui-animations/expanded-view/expanded-view.js";
+import { getFormObj, getShowFormItems, hideFormObj, removeFormObj } from "../../features/forms/form-data.js";
 import { createEditFormComponent } from "../edit-form/edit-form.js";
 import { createTagsView } from "../tags-view/tags-view.js";
 import { createTimeSkips } from "../time-skips/time-skips.js";
+import { ShowFormShell } from "./show-form-shell.js";
+import { ShowFormUrl } from "./show-form-url.js";
 
+
+//look over----------------------------------------------------------------------
 const formHtml = await fetch(new URL("./show-form.html", import.meta.url))
   .then((response) => response.text())
   .then((html) => {
     const parsed = new DOMParser().parseFromString(html, "text/html");
     return parsed.querySelector(".show-form").innerHTML;
   });
-
-const partMotion = { expandAnimation: true, collapseAnimation: true };
-const OPEN_MARGIN = 6;
-const EDITOR_BOTTOM = 12;
+//----------------------------------------------------------------------------
 
 function defaultShowForm() {
   return {
     draftCheck: true,
     slideOpen: true,
     slideClose: true,
+    fullOpen: true,
+    fullClose: true,
     showSkips: true,
     showEdit: true,
     showDelete: true,
     items: null,
-    outerSlide: true,
-    autoScroll: true,
+    //outerSlide: true,
+    autoScroll: false,
+    tuck: null,
+    save: null,
   };
 }
 
+const URL_LENGTH = 47;
+
 function showFormOptions(given = null) {
-  const options = defaultShowForm();
-  if (given !== null) {
-    const names = Object.keys(given);
-    for (let index = 0; index < names.length; index++) options[names[index]] = given[names[index]];
-  }
-  return options;
+  return {
+    ...defaultShowForm(),
+    ...given,
+  };
 }
 
 class ShowForm {
-  constructor(saveState, anchor) {
-    if (!saveState) throw new Error("Save state is required");
+  constructor(anchor, url, override = null, row = null) {
     if (!anchor) throw new Error("Element is required");
+    if (!url) throw new Error("Url is required");
 
     anchor.classList.add("show-form");
     anchor.innerHTML = formHtml;
     this.element = anchor;
-    this.form = { url: null, row: null, saved: null };
-    this.still = false;
-    this.link = {
-      line: bindStaticUrl(this.element.querySelector(".show-form__link")),
-      tags: null,
+    this.pageUrl = url;
+    this.row = row;
+    this.shown = {
+      tagsOpen: false,
+      skipsOpen: false,
+      hidden: false,
+      tagsShown: false,
+      skipsShown: false,
     };
-    this.edit = {
-      cancel: this.element.querySelector("[data-part=cancel]"),
-      clear: this.element.querySelector("[data-part=clear]"),
-      save: saveState,
-      form: null,
-      base: null,
-      on: false,
-    };
-
-    const expanded = new ExpandedView(this.element.querySelector("[data-part=expanded]"), partMotion);
-    const editor = new ExpandedView(this.element.querySelector("[data-part=editor]"), partMotion);
-    const editLine = new ExpandedView(this.element.querySelector("[data-part=edit-line]"), partMotion);
-    const skips = new ExpandedView(this.element.querySelector("[data-part=skips]"), partMotion);
-    const hideDelete = new ExpandedView(this.element.querySelector("[data-part=hide-delete]"), partMotion);
-    const shell = new ExpandedView(this.element, {
-      ...partMotion,
-      scrollFit: true,
-      scrollBack: true,
-    });
-    this.view = {
-      expanded,
-      editor,
-      editLine,
-      skips,
-      hideDelete,
-      shell,
-      note: this.element.querySelector(".show-form__hidden-note"),
-      parts: [expanded, editLine, hideDelete],
-    };
-
-    this.element.querySelectorAll(".show-form__choice").forEach((button) => {
-      button.addEventListener("click", () => this.onChoice(button));
-    });
-    this.element.querySelectorAll(".show-form__slider-input").forEach((input) => {
-      input.addEventListener("change", () => this.onSlider(input));
-    });
-    this.element.querySelector(".show-form__delete").addEventListener("click", () => {
-      removeFormObj(this.form.url, this.form.row);
-    });
+    this.options = showFormOptions(override);
+    this.query = this.setQueries();
+    this.views = this.setViews();
+    this.shell = new ShowFormShell(this.element, this.options);
+    this.setListeners();
+    this.ready = this.loadItems(url);
   }
 
-  static open(saveState, anchor, override = null, url, row = null) {
-    if (!url) throw new Error("Url is required");
-    const options = showFormOptions(override);
-    const ready = options.items !== null ? Promise.resolve(options.items) : getShowFormItems(url);
+  loadItems(url) {
+    const given = this.options.items;
+    this.options.items = null;
+    const ready = given !== null ? Promise.resolve(given) : getShowFormItems(url);
     return ready.then((items) => {
       if (items.form === null) throw new Error("Form is required");
-      const showForm = new ShowForm(saveState, anchor);
-      showForm.form.row = row;
-      showForm.mount(items);
-      showForm.applyShown(options);
-      if (!items.skipParts) showForm.element.querySelector('[data-slider="skips"]').hidden = true;
-      if (options.draftCheck && items.draft !== null) options.autoScroll = false;
-      if (!options.outerSlide || !options.autoScroll) showForm.view.shell.scrollFit = false;
-      if (!options.outerSlide) showForm.setSlide(false, false);
-      else showForm.setSlide(options.slideOpen, options.slideClose);
-      let opened;
-      if (options.draftCheck && items.draft !== null) {
-        showForm.prepareDraft(items.draft);
-        opened = Promise.resolve(showForm.edit.save("add")).then((ok) => {
-          if (ok === true) showForm.showContentEdit(true);
-          else showForm.expand();
-          return showForm;
+      this.items = items;
+      this.form = items.form;
+      this.form.row = this.row;
+      this.base = items.form;
+      this.shown.hidden = items.form.hidden;
+      this.url = new ShowFormUrl(this.element, items.form.url, URL_LENGTH);
+      if (items.form.hidden) this.setHidden(true);
+      if (this.options.draftCheck && items.draft !== null) {
+        this.shown.tagsOpen = true;
+        this.setTagsColor(true);
+        const opened = this.openEditForm(items.draft, false);
+        this.shown.tagsShown = true;
+        if (this.options.save) this.options.save("add");
+        return opened.then(() => {
+          this.removeFromOptions();
+          this.updateShown();
+          return this.shell.fullOpen();
         });
       } else {
-        showForm.expand();
-        opened = showForm;
+        this.openTagsView(false);
+        this.openHideView(false);
+        this.removeFromOptions();
+        this.updateShown();
+        return this.shell.fullOpen();
       }
-      return Promise.resolve(opened).then((openedForm) => {
-        if (!options.outerSlide) openedForm.setSlide(options.slideOpen, options.slideClose);
-        openedForm.view.shell.scrollFit = options.autoScroll;
-        return openedForm;
-      });
     });
   }
 
-  prepareDraft(draft) {
-    this.edit.base = draft;
-    this.edit.form.show(draft);
-    this.still = true;
-    const slider = this.element.querySelector('[data-slider="content"]');
-    const input = slider.querySelector("input");
-    input.checked = true;
-    slider.classList.add("is-on");
-    slider.setAttribute("aria-expanded", "true");
+  removeFromOptions() {
+    if (!this.options.showEdit) this.query.tagsButton.remove();
+    if (!this.options.showSkips || !this.items.skipParts) this.query.skipsButton.remove();
+    if (!this.options.showDelete) this.query.deleteButton.remove();
   }
 
-  mount(items) {
-    const form = items.form;
-    this.form.url = form.url;
-    this.form.saved = form;
-    this.edit.base = form;
-    this.link.tags = createTagsView(form);
-    this.element.querySelector("[data-part=expanded-clip]").appendChild(this.link.tags.element);
-    const setTags = this.element.querySelector('[data-slider="content"]');
-    this.edit.form = createEditFormComponent(this.element.querySelector("[data-part=editor-clip]"), setTags, {
-      names: items.names,
-      categories: items.categories,
-    });
-    this.edit.form.show(form);
-    this.edit.form.onCancel(() => this.cancelEdit());
-    this.edit.cancel.addEventListener("click", () => this.edit.form.cancel());
-    this.edit.clear.addEventListener("click", () => clearPanel(this.edit.form.shared));
-    this.skips = createTimeSkips(form);
-    this.element.querySelector("[data-part=skips-clip]").appendChild(this.skips.element);
-    if (form.hidden) this.setHideOn(true);
-    const prefix = "https://";
-    if (form.url.slice(0, prefix.length) === prefix) {
-      this.link.line.textContent = form.url.slice(prefix.length);
-    } else {
-      this.link.line.textContent = form.url;
-    }
+  setQueries() {
+    const root = this.element;
+    const hideSlider = root.querySelector('[data-slider="hide"]');
+    return {
+      tagsClip: root.querySelector("[data-part=tags-clip]"),
+      editClip: root.querySelector("[data-part=edit-clip]"),
+      skipsClip: root.querySelector("[data-part=skips-clip]"),
+      tagsButton: root.querySelector('[data-slider="content"]'),
+      skipsButton: root.querySelector('[data-slider="skips"]'),
+      note: root.querySelector(".show-form__hidden-note"),
+      deleteButton: root.querySelector(".show-form__delete"),
+      hideSlider,
+      hideInput: hideSlider.querySelector("input"),
+      tags: root.querySelector("[data-part=tags]"),
+      edit: root.querySelector("[data-part=edit]"),
+      editLine: root.querySelector(".show-form__edit-line"),
+      skips: root.querySelector("[data-part=skips]"),
+      hide: root.querySelector("[data-part=hide]"),
+    };
   }
 
-  setHideOn(hidden) {
-    const slider = this.element.querySelector('[data-slider="hide"]');
-    const input = slider.querySelector("input");
-    input.checked = hidden;
-    slider.classList.toggle("is-on", hidden);
+  setViews() {
+    return {
+      tags: new ExpandedView(this.query.tags),
+      edit: new ExpandedView(this.query.edit),
+      skips: new ExpandedView(this.query.skips),
+      hide: new ExpandedView(this.query.hide),
+    };
+  }
+
+  setListeners() {
+    this.query.tagsButton.addEventListener("click", () => this.onTagsButton());
+    this.query.skipsButton.addEventListener("click", () => this.setSkips(!this.shown.skipsOpen));
+    this.query.deleteButton.addEventListener("click", () => this.deleteForm());
+    this.query.hideInput.addEventListener("change", (event) => this.onHide(event.target));
+  }
+
+  deleteForm() {
+    removeFormObj(this.form.url, this.form.row);
   }
 
   saveEdit() {
-    if (this.edit.on) return this.edit.form.saveForm(this.form.row);
+    if (this.shown.tagsShown) return this.edit.commitEdit();
   }
 
   saveStateEdit() {
-    if (this.edit.on) return this.edit.form.saveDraft();
+    if (this.shown.tagsShown) return this.edit.saveDraft();
   }
 
-  close(override = null) {
-    const options = showFormOptions(override);
-    this.applyShown(options);
-    this.setSlide(options.slideOpen, options.slideClose);
-    return Promise.resolve(this.edit.save("remove")).then((ok) => {
-      if (ok === true) return this.collapse();
+  onTagsButton() {
+    if (this.shown.tagsShown) this.tagsButtonOff();
+    else this.tagsButtonOn();
+  }
+
+  tagsButtonOn() {
+    this.shown.tagsOpen = true;
+    this.setTagsColor(true);
+    this.saveState(true);
+    this.updateShown();
+  }
+
+  tagsButtonOff() {
+    this.edit.commitEdit().then((form) => {
+      if (form !== false) {
+        if (form) {
+          this.form = form;
+          this.form.row = this.row;
+          this.base = form;
+        }
+        this.shown.tagsOpen = false;
+        this.setTagsColor(false);
+        this.saveState(false);
+        this.updateShown();
+      }
     });
   }
 
-  applyShown(options) {
-    this.element.querySelector('[data-slider="skips"]').hidden = !options.showSkips;
-    this.element.querySelector('[data-slider="content"]').hidden = !options.showEdit;
-    this.element.querySelector(".show-form__delete").hidden = !options.showDelete;
+  saveState(open) {
+    if (this.options.save) this.options.save(open ? "add" : "remove");
   }
 
-  setSlide(slideOpen, slideClose) {
-    const views = [this.view.expanded, this.view.editor, this.view.editLine, this.view.skips, this.view.hideDelete, this.view.shell];
-    for (let index = 0; index < views.length; index++) {
-      views[index].expandAnimation = slideOpen;
-      views[index].collapseAnimation = slideClose;
-    }
+  setTagsColor(tagsOpen) {
+    this.query.tagsButton.classList.toggle("is-on", tagsOpen);
   }
 
-  onChoice(button) {
-    const input = button.querySelector("input");
-    input.checked = !input.checked;
-    input.dispatchEvent(new Event("change"));
+  setSkips(skipsOpen) {
+    sendBackgroundMessage({ type: SET_EDIT_SKIPS, enabled: skipsOpen });
+    this.shown.skipsOpen = skipsOpen;
+    this.setSkipsColor(skipsOpen);
+    this.updateShown();
   }
 
-  onSlider(input) {
-    const slider = input.closest(".show-form__slider");
-    if (slider.dataset.slider === "content") {
-      this.whenTrue(this.edit.save(input.checked ? "add" : "remove"), input, slider, () => {
-        slider.setAttribute("aria-expanded", String(input.checked));
-        this.showContentEdit(input.checked);
-      });
-    } else if (slider.dataset.slider === "skips") {
-      slider.classList.toggle("is-on", input.checked);
-      slider.setAttribute("aria-pressed", String(input.checked));
-      this.showSkips(input.checked);
-    } else if (slider.dataset.slider === "hide") {
-      this.whenTrue(hideFormObj(this.form.url, input.checked, this.form.row), input, slider, () => {
-        this.setEditLineOpen(!input.checked);
-      });
-    }
+  setSkipsColor(skipsOpen) {
+    this.query.skipsButton.classList.toggle("is-on", skipsOpen);
   }
 
-  whenTrue(sent, input, slider, action) {
-    Promise.resolve(sent).then((ok) => {
+  onHide(input) {
+    hideFormObj(this.form.url, input.checked, this.form.row).then((ok) => {
       if (ok === true) {
-        slider.classList.toggle("is-on", input.checked);
-        action();
-      } else {
-        input.checked = !input.checked;
-      }
+        this.shown.hidden = input.checked;
+        this.setHidden(input.checked);
+        this.updateShown();
+      } else input.checked = !input.checked;
     });
   }
 
-  cancelEdit() {
-    discardDraftObj("editing");
-    this.edit.form.show(this.edit.base);
-    const input = this.element.querySelector('[data-slider="content"] input');
-    if (input.checked) {
-      input.checked = false;
-      input.dispatchEvent(new Event("change"));
-    }
+  setHidden(hidden) {
+    this.query.hideInput.checked = hidden;
+    this.query.hideSlider.classList.toggle("is-on", hidden);
   }
 
-  showSkips(open) {
-    sendBackgroundMessage({ type: SET_EDIT_SKIPS, enabled: open });
-    if (open) this.skips.load();
-    const contentOn = this.element.querySelector('[data-slider="content"] input').checked;
-    this.applyChanges([
-      { part: this.view.skips, open },
-      { part: this.view.hideDelete, open: !open && !contentOn },
-    ]);
-  }
+  updateShown() {
+    const tagsOpen = this.shown.tagsOpen && !this.shown.hidden;
+    const skipsOpen = this.shown.skipsOpen && !this.shown.hidden;
 
-  expand() {
-    const hideOn = this.element.querySelector('[data-slider="hide"] input').checked;
-    const contentOn = this.element.querySelector('[data-slider="content"] input').checked;
-    const skipsOn = this.element.querySelector('[data-slider="skips"] input').checked;
-    const closed = this.view.parts.filter((part) => {
-      if (part === this.view.editLine && hideOn) return false;
-      if (part === this.view.expanded && contentOn) return false;
-      if (part === this.view.hideDelete && (contentOn || skipsOn)) return false;
-      return !part.element.classList.contains("is-open");
-    });
-    if (closed.length > 0 || !this.element.classList.contains("is-open")) {
-      this.applyChanges(closed.map((part) => ({ part, open: true })));
-    }
-    if (hideOn) this.view.note.hidden = false;
-  }
-
-  collapse() {
-    this.edit.on = false;
-    const open = this.view.parts.filter((part) => part.element.classList.contains("is-open"));
-    const editorOpen = this.view.editor.element.classList.contains("is-open");
-    if (open.length > 0 || editorOpen || this.element.classList.contains("is-open")) {
-      open.forEach((part) => part.collapse());
-      if (editorOpen) this.view.editor.collapse();
-      this.edit.cancel.hidden = true;
-      this.edit.clear.hidden = true;
-      const contentSlider = this.element.querySelector('[data-slider="content"]');
-      const contentInput = contentSlider.querySelector("input");
-      contentInput.checked = false;
-      contentSlider.classList.remove("is-on");
-      return this.view.shell.collapse(0);
+    if (tagsOpen) {
+      this.closeTagView();
+      this.openEditForm();
     } else {
-      return Promise.resolve();
+      this.closeEditForm();
+      this.openTagsView();
     }
+    this.shown.tagsShown = tagsOpen;
+
+    if (skipsOpen) this.openSkipsView();
+    else this.closeSkipsView();
+    this.shown.skipsShown = skipsOpen;
+
+    if (tagsOpen || skipsOpen) this.closeHideView();
+    else this.openHideView();
+
+    this.showLine();
   }
 
-  showContentEdit(open) {
-    this.edit.on = open;
-    this.tuck(open);
-    this.edit.cancel.hidden = true;
-    this.edit.clear.hidden = true;
-    const opening = open ? this.view.editor : this.view.expanded;
-    const closing = open ? this.view.expanded : this.view.editor;
-    const skipsOn = this.element.querySelector('[data-slider="skips"] input').checked;
-    const changes = [
-      { part: closing, open: false },
-      { part: opening, open: true, onFinish: open ? () => { this.edit.cancel.hidden = false; this.edit.clear.hidden = false; } : null },
-      { part: this.view.hideDelete, open: !open && !skipsOn },
-    ];
-    if (open) changes.push({ part: this.view.editLine, open: true });
-    this.applyChanges(changes);
+  showLine() {
+    this.query.tagsButton.hidden = this.shown.hidden;
+    this.query.skipsButton.hidden = this.shown.hidden;
+    this.query.note.hidden = !this.shown.hidden;
   }
 
-  setEditLineOpen(open) {
-    this.view.note.hidden = open;
-    this.applyChanges([{ part: this.view.editLine, open }]);
+  tuck(open, animate) {
+    if (this.options.tuck) this.options.tuck(open, animate);
   }
 
-  applyChanges(changes) {
-    const starting = changes.filter((change) => {
-      const isOpen = change.part.element.classList.contains("is-open");
-      return change.open !== isOpen;
-    });
-    changes.forEach((change) => {
-      const isOpen = change.part.element.classList.contains("is-open");
-      if (change.open === isOpen && change.onFinish) change.onFinish();
-    });
-    if (starting.length > 0 || !this.element.classList.contains("is-open")) {
-      this.view.shell.expand(this.settledHeight(changes));
-      starting.forEach((change) => {
-        if (change.open) change.part.expand(undefined, change.onFinish);
-        else change.part.collapse(undefined, change.onFinish);
-      });
-    }
+  openTagsView(animate = true) {
+    if (this.views.tags.element.classList.contains("is-open")) return Promise.resolve();
+    this.views.tags.expandAnimation = animate && this.options.slideOpen;
+    const tags = createTagsView(this.form);
+    this.query.tagsClip.replaceChildren(tags.element);
+    return this.views.tags.expand();
   }
 
-  settledHeight(changes) {
-    const openByElement = new Map(changes.map((change) => [change.part.element, change.open]));
-    const clip = this.element.querySelector(".show-form__clip");
-    const style = getComputedStyle(clip);
-    const frame = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+  closeTagView() {
+    if (!this.views.tags.element.classList.contains("is-open")) return Promise.resolve();
+    this.views.tags.collapseAnimation = this.options.slideClose;
+    return this.views.tags.collapse();
+  }
 
-    return frame + [...clip.children].reduce((total, child) => {
-      const open = openByElement.has(child) ? openByElement.get(child) : !child.classList.contains("expanded-view") || child.classList.contains("is-open");
-      if (open && !child.hidden) {
-        const content = child.classList.contains("expanded-view") ? child.firstElementChild : child;
-        const gap = child.matches(".show-form__editor, .show-form__edit, .show-form__skips, .show-form__hide") ? OPEN_MARGIN : 0;
-        const editorPad = child.matches(".show-form__editor") && !child.classList.contains("is-open") ? EDITOR_BOTTOM : 0;
-        const padStyle = child.classList.contains("show-form__pad") ? getComputedStyle(child) : null;
-        const line = padStyle ? parseFloat(padStyle.borderTopWidth) + parseFloat(padStyle.borderBottomWidth) : 0;
-        return total + content.scrollHeight + line + gap + editorPad;
-      } else {
-        return total;
+  openHideView(animate = true) {
+    if (this.views.hide.element.classList.contains("is-open")) return Promise.resolve();
+    this.views.hide.expandAnimation = animate && this.options.slideOpen;
+    return this.views.hide.expand();
+  }
+
+  closeHideView() {
+    if (!this.views.hide.element.classList.contains("is-open")) return Promise.resolve();
+    this.views.hide.collapseAnimation = this.options.slideClose;
+    return this.views.hide.collapse();
+  }
+
+  openEditForm(values, animate = this.options.slideOpen) {
+    if (this.shown.tagsShown) return Promise.resolve();
+    const ready = this.form ? Promise.resolve(this.form) : getFormObj(this.pageUrl);
+    return ready.then((form) => {
+      if (!this.form && form) {
+        this.form = form;
+        this.form.row = this.row;
+        this.base = form;
       }
-    }, 0);
-  }
-
-  tuck(open) {
-    const title = document.getElementById("home-extension-title");
-    const button = document.getElementById("private-btn");
-    const details = document.querySelector(".home-site-details");
-    if (title && button && details) {
-      if (!this.tuckSlides) {
-        const warning = document.querySelector(".info-panel--warning");
-        const info = document.querySelector(".info-panel:not(.info-panel--warning)");
-        this.tuckSlides = {
-          private: new ExpandedView(button, { slide: true }),
-          warning: warning ? new ExpandedView(warning, { slide: true }) : null,
-          info: info ? new ExpandedView(info, { slide: true }) : null,
-          details: new ExpandedView(details, { slide: true }),
-        };
+      const showValues = values ?? this.form;
+      if (showValues) {
+        this.url.displayOneLine();
+        this.views.edit.expandAnimation = animate;
+        this.query.editClip.replaceChildren();
+        const suggestions = this.items ? { names: this.items.names, categories: this.items.categories } : null;
+        const edit = createEditFormComponent(this.query.editClip, this.query.tagsButton, suggestions);
+        this.edit = edit;
+        edit.setSaved(this.base, this.form.row);
+        edit.show(showValues);
+        edit.onCancel(() => {
+          this.shown.tagsOpen = false;
+          this.setTagsColor(false);
+          this.saveState(false);
+          this.updateShown();
+        });
+        this.tuck(true, animate);
+        this.query.editLine.style.transition = animate ? "" : "none";
+        const opened = this.views.edit.expand();
+        if (animate) {
+          this.shell.expand([
+            { part: this.views.tags, open: false },
+            { part: this.views.edit, open: true },
+            { part: this.views.hide, open: false },
+          ]);
+        }
+        return opened;
       }
-      const slides = [this.tuckSlides.private, this.tuckSlides.warning, this.tuckSlides.info, this.tuckSlides.details].filter((slide) => slide && slide.element.isConnected);
-      const distance = tuckDistance(title, button, this.tuckSlides.private);
-      const animated = !this.still;
-      if (open) slides.forEach((slide) => slide.slideUp(distance, animated));
-      else slides.forEach((slide) => slide.slideDown(distance, animated));
-      tuckSection(details, open ? distance : 0, animated);
+    });
+  }
+
+  closeEditForm() {
+    if (!this.shown.tagsShown) return Promise.resolve();
+    this.views.edit.collapseAnimation = this.options.slideClose;
+    this.tuck(false, this.options.slideClose);
+    this.url.displaySiteName();
+    this.query.editLine.style.transition = this.options.slideClose ? "" : "none";
+    const closed = this.views.edit.collapse();
+    this.shell.collapse();
+    return closed;
+  }
+
+  openSkipsView() {
+    if (this.shown.skipsShown) return Promise.resolve();
+    this.views.skips.expandAnimation = this.options.slideOpen;
+    const skips = createTimeSkips(this.form);
+    this.skips = skips;
+    this.query.skipsClip.replaceChildren(skips.element);
+    skips.load();
+    return this.views.skips.expand();
+  }
+
+  closeSkipsView() {
+    if (!this.shown.skipsShown) return Promise.resolve();
+    this.views.skips.collapseAnimation = this.options.slideClose;
+    return this.views.skips.collapse();
+  }
+
+  fullClose() {
+    const saved = this.shown.tagsShown ? this.saveEdit() : Promise.resolve();
+    const animate = this.options.fullClose !== false;
+    let openingTags = false;
+    if (this.shown.tagsShown) {
+      this.views.edit.collapseAnimation = animate;
+      this.query.editLine.style.transition = animate ? "" : "none";
+      this.views.edit.collapse();
+      this.shown.tagsShown = false;
+      this.openTagsView(animate);
+      openingTags = true;
     }
-    this.still = false;
+    if (!openingTags && this.views.tags.element.classList.contains("is-open")) {
+      this.views.tags.collapseAnimation = animate;
+      this.views.tags.collapse();
+    }
+    if (this.views.skips.element.classList.contains("is-open")) {
+      this.views.skips.collapseAnimation = animate;
+      this.views.skips.collapse();
+    }
+    if (this.views.hide.element.classList.contains("is-open")) {
+      this.views.hide.collapseAnimation = animate;
+      this.views.hide.collapse();
+    }
+    return Promise.all([saved, this.shell.fullClose()]).then(() => {});
   }
 }
 
-function tuckDistance(title, button, slide) {
-  const titleBox = title.getBoundingClientRect();
-  const buttonBox = button.getBoundingClientRect();
-  const titleMid = titleBox.top + titleBox.height / 2;
-  const buttonMid = buttonBox.top + buttonBox.height / 2 - slide.currentTranslate();
-  return buttonMid - titleMid;
-}
+export { ShowForm };
 
-function tuckSection(section, distance, animated) {
-  section.style.transition = animated ? `transform ${EXPAND_MS}ms ease, margin-bottom ${EXPAND_MS}ms ease` : "none";
-  section.style.marginBottom = distance ? `${-distance}px` : "";
-}
-
+/*
 function bindStaticUrl(line) {
   const syncOverflow = () => {
     const overflows = !line.classList.contains("is-expanded") && line.scrollWidth > line.clientWidth;
@@ -430,4 +411,65 @@ function bindStaticUrl(line) {
   return line;
 }
 
-export { ShowForm };
+function settledHeight(changes) {
+  const openByElement = new Map(changes.map((change) => [change.part.element, change.open]));
+  const clip = this.element.querySelector(".show-form__clip");
+  const style = getComputedStyle(clip);
+  const frame = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+
+  return frame + [...clip.children].reduce((total, child) => {
+    const open = openByElement.has(child) ? openByElement.get(child) : !child.classList.contains("expanded-view") || child.classList.contains("is-open");
+    if (open && !child.hidden) {
+      const content = child.classList.contains("expanded-view") ? child.firstElementChild : child;
+      const gap = child.matches(".show-form__editor, .show-form__edit, .show-form__skips, .show-form__hide") ? OPEN_MARGIN : 0;
+      const editorPad = child.matches(".show-form__editor") && !child.classList.contains("is-open") ? EDITOR_BOTTOM : 0;
+      const padStyle = child.classList.contains("show-form__pad") ? getComputedStyle(child) : null;
+      const line = padStyle ? parseFloat(padStyle.borderTopWidth) + parseFloat(padStyle.borderBottomWidth) : 0;
+      return total + content.scrollHeight + line + gap + editorPad;
+    } else {
+      return total;
+    }
+  }, 0);
+}
+
+function scrollToHeight(height) {
+  if (this.scrollFit) {
+    const scroller = document.scrollingElement || document.documentElement;
+    const from = scroller.scrollTop;
+    const style = getComputedStyle(this.element);
+    const chrome = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+    const bottom = this.element.getBoundingClientRect().top + chrome + height;
+    const distance = bottom - window.innerHeight;
+    if (distance > 0) {
+      this.animateScroll(scroller, from, from + distance);
+      return distance;
+    }
+  }
+  return 0;
+}
+
+function undoOpenScroll() {
+  if (this.scrollMoved) {
+    const scroller = document.scrollingElement || document.documentElement;
+    const moved = this.scrollMoved;
+    this.scrollMoved = 0;
+    this.animateScroll(scroller, scroller.scrollTop, scroller.scrollTop - moved);
+  }
+}
+
+function animateScroll(scroller, from, to) {
+  const token = ++scrollToken;
+  const start = performance.now();
+  const step = (now) => {
+    if (token !== scrollToken) return;
+    const t = Math.min(1, (now - start) / EXPAND_MS);
+    scroller.scrollTop = from + (to - from) * ease(t);
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function ease(t) {
+  return t * t * (3 - 2 * t);
+}
+*/

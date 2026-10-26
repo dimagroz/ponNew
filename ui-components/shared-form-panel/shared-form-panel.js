@@ -35,6 +35,13 @@ function createSharedFormPanel(fields, suggestions = null) {
   const description = bindText(element, "description", `${panelId}-description`, fields.description, "grow");
   const rating = bindText(element, "rating", `${panelId}-rating`, fields.rating, "fixed");
 
+  function clearForm() {
+    names.clear();
+    categories.clear();
+    rating.textbox.clear();
+    description.textbox.clear();
+  }
+
   return {
     element,
     names,
@@ -42,6 +49,7 @@ function createSharedFormPanel(fields, suggestions = null) {
     rating,
     description,
     actions: element.querySelector("[data-field=actions]"),
+    clearForm,
   };
 }
 

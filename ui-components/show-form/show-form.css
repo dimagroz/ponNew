@@ -1,11 +1,8 @@
-.show-form__clip {
+.show-form > .expanded-view__clip {
   display: flex;
   flex-direction: column;
-  align-items: center;
-}
-
-.show-form__clip > * {
-  min-height: 0;
+  align-items: flex-start;
+  width: 100%;
 }
 
 .show-form__pad {
@@ -15,109 +12,118 @@
   min-height: 8px;
 }
 
-.show-form__pad--top {
+.show-form__line {
+  width: 100%;
+  height: 0;
   border-top: 1px solid #64748b;
 }
 
-.show-form__pad--bottom {
+.show-form__line--bottom {
+  border-top: 0;
   border-bottom: 1px solid #64748b;
 }
 
-.show-form__link {
-  margin: 0;
+.show-form-url {
+  display: flex;
+  justify-content: flex-start;
+  align-items: baseline;
   max-width: 100%;
   min-width: 0;
-  text-align: center;
+  margin: 0;
   font-size: 12px;
   line-height: 1.35;
   color: #4b5563;
+}
+
+.show-form-url__text {
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
   cursor: default;
 }
 
-.show-form__link.is-expanded {
-  width: 100%;
-  text-align: center;
+.show-form-url.is-whole {
+  display: block;
+  text-align: left;
+}
+
+.show-form-url.is-whole .show-form-url__text {
   white-space: pre-wrap;
   overflow-wrap: break-word;
   overflow: visible;
-  cursor: text;
 }
 
-.show-form__expanded,
-.show-form__editor,
-.show-form__edit,
-.show-form__skips,
-.show-form__hide {
+.show-form-url__more {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.show-form__tags {
+  align-self: center;
   width: 100%;
+  min-height: 0;
 }
 
-.show-form__skips {
-  align-self: flex-start;
-  justify-items: start;
-}
-
-.show-form__expanded .expanded-view__clip {
+.show-form__tags .expanded-view__clip {
   display: flex;
   justify-content: center;
 }
 
-.show-form__editor.is-open > .expanded-view__clip {
+.show-form__tags.is-open {
+  margin-bottom: 8px;
+}
+
+.show-form__edit {
+  width: 100%;
+  min-height: 0;
+}
+
+.show-form__edit.is-open > .expanded-view__clip {
   padding-bottom: 12px;
 }
 
-/* Open and close animation. These sections gain 6px when they open. The height change itself is .expanded-view. */
-.show-form__editor.is-open,
-.show-form__edit.is-open,
-.show-form__skips.is-open,
-.show-form__hide.is-open {
-  margin-top: 6px;
+.show-form__skips {
+  align-self: flex-start;
+  width: 100%;
+  min-height: 0;
+}
+
+.show-form__hide {
+  width: 100%;
+  min-height: 0;
 }
 
 .show-form__edit-line {
   display: flex;
   align-items: center;
   gap: 6px;
+  width: 100%;
   min-width: 0;
+  position: relative;
+  z-index: 1;
+  transition: margin-bottom var(--expand-ms, 300ms) ease, transform var(--expand-ms, 300ms) ease;
 }
 
-.show-form__edit-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
+.show-form__edit.is-open + .show-form__edit-line {
+  margin-bottom: calc(-22px - 12px);
+  transform: translateY(calc(-100% - 12px));
+  pointer-events: none;
 }
 
-.show-form__edit-line .action-btn {
-  padding: 4px 8px;
+.show-form__edit.is-open + .show-form__edit-line .show-form__choice {
+  pointer-events: auto;
 }
 
 .show-form__box {
   padding: 2px 6px;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
-}
-
-.show-form__slider.is-on.show-form__box {
-  border-color: #93c5fd;
-}
-
-.show-form__hide-line {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 8px;
-  width: 100%;
-}
-
-.show-form__hide-side {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  margin-left: auto;
 }
 
 .show-form__slider {
@@ -128,7 +134,13 @@
   user-select: none;
 }
 
+.show-form__slider[hidden] {
+  display: none;
+}
+
 .show-form__choice {
+  box-sizing: border-box;
+  height: 22px;
   margin: 0;
   padding: 4px 8px;
   background: #ffffff;
@@ -211,16 +223,28 @@
   background: #f3f4f6;
 }
 
-.show-form__slider[hidden] {
-  display: none;
-}
-
 .show-form__slider-input {
   position: absolute;
   opacity: 0;
   width: 0;
   height: 0;
   pointer-events: none;
+}
+
+.show-form__hide-line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.show-form__hide-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-left: auto;
 }
 
 .show-form__hide-text.show-form__box,

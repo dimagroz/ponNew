@@ -1,6 +1,7 @@
+import { scrollToHeight as fitScroll, undoOpenScroll as undoScroll, animateScroll as runScroll } from "./scroll.js";
+
 const EXPAND_MS = 300;
 const FINISH_EARLY_MS = 40;
-let scrollToken = 0;
 
 class ExpandedView {
   constructor(element, options = {}) {
@@ -19,7 +20,8 @@ class ExpandedView {
   }
 
   applyTiming() {
-    this.element.style.transition = `grid-template-rows ${EXPAND_MS}ms ease, margin-top ${EXPAND_MS}ms ease`;
+    this.element.style.setProperty("--expand-ms", `${EXPAND_MS}ms`);
+    this.element.style.transition = `grid-template-rows ${EXPAND_MS}ms ease, margin-top ${EXPAND_MS}ms ease, margin-bottom ${EXPAND_MS}ms ease`;
     const clip = this.element.querySelector(":scope > .expanded-view__clip");
     if (clip) clip.style.transition = `padding-bottom ${EXPAND_MS}ms ease`;
   }
@@ -28,11 +30,11 @@ class ExpandedView {
     const wasOpen = this.element.classList.contains("is-open");
     if (!wasOpen) {
       this.setOpen(true, this.expandAnimation);
-      const moved = this.scrollToHeight(height);
+      const moved = fitScroll(this, height, EXPAND_MS);
       if (this.scrollBack) this.scrollMoved = moved;
       return this.runAfter(this.expandAnimation, onFinish);
     } else {
-      this.scrollToHeight(height);
+      fitScroll(this, height, EXPAND_MS);
       if (onFinish) onFinish();
       return Promise.resolve();
     }
@@ -42,8 +44,8 @@ class ExpandedView {
     const wasOpen = this.element.classList.contains("is-open");
     if (wasOpen) {
       this.setOpen(false, this.collapseAnimation);
-      if (height > 0) this.scrollToHeight(height);
-      else if (this.scrollBack) this.undoOpenScroll();
+      if (height > 0) fitScroll(this, height, EXPAND_MS);
+      else if (this.scrollBack) undoScroll(this, EXPAND_MS);
       return this.runAfter(this.collapseAnimation, onFinish);
     } else {
       if (onFinish) onFinish();
@@ -91,40 +93,15 @@ class ExpandedView {
   }
 
   scrollToHeight(height) {
-    if (this.scrollFit) {
-      const scroller = document.scrollingElement || document.documentElement;
-      const from = scroller.scrollTop;
-      const style = getComputedStyle(this.element);
-      const chrome = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
-      const bottom = this.element.getBoundingClientRect().top + chrome + height;
-      const distance = bottom - window.innerHeight;
-      if (distance > 0) {
-        this.animateScroll(scroller, from, from + distance);
-        return distance;
-      }
-    }
-    return 0;
+    return fitScroll(this, height, EXPAND_MS);
   }
 
   undoOpenScroll() {
-    if (this.scrollMoved) {
-      const scroller = document.scrollingElement || document.documentElement;
-      const moved = this.scrollMoved;
-      this.scrollMoved = 0;
-      this.animateScroll(scroller, scroller.scrollTop, scroller.scrollTop - moved);
-    }
+    undoScroll(this, EXPAND_MS);
   }
 
   animateScroll(scroller, from, to) {
-    const token = ++scrollToken;
-    const start = performance.now();
-    const step = (now) => {
-      if (token !== scrollToken) return;
-      const t = Math.min(1, (now - start) / EXPAND_MS);
-      scroller.scrollTop = from + (to - from) * ease(t);
-      if (t < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+    runScroll(scroller, from, to, EXPAND_MS);
   }
 
   slideUp(distance, animated = true) {
@@ -158,10 +135,6 @@ class ExpandedView {
     }
   }
 
-}
-
-function ease(t) {
-  return t * t * (3 - 2 * t);
 }
 
 export { ExpandedView, EXPAND_MS };

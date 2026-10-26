@@ -1,0 +1,299 @@
+.show-form__clip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.show-form__clip > * {
+  min-height: 0;
+}
+
+.show-form__pad {
+  flex: 0 0 8px;
+  width: 100%;
+  height: 8px;
+  min-height: 8px;
+}
+
+.show-form__pad--top {
+  border-top: 1px solid #64748b;
+}
+
+.show-form__pad--bottom {
+  border-bottom: 1px solid #64748b;
+}
+
+.show-form__link {
+  margin: 0;
+  max-width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #4b5563;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: default;
+}
+
+.show-form__link.is-expanded {
+  width: 100%;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow: visible;
+  cursor: text;
+}
+
+.show-form__expanded,
+.show-form__editor,
+.show-form__edit,
+.show-form__skips,
+.show-form__hide {
+  width: 100%;
+}
+
+.show-form__skips {
+  align-self: flex-start;
+  justify-items: start;
+}
+
+.show-form__expanded .expanded-view__clip {
+  display: flex;
+  justify-content: center;
+}
+
+.show-form__editor.is-open > .expanded-view__clip {
+  padding-bottom: 12px;
+}
+
+/* Open and close animation. These sections gain 6px when they open. The height change itself is .expanded-view. */
+.show-form__editor.is-open,
+.show-form__edit.is-open,
+.show-form__skips.is-open,
+.show-form__hide.is-open {
+  margin-top: 6px;
+}
+
+.show-form__edit-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.show-form__edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.show-form__edit-line .action-btn {
+  padding: 4px 8px;
+}
+
+.show-form__box {
+  padding: 2px 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.show-form__slider.is-on.show-form__box {
+  border-color: #93c5fd;
+}
+
+.show-form__hide-line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.show-form__hide-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.show-form__slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.show-form__choice {
+  margin: 0;
+  padding: 4px 8px;
+  background: #ffffff;
+  color: #111827;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.show-form__choice:hover {
+  background: #f3f4f6;
+}
+
+.show-form__choice.is-on {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.show-form__choice.is-on:hover {
+  background: #dbeafe;
+}
+
+.show-form__choice[data-slider="content"]::after,
+.show-form__choice[data-slider="skips"]::after {
+  content: "";
+  box-sizing: content-box;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-135deg);
+  transition: transform 180ms ease;
+  flex-shrink: 0;
+}
+
+.show-form__choice[data-slider="skips"].is-on {
+  color: #111827;
+  background: #ffffff;
+}
+
+.show-form__choice[data-slider="content"] {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.show-form__choice[data-slider="content"]:hover {
+  border-color: #2563eb;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.show-form__choice[data-slider="content"].is-on {
+  border-color: #2563eb;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.show-form__choice[data-slider="content"].is-on:hover {
+  background: #bfdbfe;
+}
+
+.show-form__choice[data-slider="content"].is-on::after,
+.show-form__choice[data-slider="skips"].is-on::after {
+  transform: rotate(45deg);
+}
+
+.show-form__choice[data-slider="content"]:hover::after,
+.show-form__choice[data-slider="skips"]:hover::after {
+  transform: rotate(45deg);
+}
+
+.show-form__choice[data-slider="content"].is-on:hover::after,
+.show-form__choice[data-slider="skips"].is-on:hover::after {
+  transform: rotate(-135deg);
+}
+
+.show-form__choice[data-slider="skips"].is-on:hover {
+  background: #f3f4f6;
+}
+
+.show-form__slider[hidden] {
+  display: none;
+}
+
+.show-form__slider-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.show-form__hide-text.show-form__box,
+.show-form__hide-text.is-on.show-form__box {
+  box-sizing: border-box;
+  justify-content: center;
+  min-width: calc(6ch + 16px);
+  padding: 4px 8px;
+  border-color: #fcd34d;
+  background: #ffffff;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.show-form__hide-text.is-on.show-form__box {
+  border-color: #d97706;
+}
+
+.show-form__hidden-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.3;
+  color: #92400e;
+}
+
+.show-form__hide-word {
+  font-size: 12px;
+  line-height: 1;
+  color: #b45309;
+}
+
+.show-form__hide-text.is-on .show-form__hide-word {
+  color: #d97706;
+}
+
+.show-form__hide-word::before {
+  content: "Hide";
+}
+
+.show-form__hide-text.is-on .show-form__hide-word::before {
+  content: "Show";
+}
+
+.show-form__hide-text.show-form__box:active {
+  border-color: #b45309;
+}
+
+.show-form__hide-text.show-form__box:active .show-form__hide-word {
+  color: #92400e;
+  font-weight: 700;
+}
+
+.show-form__delete {
+  box-sizing: border-box;
+  border: 1px solid #fecaca;
+  background: #ffffff;
+  color: #b91c1c;
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.show-form__delete:hover {
+  border-color: #b91c1c;
+  background: #fef2f2;
+}
+
+.show-form__delete:active {
+  border-color: #991b1b;
+  background: #fee2e2;
+  color: #7f1d1d;
+  font-weight: 700;
+}

@@ -3,6 +3,7 @@ import "../../../features/ui-state/ui-state.js";
 import { getShowFormItems } from "../../../features/forms/form-data.js";
 import { getErrors, clearErrors, infoDismissed, dismissInfo } from "../../../features/notices.js";
 import { createInfoPanel } from "../../../ui-components/info/info.js";
+import { ExpandedView, EXPAND_MS } from "../../../ui-animations/expanded-view/expanded-view.js";
 import { ShowForm } from "../../../ui-components/show-form/show-form.js";
 
 const EXTENSION_NAME = "PonNew";
@@ -145,7 +146,10 @@ function onLinkChange(message) {
   const actions = message.update.h ?? null;
   if (actions !== null) {
     for (let index = 0; index < actions.length; index++) {
-      if (actions[index][0] === "set deleted") removeHomeForm();
+      if (actions[index][0] === "set deleted") {
+        if (homeForm) homeForm.tuck(false, false);
+        clearHomeForm();
+      }
     }
   }
 }
@@ -168,17 +172,65 @@ function showCurrentTabDetails() {
 function openHomeForm(url, items = null) {
   homeLinkDetails.replaceChildren();
   homeLinkDetails.classList.remove("show-form", "expanded-view", "is-open");
-  return ShowForm.open(saveHomeForm, homeLinkDetails, { items }, url, "h").then((showForm) => {
-    homeForm = showForm;
-    return showForm;
-  });
+  const showForm = new ShowForm(homeLinkDetails, url, { items, tuck: tuckHome, save: saveHomeForm, fullOpen: false }, "h");
+  homeForm = showForm;
+  return showForm.ready.then(() => showForm);
+}
+
+let tuckSlides = null;
+
+function tuckHome(open, animated = true) {
+  const title = document.getElementById("home-extension-title");
+  const button = document.getElementById("private-btn");
+  const details = document.querySelector(".home-site-details");
+  if (title && button && details) {
+    if (!tuckSlides) {
+      const warning = document.querySelector(".info-panel--warning");
+      const info = document.querySelector(".info-panel:not(.info-panel--warning)");
+      tuckSlides = {
+        private: new ExpandedView(button, { slide: true }),
+        warning: warning ? new ExpandedView(warning, { slide: true }) : null,
+        info: info ? new ExpandedView(info, { slide: true }) : null,
+        details: new ExpandedView(details, { slide: true }),
+      };
+    }
+    const slides = [tuckSlides.private, tuckSlides.warning, tuckSlides.info, tuckSlides.details].filter((slide) => slide && slide.element.isConnected);
+    const distance = tuckDistance(title, button, tuckSlides.private);
+    if (open) slides.forEach((slide) => slide.slideUp(distance, animated));
+    else slides.forEach((slide) => slide.slideDown(distance, animated));
+    tuckSection(details, open ? distance : 0, animated);
+  }
+}
+
+function tuckDistance(title, button, slide) {
+  const titleBox = title.getBoundingClientRect();
+  const buttonBox = button.getBoundingClientRect();
+  const titleMid = titleBox.top + titleBox.height / 2;
+  const buttonMid = buttonBox.top + buttonBox.height / 2 - slide.currentTranslate();
+  return buttonMid - titleMid;
+}
+
+function tuckSection(section, distance, animated) {
+  section.style.transition = animated ? `transform ${EXPAND_MS}ms ease, margin-bottom ${EXPAND_MS}ms ease` : "none";
+  section.style.marginBottom = distance ? `${-distance}px` : "";
+}
+
+window.tuckHome = tuckHome;
+
+function clearHomeForm() {
+  homeForm = null;
+  setQuickAddState(false);
+  homeLinkDetails.replaceChildren();
+  homeLinkDetails.classList.remove("show-form", "expanded-view", "is-open");
 }
 
 function removeHomeForm() {
-  if (homeForm) homeForm.tuck(false);
-  homeLinkDetails.replaceChildren();
-  homeLinkDetails.classList.remove("show-form", "expanded-view", "is-open");
-  homeForm = null;
-  setQuickAddState(false);
+  const form = homeForm;
+  if (form) {
+    form.tuck(false);
+    return form.fullClose().then(clearHomeForm);
+  } else {
+    clearHomeForm();
+  }
 }
 

@@ -37,3 +37,12 @@
 .action-btn--secondary:hover {
   background: #f3f4f6;
 }
+
+.edit-form__actions {
+  align-items: center;
+}
+
+.edit-form__actions .action-btn {
+  padding: 4px 8px;
+  line-height: 1;
+}

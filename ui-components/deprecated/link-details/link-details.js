@@ -1,9 +1,9 @@
-import { ExpandedView } from "../../ui-animations/expanded-view/expanded-view.js";
-import { ShowForm } from "../show-form/show-form.js";
-import { createTimeSkips } from "../time-skips/time-skips.js";
-import { saveDraftObj, saveFormObj } from "../../features/forms/form-data.js";
-import "../../features/link-list/link-records.js";
-import "../../features/ui-state/ui-state.js";
+import { ExpandedView } from "../../../ui-animations/expanded-view/expanded-view.js";
+import { ShowForm } from "../../show-form_old/show-form.js";
+import { createTimeSkips } from "../../time-skips/time-skips.js";
+import { saveDraftObj, saveFormObj } from "../../../features/forms/form-data.js";
+import "../../../features/link-list/link-records.js";
+import "../../../features/ui-state/ui-state.js";
 
 const LinkDetailsFeature = {
   render,
