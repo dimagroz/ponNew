@@ -1,6 +1,6 @@
 import { menuPart, bindClose, bindMinimize } from "./menu-shell.js";
 
-function createInfoMenu(title, text, close) {
+function createInfoMenu(title, text, close, open = true) {
   if (!title) throw new Error("Title is required");
   if (text == null) throw new Error("Text is required");
   if (close !== "x" && close !== "minimize") throw new Error("Close choice is required");
@@ -16,7 +16,7 @@ function createInfoMenu(title, text, close) {
   } else {
     const button = panel.querySelector("[data-part=minimize]");
     button.hidden = false;
-    bindMinimize(panel, button);
+    bindMinimize(panel, button, open);
   }
 
   return { element: panel };

@@ -1,6 +1,6 @@
 import { menuPart, bindMinimize } from "./menu-shell.js";
 
-function createToggleMenu(element, storageKey, menuType, heading, lines) {
+function createToggleMenu(element, storageKey, menuType, heading, lines, open = true) {
   if (!element) throw new Error("Menu element is required");
   if (!storageKey) throw new Error("Settings key is required");
   if (menuType !== "plain" && menuType !== "lock") throw new Error("Menu type is required");
@@ -13,7 +13,7 @@ function createToggleMenu(element, storageKey, menuType, heading, lines) {
   const headingRow = menuPart("toggle-row");
   headingRow.classList.add("menu__line--heading");
   panel.querySelector("[data-part=heading]").append(headingRow);
-  bindMinimize(panel, panel.querySelector("[data-part=minimize]"));
+  bindMinimize(panel, panel.querySelector("[data-part=minimize]"), open);
 
   const onHeading = menuType === "lock" ? (on) => setRowsLocked(panel, body, !on) : null;
   fillLine(headingRow, heading, storageKey, onHeading);

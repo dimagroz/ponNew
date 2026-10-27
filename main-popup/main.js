@@ -119,6 +119,7 @@ const TAB_TO_FILE = {
   home: "../tabs/main-tabs/home/home.html",
   show: "../tabs/main-tabs/show/show.html",
   Settings: "../tabs/main-tabs/settings/settings.html",
+  settings2: "../tabs/main-tabs/settings2/settings2.html",
 };
 
 function showTab(tabName) {

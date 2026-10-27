@@ -15,9 +15,13 @@ function bindClose(panel, button, onClose) {
   });
 }
 
-function bindMinimize(panel, button) {
+function bindMinimize(panel, button, open = true) {
   const view = new ExpandedView(panel.querySelector("[data-part=expand]"));
   button.querySelector(".menu__chevron").style.transition = `transform ${EXPAND_MS}ms ease`;
+  if (!open) {
+    view.setOpen(false, false);
+    button.setAttribute("aria-expanded", "false");
+  }
   button.addEventListener("click", () => {
     const open = view.element.classList.contains("is-open");
     if (open) view.collapse();

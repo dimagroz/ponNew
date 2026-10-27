@@ -1,0 +1,83 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: auto;
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow-y: visible;
+  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.tab-content {
+  padding: 12px 14px 14px;
+}
+
+.settings2-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings2-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings2-section__title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.settings2-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.settings2-action {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #111827;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.settings2-action:hover {
+  background: #f3f4f6;
+}
+
+.settings2-words {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.settings2-word {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: #2563eb;
+  cursor: pointer;
+}
+
+.settings2-word:hover {
+  text-decoration: underline;
+}
