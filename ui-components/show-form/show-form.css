@@ -107,7 +107,7 @@
   min-width: 0;
   position: relative;
   z-index: 1;
-  transition: margin-bottom var(--expand-ms, 300ms) ease, transform var(--expand-ms, 300ms) ease;
+  transition: margin-bottom var(--expand-ms) ease, transform var(--expand-ms) ease;
 }
 
 .show-form__edit.is-open + .show-form__edit-line {

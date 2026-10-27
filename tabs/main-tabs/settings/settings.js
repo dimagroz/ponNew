@@ -1,4 +1,5 @@
 import { saveFormObj } from "../../../features/forms/form-data.js";
+import { showMenuTests } from "../../../ui-components/menus/menu-tests.js";
 import "../../../features/link-list/link-records.js";
 import "../../../features/storage-file/storage-file.js";
 import "../../../features/ui-state/ui-state.js";
@@ -92,6 +93,7 @@ async function init() {
     initExpandSection(settingsAboutPanel, settingsAboutToggle);
     displayInfoLines(settingsInfoList, EXAMPLE_INFO_LINES);
     displayInfoLines(settingsAboutList, EXAMPLE_ABOUT_LINES);
+    showMenuTests(document.getElementById("menu-tests"));
     await restoreSettingsState();
   } finally {
     window.UiState?.reveal();

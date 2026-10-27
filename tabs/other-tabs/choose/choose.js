@@ -1,4 +1,5 @@
 import { ChipMenu } from "../../../features/chips/chip-menu.js";
+import { StickyMenus } from "../../../ui-animations/sticky-menus/sticky-menus.js";
 import "../../../features/forms/textbox.js";
 import { loadLinks, saveEditingRow } from "../../../features/display-links.js";
 import "../../../features/ui-state/ui-state.js";
@@ -8,11 +9,11 @@ const clearPickedButton = document.getElementById("clear-picked");
 const picked = document.getElementById("picked");
 const linkList = document.getElementById("link-list");
 const pick = document.querySelector(".choose-pick");
-const chooseBar = document.querySelector(".choose-bar");
-const chooseMenus = document.querySelectorAll(".choose-menu");
-const stickTop = new WeakMap();
-const pinnedToBar = new WeakMap();
-let lastScroll = 0;
+const menus = new StickyMenus(
+  document.querySelector("[data-menu=categories]"),
+  document.querySelector("[data-menu=names]"),
+  document.querySelector(".choose-bar"),
+);
 
 const lists = sendBackgroundMessage({ type: GET_CHOOSE_LISTS });
 const categories = bindPicker("categories", lists.then((loaded) => loaded.categories.list));
@@ -58,10 +59,6 @@ function init() {
   pick.addEventListener("input", updateButtons);
   pick.addEventListener("click", updateButtons);
   pick.addEventListener("keydown", updateButtons);
-  window.addEventListener("scroll", onScroll, { passive: true });
-  const watcher = new ResizeObserver(() => stickMenus(0));
-  watcher.observe(chooseBar);
-  chooseMenus.forEach((menu) => watcher.observe(menu));
 
   lists.then(() => {
     categories.setValue(saved.categories, "");
@@ -70,46 +67,10 @@ function init() {
     const opened = saved.showchecked ? showPickedLinks(null) : Promise.resolve();
     return opened.then(() => {
       window.UiState.restoreScroll(saved.scroll);
-      lastScroll = document.scrollingElement?.scrollTop ?? 0;
-      stickMenus(0);
+      menus.sync();
     });
   }).finally(() => {
     window.UiState.reveal();
-  });
-}
-
-function onScroll() {
-  const y = document.scrollingElement?.scrollTop ?? 0;
-  const delta = y - lastScroll;
-  lastScroll = y;
-  stickMenus(delta);
-}
-
-function stickMenus(delta) {
-  const barHeight = chooseBar.offsetHeight;
-  const view = window.innerHeight;
-  chooseMenus.forEach((menu) => {
-    const height = menu.offsetHeight;
-    if (height === 0) {
-      stickTop.delete(menu);
-      pinnedToBar.delete(menu);
-      menu.style.top = "";
-    } else if (height <= view - barHeight) {
-      stickTop.set(menu, barHeight);
-      pinnedToBar.set(menu, true);
-      menu.style.top = barHeight + "px";
-    } else {
-      let top = stickTop.get(menu);
-      if (top == null) top = view - height;
-      else if (pinnedToBar.get(menu)) top = barHeight;
-      top -= delta;
-      const minTop = view - height;
-      if (top < minTop) top = minTop;
-      if (top > barHeight) top = barHeight;
-      stickTop.set(menu, top);
-      pinnedToBar.set(menu, top === barHeight);
-      menu.style.top = top + "px";
-    }
   });
 }
 
@@ -156,7 +117,7 @@ function showPickedLinks(sortMode, scrollToTitle = false) {
 }
 
 function applyChooseScroll(scroll, scrollToTitle) {
-  if (scrollToTitle) picked.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (scrollToTitle) picked.scrollIntoView({ block: "start" });
   else if (scroll === -1) picked.scrollIntoView({ block: "start" });
   else if (scroll !== null) window.UiState.restoreScroll(scroll);
 }

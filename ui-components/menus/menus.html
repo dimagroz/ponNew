@@ -1,0 +1,67 @@
+<template id="warnings-menu">
+  <section class="menu menu--warning">
+    <div class="menu__header">
+      <span class="menu__title" data-part="title"></span>
+      <button class="menu__close" type="button" data-part="close" aria-label="Close warnings">x</button>
+    </div>
+    <ul class="menu__list" data-part="list"></ul>
+  </section>
+</template>
+
+<template id="warnings-item">
+  <li class="menu__item"></li>
+</template>
+
+<template id="info-menu">
+  <section class="menu">
+    <div class="menu__header">
+      <span class="menu__title" data-part="title"></span>
+      <button class="menu__close" type="button" data-part="close" aria-label="Close info" hidden>x</button>
+      <button class="menu__minimize" type="button" data-part="minimize" aria-expanded="true" aria-label="Minimize info" hidden>
+        <span class="menu__chevron" aria-hidden="true">˅</span>
+      </button>
+    </div>
+    <div class="expanded-view is-open" data-part="expand">
+      <div class="expanded-view__clip">
+        <div class="menu__body" data-part="body">
+          <p class="menu__text" data-part="text"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<template id="toggle-menu">
+  <section class="menu">
+    <div class="menu__header">
+      <div class="menu__heading" data-part="heading"></div>
+      <button class="menu__minimize" type="button" data-part="minimize" aria-expanded="true" aria-label="Minimize menu">
+        <span class="menu__chevron" aria-hidden="true">˅</span>
+      </button>
+    </div>
+    <div class="expanded-view is-open" data-part="expand">
+      <div class="expanded-view__clip">
+        <div class="menu__body" data-part="body">
+          <div class="menu__toggles" data-part="toggles"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<template id="toggle-row">
+  <div class="menu__line">
+    <label class="menu__toggle" data-part="toggle" hidden>
+      <input class="menu__input" data-part="input" type="checkbox" />
+      <span class="menu__switch" aria-hidden="true"><span class="menu__thumb"></span></span>
+    </label>
+    <span class="menu__title-slot" data-part="title-slot"></span>
+  </div>
+</template>
+
+<template id="filter-word-example">
+  <span class="menu-tests__filter">
+    <span>filter using</span>
+    <button type="button" class="menu-tests__word">Hide</button>
+  </span>
+</template>

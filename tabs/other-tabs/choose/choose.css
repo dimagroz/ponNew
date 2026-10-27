@@ -157,11 +157,8 @@ body {
 }
 
 .choose-menu {
-  position: sticky;
-  top: 0;
   left: auto;
   z-index: 1;
-  align-self: start;
   width: 100%;
   min-width: 0;
   max-height: none;
