@@ -1,10 +1,8 @@
 import "../../../features/ui-state/frame-swap.js";
 import "../../../features/ui-state/ui-state.js";
 import { initSelectMultiple } from "../../../features/select-multiple/select-multiple.js";
+import { createSortMenu } from "../../../ui-components/sort-menu/sort-menu.js";
 
-const showSortButton = document.getElementById("show-sort-btn");
-const showSortMenu = document.getElementById("show-sort-menu");
-const showSortOptions = document.querySelectorAll(".show-sort-menu__option");
 const showSubtabs = document.querySelectorAll(".show-subtab");
 
 const viewSrc = {
@@ -23,8 +21,6 @@ const viewSource = {
 let viewFrame = document.getElementById("show-view-frame");
 let tabState = {};
 let openView = "showAll";
-let sortMode = null;
-let sortMenuOpen = false;
 
 Object.defineProperty(window, "tabState", {
   get() {
@@ -55,7 +51,9 @@ function init() {
     tabState.selectMultiple,
     () => viewSource[openView],
   );
-  initSortMenu();
+  createSortMenu(document.querySelector("[data-part=sort]"), (mode) => {
+    return viewFrame.contentWindow.loadLinks(mode);
+  });
   initSubtabs();
 
   window.addEventListener("message", (event) => {
@@ -112,51 +110,6 @@ function setSubtabs(view) {
     button.classList.toggle("is-selected", selected);
     button.setAttribute("aria-selected", String(selected));
   });
-}
-
-function initSortMenu() {
-  sendBackgroundMessage({ type: GET_USER_SETTINGS, key: "sortMode" }).then((stored) => {
-    if (sortMode === null) {
-      sortMode = stored;
-      updateSortMenuSelection();
-    }
-  });
-
-  showSortButton.addEventListener("click", (event) => {
-    event.stopPropagation();
-    setSortMenuOpen(!sortMenuOpen);
-  });
-
-  showSortOptions.forEach((option) => {
-    option.addEventListener("click", async () => {
-      const nextMode = option.dataset.sort;
-      setSortMenuOpen(false);
-      if (nextMode !== sortMode) {
-        sortMode = nextMode;
-        updateSortMenuSelection();
-        await viewFrame.contentWindow.loadLinks(nextMode);
-      }
-    });
-  });
-
-  document.addEventListener("click", () => {
-    setSortMenuOpen(false);
-  });
-}
-
-function updateSortMenuSelection() {
-  showSortOptions.forEach((option) => {
-    const selected = option.dataset.sort === sortMode;
-    option.classList.toggle("is-selected", selected);
-    option.setAttribute("aria-checked", String(selected));
-  });
-}
-
-function setSortMenuOpen(open) {
-  sortMenuOpen = open;
-  showSortMenu.hidden = !open;
-  showSortButton.classList.toggle("is-open", open);
-  showSortButton.setAttribute("aria-expanded", String(open));
 }
 
 init();

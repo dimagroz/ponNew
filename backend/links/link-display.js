@@ -15,7 +15,7 @@ async function getChoose(categories, names, sortMode = null) {
 }
 
 async function useSortMode(sortMode) {
-  const saved = (await getSettings()).sortMode;
+  const saved = await getSetting("sortMode", "sortMode");
   if (sortMode !== null && sortMode !== saved) {
     await setSortMode(sortMode);
     return sortMode;

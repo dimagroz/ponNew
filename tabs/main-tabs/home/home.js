@@ -1,7 +1,7 @@
 import { addCurrentTab as saveCurrentTab, setQuickAddState } from "../../../features/forms/quick-add.js";
 import "../../../features/ui-state/ui-state.js";
 import { getShowFormItems } from "../../../features/forms/form-data.js";
-import { getErrors, clearErrors, infoDismissed, dismissInfo } from "../../../features/notices.js";
+import { getErrors, clearErrors } from "../../../features/notices.js";
 import { createInfoPanel } from "../../../ui-components/info/info.js";
 import { ExpandedView, EXPAND_MS } from "../../../ui-animations/expanded-view/expanded-view.js";
 import { ShowForm } from "../../../ui-components/show-form/show-form.js";
@@ -112,18 +112,14 @@ function warningLines(errors) {
   return lines;
 }
 
-async function initInfoPanel() {
-  const dismissed = await infoDismissed();
-  if (!dismissed) {
-    const info = createInfoPanel({
-      title: "Info",
-      kind: "info",
-      lines: EXAMPLE_INFO_LINES,
-      size: "88px",
-      onClose: dismissInfo,
-    });
-    homeSiteDetails.before(info.element);
-  }
+function initInfoPanel() {
+  const info = createInfoPanel({
+    title: "Info",
+    kind: "info",
+    lines: EXAMPLE_INFO_LINES,
+    size: "88px",
+  });
+  homeSiteDetails.before(info.element);
 }
 
 function initAddTab() {

@@ -6,7 +6,7 @@ async function syncAtLogoff() {
   if (await lastSyncAfterLogon()) return false;
 
   
-  const settings = await getSettings(); //gets limited settings
+  const settings = await getSettings("syncStorage");
   pushSettingsToSync();
   if (settings.syncStorage) {
     const packed = await packUserData();
@@ -78,7 +78,7 @@ function isTimeAfter(later, earlier) {
 async function stopIfQuota(result) {
   const code = quotaWarning(result);
   if (!code) return false;
-  await setSetting("syncStorage", false);//stops sync from being on
+  await setSetting("syncStorage", false, "syncStorage");
   await setSyncWarning(code);
   return true;
 }

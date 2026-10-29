@@ -23,17 +23,13 @@ body {
 .settings-panel {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .settings-section {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.settings-section--compact {
-  gap: 0;
 }
 
 .settings-section__title {
@@ -45,101 +41,14 @@ body {
   color: #64748b;
 }
 
-.settings-toggle-row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-
-.settings-toggle-row .settings-toggle {
-  flex: 0 1 auto;
-}
-
-.settings-toggle-row .settings-toggle__label {
-  flex: 0 1 auto;
-}
-
-.settings-mode-word {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  color: #2563eb;
-  cursor: pointer;
-}
-
-.settings-mode-word:hover,
-.settings-mode-word:focus-visible {
-  text-decoration: underline;
-}
-
-.settings-toggle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 2px 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  user-select: none;
-}
-
-.settings-toggle__label {
-  flex: 1;
-  min-width: 0;
-  font-size: 12px;
-  color: #374151;
-  line-height: 1.3;
-}
-
-.settings-toggle__input {
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-
-.settings-toggle__switch {
-  position: relative;
-  width: 28px;
-  height: 16px;
-  border-radius: 999px;
-  background: #d1d5db;
-  flex-shrink: 0;
-  transition: background 0.15s ease;
-}
-
-.settings-toggle__thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #ffffff;
-  transition: transform 0.15s ease;
-}
-
-.settings-toggle.is-on .settings-toggle__switch {
-  background: #2563eb;
-}
-
-.settings-toggle.is-on .settings-toggle__thumb {
-  transform: translateX(12px);
-}
-
-.settings-actions--row {
-  position: relative;
+.settings-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
 }
 
-.settings-action-btn {
+.settings-action {
   border: 1px solid #d1d5db;
   background: #ffffff;
   color: #111827;
@@ -149,132 +58,26 @@ body {
   cursor: pointer;
 }
 
-.settings-action-btn--small {
-  padding: 3px 8px;
-  font-size: 10px;
-}
-
-.settings-action-btn:hover {
+.settings-action:hover {
   background: #f3f4f6;
 }
 
-.settings-file-input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.settings-file-status {
-  margin: 2px 0 0;
-  font-size: 11px;
-  line-height: 1.4;
-  color: #334155;
-  white-space: pre-wrap;
-  max-height: 72px;
-  overflow: auto;
-}
-
-.settings-file-status.is-error {
-  color: #b91c1c;
-}
-
-.settings-password-form {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-}
-
-.settings-password-form[hidden] {
-  display: none;
-}
-
-.settings-password-input {
-  width: 180px;
-  margin: 0;
-  padding: 4px 8px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 12px;
-  line-height: 1.3;
-}
-
-.settings-password-set-row {
-  display: flex;
+.settings-words {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-}
-
-.settings-password-status {
-  margin: 0;
-  min-width: 0;
-  font-size: 11px;
-  line-height: 1.3;
-  color: #b91c1c;
-}
-
-.settings-expand {
-  display: flex;
-  flex-direction: column;
   gap: 4px;
 }
 
-.settings-expand__toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  width: auto;
+.settings-word {
   border: 0;
   background: transparent;
-  color: #334155;
-  padding: 2px 0;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  text-align: left;
-}
-
-.settings-expand__toggle:hover {
-  color: #0f172a;
-}
-
-.settings-expand__chevron {
-  font-size: 11px;
-  line-height: 1;
-  transition: transform 0.15s ease;
-}
-
-.settings-expand.is-collapsed .settings-expand__chevron {
-  transform: rotate(-90deg);
-}
-
-.settings-expand__body {
-  padding: 0 0 4px 2px;
-}
-
-.settings-expand.is-collapsed .settings-expand__body {
-  display: none;
-}
-
-.settings-expand__list {
-  list-style: none;
-  margin: 0;
   padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: #2563eb;
+  cursor: pointer;
 }
 
-.settings-expand__item {
-  font-size: 12px;
-  line-height: 1.45;
-  color: #475569;
-  padding: 3px 0;
-}
-
-.settings-expand__item:first-child {
-  padding-top: 0;
+.settings-word:hover {
+  text-decoration: underline;
 }

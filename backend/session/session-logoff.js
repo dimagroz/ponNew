@@ -33,7 +33,7 @@ function closeOpenPopups() {
 }
 
 async function closePrivateWindowIfNeeded() {
-  const settings = await getSettings("automatic");
+  const settings = await getSettings("logoff");
   if (!settings.closePrivate) return;
 
   const windowId = await getPrivateOwnedWindowId();

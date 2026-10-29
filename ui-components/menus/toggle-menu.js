@@ -22,7 +22,7 @@ function createToggleMenu(element, storageKey, menuType, heading, lines, open = 
     fillLine(row, line, storageKey, null);
     panel.querySelector("[data-part=toggles]").append(row);
   });
-  if (menuType === "lock") setRowsLocked(panel, body, true);
+  if (menuType === "lock") setRowsLocked(panel, body, !heading.on);
 
   element.append(panel);
 }
@@ -39,14 +39,12 @@ function fillLine(row, line, storageKey, onChange) {
     const toggle = row.querySelector("[data-part=toggle]");
     toggle.hidden = false;
     const slotLock = line.titleType === "element" ? slot : null;
-    wireToggle(toggle, storageKey, line.setting, slotLock, onChange);
+    wireToggle(toggle, storageKey, line.setting, line.on, slotLock, onChange);
   }
 }
 
-function wireToggle(toggle, storageKey, setting, slot, onChange) {
+function wireToggle(toggle, storageKey, setting, on, slot, onChange) {
   const input = toggle.querySelector("[data-part=input]");
-  const stored = readSetting(storageKey, setting);
-  const on = stored === true;
   input.checked = on;
   toggle.classList.toggle("is-on", on);
   if (slot) setSlotLocked(slot, !on);
@@ -71,8 +69,13 @@ function setRowsLocked(panel, body, locked) {
   });
 }
 
-function readSetting(storageKey, setting) {}
-
-function saveSetting(storageKey, setting, on) {}
+function saveSetting(storageKey, setting, on) {
+  return sendBackgroundMessage({
+    type: SET_USER_SETTING,
+    bunch: storageKey,
+    key: setting,
+    value: on,
+  });
+}
 
 export { createToggleMenu };

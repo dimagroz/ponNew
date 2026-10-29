@@ -2,12 +2,10 @@
 
 //will work on this once I work on content scripts
 async function getSkipPageState(url) {
-  const settings = await getSettings();
-  const skipParts = settings.skipParts; //why cast as booleans
   const link = await getLinkByUrl(url);
 
   return {
-    skipParts,
+    skipParts: false,
     editSkips: false,
     saved: Boolean(link),
     seeker: Array.isArray(link?.seeker) ? link.seeker : [],
@@ -39,11 +37,6 @@ async function updateSeeker(url, seeker) {
 
 async function setSeekerFromMessage(message, sender) {
   return saveSeekerAndNotify(message.url || pageUrlFromSender(sender), message.seeker);
-}
-
-async function setSkipPartsSetting(value) {
-  await setSetting("skipParts", value);
-  broadcastSkipState();
 }
 
 async function setEditSkips() {

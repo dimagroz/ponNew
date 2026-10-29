@@ -81,7 +81,7 @@ async function refreshIndexCache(parts) {
 
 // Show all: cached links.
 async function refreshShowAllCache() {
-  const sortMode = (await getSettings()).sortMode;
+  const sortMode = await getSetting("sortMode", "sortMode");
   await storage("set", SHOW_ALL_KEY, await getShowAllLinks(sortMode));
 }
 
@@ -89,7 +89,7 @@ async function refreshShowAllCache() {
 async function refreshChooseCache() {
   const cached = await storage("get", CHOOSE_LINKS_KEY);
   if (cached) {
-    const lists = await getPickedLinks(cached.categories, cached.names, (await getSettings()).sortMode);
+    const lists = await getPickedLinks(cached.categories, cached.names, await getSetting("sortMode", "sortMode"));
     await storage("set", CHOOSE_LINKS_KEY, {
       categories: cached.categories,
       names: cached.names,

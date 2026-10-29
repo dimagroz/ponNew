@@ -1,0 +1,44 @@
+.file-actions__add {
+  display: contents;
+}
+
+.file-actions__button {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #111827;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.file-actions__button:hover {
+  background: #f3f4f6;
+}
+
+.file-actions__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.file-actions__status {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #334155;
+  white-space: pre-wrap;
+  max-height: 72px;
+  overflow: auto;
+}
+
+.file-actions__status.is-error {
+  color: #b91c1c;
+}

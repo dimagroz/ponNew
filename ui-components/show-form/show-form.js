@@ -26,6 +26,7 @@ function defaultShowForm() {
     showSkips: true,
     showEdit: true,
     showDelete: true,
+    showHide: true,
     items: null,
     //outerSlide: true,
     autoScroll: false,
@@ -78,9 +79,9 @@ class ShowForm {
       this.form = items.form;
       this.form.row = this.row;
       this.base = items.form;
-      this.shown.hidden = items.form.hidden;
+      this.shown.hidden = this.options.showHide ? items.form.hidden : false;
       this.url = new ShowFormUrl(this.element, items.form.url, URL_LENGTH);
-      if (items.form.hidden) this.setHidden(true);
+      if (this.options.showHide && items.form.hidden) this.setHidden(true);
       if (this.options.draftCheck && items.draft !== null) {
         this.shown.tagsOpen = true;
         this.setTagsColor(true);
@@ -94,7 +95,7 @@ class ShowForm {
         });
       } else {
         this.openTagsView(false);
-        this.openHideView(false);
+        if (this.options.showHide) this.openHideView(false);
         this.removeFromOptions();
         this.updateShown();
         return this.shell.fullOpen();
@@ -106,6 +107,8 @@ class ShowForm {
     if (!this.options.showEdit) this.query.tagsButton.remove();
     if (!this.options.showSkips || !this.items.skipParts) this.query.skipsButton.remove();
     if (!this.options.showDelete) this.query.deleteButton.remove();
+    if (!this.options.showHide) this.query.hide.remove();
+    if (!this.options.showEdit && !this.options.showSkips) this.query.editLine.remove();
   }
 
   setQueries() {
@@ -236,8 +239,10 @@ class ShowForm {
     else this.closeSkipsView();
     this.shown.skipsShown = skipsOpen;
 
-    if (tagsOpen || skipsOpen) this.closeHideView();
-    else this.openHideView();
+    if (this.options.showHide) {
+      if (tagsOpen || skipsOpen) this.closeHideView();
+      else this.openHideView();
+    }
 
     this.showLine();
   }

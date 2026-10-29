@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>html{opacity:0;overflow-anchor:none}</style>
+    <title>View all</title>
+    <link rel="stylesheet" href="../../../ui-animations/expanded-view/expanded-view.css" />
+    <link rel="stylesheet" href="../../../ui-components/tags-view/tags-view.css" />
+    <link rel="stylesheet" href="../../../ui-components/show-form/show-form.css" />
+    <link rel="stylesheet" href="../../../ui-components/sort-menu/sort-menu.css" />
+    <link rel="stylesheet" href="../../../ui-components/link-str/storage-link.css" />
+    <link rel="stylesheet" href="../../../ui-components/view-all/view-all.css" />
+    <link rel="stylesheet" href="view-all.css" />
+  </head>
+  <body>
+    <section class="view-all-page">
+      <div class="view-all-head">
+        <button class="view-all-back" type="button" data-part="back">Back</button>
+        <div data-part="sort"></div>
+        <button class="view-all__button" type="button" data-part="delete-checked" disabled>Delete checked (0)</button>
+      </div>
+      <div class="view-all-body" data-part="view-all"></div>
+    </section>
+    <script src="../../../shared/messages.js"></script>
+    <script src="../../../shared/front.js"></script>
+    <script type="module" src="view-all.js"></script>
+  </body>
+</html>

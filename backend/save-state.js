@@ -1,13 +1,14 @@
 // Popup UI snapshot in session (open tab, which row is expanded).
 // Scroll for choose and show all lives in scrollPos.
-// Editing / Add New drafts live in add-edit/drafts.js, not here.
-// Lasting toggles (infoDismissed, sortMode, …) live in settings.js.
+// Editing drafts live in add-edit/drafts.js. The add-new draft lives on addNew.
+// Lasting toggles live in settings.js. Sort mode has its own settings key.
 
 
 // open is the visible tab. Each tab keeps its own nested snapshot.
 function defaultSaveState() {
   return {
     open: "home",
+    settingsOpen: "settings",
     home: {
       scroll: 0,
     },
@@ -25,15 +26,21 @@ function defaultSaveState() {
         categories: [],
       },
     },
-    Settings: {
-      open: "settings",
+    settings: {
       scroll: 0,
-      storage: {
-        scroll: 0,
+      menus: {
+        "close-extension": false,
+        "on-close": false,
+        "page-filter": false,
+        "video-edits": false,
+        automatically: false,
+        welcome: false,
+        "how-to": false,
       },
-      addNew: {
-        scroll: 0,
-      },
+    },
+    addNew: {
+      scroll: 0,
+      draft: null,
     },
   };
 }

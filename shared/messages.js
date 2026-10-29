@@ -23,6 +23,7 @@ const SAVE_STATE = "save-state";
 const SET_SCROLL_POS = "set-scroll-pos";
 const CLEAR_UI_STATE = "clear-ui-state";
 const GET_USER_SETTINGS = "get-user-settings";
+const GET_ALL_SETTINGS = "get-all-settings";
 const SET_USER_SETTING = "set-user-setting";
 const GET_INFO_DISMISSED = "get-info-dismissed";
 const DISMISS_INFO = "dismiss-info";

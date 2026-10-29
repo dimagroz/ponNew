@@ -13,7 +13,7 @@ async function getPopupFormByUrl(url) {
 async function getShowFormItems(url) {
   if (url == null || url === "") throw new Error("Url is required");
   const id = makeIDfromURL(url);
-  const keys = [EDITING_KEY, SETTINGS_KEY, NAMES_KEY, CATEGORIES_KEY];
+  const keys = [EDITING_KEY, NAMES_KEY, CATEGORIES_KEY];
   if (id) keys.push(id);
   const stored = await storage("get", keys);
   const link = id ? stored[id] ?? null : null;
@@ -21,13 +21,12 @@ async function getShowFormItems(url) {
   const savedDraft = stored[EDITING_KEY] ?? null;
   const names = stored[NAMES_KEY] ?? null;
   const categories = stored[CATEGORIES_KEY] ?? null;
-  const settings = stored[SETTINGS_KEY] ?? null;
   return {
     form,
     draft: form !== null && savedDraft !== null && savedDraft.url === form.url ? savedDraft : null,
     names: names === null ? [] : sortedIndexLabels(names),
     categories: categories === null ? [] : sortedIndexLabels(categories),
-    skipParts: settings === null ? false : settings.skipParts,
+    skipParts: false,
   };
 }
 
@@ -36,8 +35,9 @@ async function buildVisiblePopupForms(sortMode) {
   return links.filter((link) => !link.hidden).map(toPopupForm);
 }
 
-async function getStoragePopupForms() {
-  const links = await getLinks(await getIds(), "newest");
+async function getStoragePopupForms(sortMode = null) {
+  const mode = await useSortMode(sortMode);
+  const links = await getLinks(await getIds(), mode);
   return links.map(toPopupForm);
 }
 

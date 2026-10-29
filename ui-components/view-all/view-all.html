@@ -1,0 +1,19 @@
+<template id="view-all">
+  <div class="view-all">
+    <div class="view-all__scroll">
+      <div class="view-all__heading">
+        <h2 class="view-all__title">All Saved Links</h2>
+        <p class="view-all__total" data-part="total">0 total</p>
+      </div>
+      <div class="view-all__list" data-part="list"></div>
+      <p class="view-all__empty" data-part="empty" hidden>No links saved.</p>
+      <div class="view-all__footer">
+        <div class="view-all__footer-actions">
+          <button class="view-all__button view-all__button--danger" type="button" data-part="delete-all">Delete all links</button>
+          <button class="view-all__button view-all__button--confirm" type="button" data-part="confirm" hidden>Confirm delete</button>
+        </div>
+        <p class="view-all__hint">Removes saved links. Password and settings stay.</p>
+      </div>
+    </div>
+  </div>
+</template>

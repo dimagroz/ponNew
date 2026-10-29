@@ -1,8 +1,8 @@
 import { createSharedFormPanel } from "../../../ui-components/shared-form-panel/shared-form-panel.js";
 import { createSaveStatus, showSaveStatus } from "../../../features/forms/form-status.js";
-import { createUrlValue, initAddUrl } from "../../../features/forms/url.js";
+import { createUrlValue, createAddUrlUi, initAddUrl } from "../../../features/forms/url.js";
 import { populatePanel, clearPanel, makeFormObj, initEnterNavigation } from "../../../features/forms/form-ui.js";
-import { getDraftObj, saveDraftObj, saveFormObj } from "../../../features/forms/form-data.js";
+import { saveFormObj } from "../../../features/forms/form-data.js";
 import "../../../features/ui-state/ui-state.js";
 
 const SETTINGS_VIEW = "ponnew-settings-view";
@@ -11,20 +11,15 @@ let tabState = {}; //for savestate for child class
 let addNewForm = null;
 let keepDraftCleared = false; //why
 
-async function onOpenSaveState() {
-  tabState = window.parent?.saveState?.Settings?.addNew ?? {};
-  await onOpenDraft();
+function onOpenSaveState() {
+  tabState = window.parent.saveState.addNew;
+  onOpenDraft();
 }
 
-async function onCloseSaveState() {
-  await onCloseDraft();
-  const settings = window.parent?.saveState?.Settings ?? {};
+function onCloseSaveState() {
   return {
-    ...settings,
-    open: "addNew",
-    addNew: {
-      scroll: document.scrollingElement?.scrollTop ?? 0,
-    },
+    scroll: document.scrollingElement?.scrollTop ?? 0,
+    draft: draftToSave(),
   };
 }
 
@@ -35,22 +30,17 @@ init();
 async function init() {
   try {
     document.getElementById("add-new-back-btn").addEventListener("click", onBackClick);
-    await onOpenSaveState();
+    onOpenSaveState();
     UiState.restoreScroll(tabState.scroll);
   } finally {
     UiState.reveal();
   }
 }
 
-async function onBackClick() {
-  await onCloseDraft();
-  if (window.parent?.saveState?.Settings) {
-    window.parent.saveState.Settings.open = "settings";
-    window.parent.saveState.Settings.addNew = {
-      scroll: document.scrollingElement?.scrollTop ?? 0,
-    };
-  }
-
+function onBackClick() {
+  const main = window.parent.saveState;
+  main.addNew = onCloseSaveState();
+  main.open = "settings";
   window.parent.postMessage({ type: SETTINGS_VIEW, view: "settings" }, "*");
 }
 
@@ -59,22 +49,21 @@ function onOpenDraft() {
   root.replaceChildren();
   const mounted = mountAddForm(root);
   addNewForm = mounted.form;
-  return getDraftObj("addNew").then((draft) => {
-    if (draft?.url) mounted.urlValue.setValue(draft.url);
-    populatePanel(addNewForm.shared, draft ?? {});
-  });
+  const draft = tabState.draft ?? null;
+  if (draft !== null) {
+    if (draft.url) mounted.urlValue.setValue(draft.url);
+    populatePanel(addNewForm.shared, draft);
+  }
 }
 
-function onCloseDraft() {
+function draftToSave() {
   if (!addNewForm) {
-    return Promise.resolve();
+    return tabState.draft ?? null;
+  } else if (keepDraftCleared) {
+    return null;
+  } else {
+    return snapshotAddForm(addNewForm);
   }
-
-  if (keepDraftCleared) {
-    return sendBackgroundMessage({ type: DISCARD_ADD_NEW_DRAFT });
-  }
-
-  return saveDraftObj("addNew", snapshotAddForm(addNewForm));
 }
 
 function createAddForm() {
@@ -169,10 +158,7 @@ function mountAddForm(root) {
 
   form.addButton.addEventListener("click", async () => {
     const saved = await submitAddForm(form, urlValue);
-    if (saved) {
-      keepDraftCleared = true;
-      await sendBackgroundMessage({ type: DISCARD_ADD_NEW_DRAFT });
-    }
+    if (saved) keepDraftCleared = true;
   });
 
   form.clearButton.addEventListener("click", () => {

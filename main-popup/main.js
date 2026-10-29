@@ -100,11 +100,18 @@ function bindTabButtons() {
 
 async function onTabButtonClick(event) {
   const tabName = event.currentTarget.dataset.tabName;
-  if (tabName !== activeTabName) {
+  const next = tabName === "settings" ? settingsWindow() : tabName;
+  if (next !== activeTabName) {
     await collectOpenTab();
-    if (saveState) saveState.open = tabName;
-    showTab(tabName);
+    if (saveState) saveState.open = next;
+    showTab(next);
   }
+}
+
+function settingsWindow() {
+  const windowName = saveState.settingsOpen ?? null;
+  if (windowName === null) return "settings";
+  else return windowName;
 }
 
 function setActiveTabButton(tabName) {
@@ -115,19 +122,28 @@ function setActiveTabButton(tabName) {
   });
 }
 
+const SETTINGS_VIEW = "ponnew-settings-view";
+
 const TAB_TO_FILE = {
   home: "../tabs/main-tabs/home/home.html",
   show: "../tabs/main-tabs/show/show.html",
-  Settings: "../tabs/main-tabs/settings/settings.html",
-  settings2: "../tabs/main-tabs/settings2/settings2.html",
+  settings: "../tabs/main-tabs/settings/settings.html",
+  addNew: "../tabs/other-tabs/add-new/add-new.html",
+  viewAll: "../tabs/other-tabs/view-all/view-all.html",
 };
+
+function shownTab(tabName) {
+  if (tabName === "addNew" || tabName === "viewAll") return "settings";
+  else return tabName;
+}
 
 function showTab(tabName) {
   const tabFilePath = TAB_TO_FILE[tabName];
   if (!tabFilePath) throw new Error("Unknown tab");
 
   activeTabName = tabName;
-  setActiveTabButton(tabName);
+  if (saveState && shownTab(tabName) === "settings") saveState.settingsOpen = tabName;
+  setActiveTabButton(shownTab(tabName));
   setTabFrameSrc(tabFilePath);
 }
 
@@ -142,7 +158,7 @@ function setTabFrameSrc(src) {
     onSwapped(frame) {
       tabFrame = frame;
       incomingTabFrame = null;
-      setActiveTabButton(activeTabName);
+      setActiveTabButton(shownTab(activeTabName));
     },
   });
 
@@ -156,6 +172,10 @@ function bindTabFrameMessages() {
   window.addEventListener("message", (event) => {
     if (isFromTabFrame(event.source)) {
       if (event.data.type === PAGE_READY) tabFrame.classList.add("is-ready");
+      else if (event.data.type === SETTINGS_VIEW && shownTab(activeTabName) === "settings") {
+        saveState.open = event.data.view;
+        showTab(event.data.view);
+      }
     }
   });
 }

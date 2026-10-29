@@ -6,6 +6,7 @@
     <title>Show</title>
     <style>html{opacity:0}</style>
     <link rel="stylesheet" href="../../../features/select-multiple/select-multiple.css" />
+    <link rel="stylesheet" href="../../../ui-components/sort-menu/sort-menu.css" />
     <link rel="stylesheet" href="show.css" />
   </head>
   <body>
@@ -16,30 +17,7 @@
             <button class="show-subtab is-selected" type="button" data-view="showAll" role="tab" aria-selected="true">Show All</button>
             <button class="show-subtab" type="button" data-view="choose" role="tab" aria-selected="false">Choose</button>
           </div>
-          <div class="show-sort-menu">
-            <button
-              id="show-sort-btn"
-              class="show-sort-btn"
-              type="button"
-              aria-label="Sort by"
-              aria-haspopup="menu"
-              aria-expanded="false"
-            >
-              ˅
-            </button>
-            <ul id="show-sort-menu" class="show-sort-menu__list" role="menu" hidden>
-              <li role="none">
-                <button class="show-sort-menu__option is-selected" type="button" data-sort="rating" role="menuitem" aria-checked="true">
-                  Rating
-                </button>
-              </li>
-              <li role="none">
-                <button class="show-sort-menu__option" type="button" data-sort="newest" role="menuitem" aria-checked="false">
-                  Newest
-                </button>
-              </li>
-            </ul>
-          </div>
+          <div data-part="sort"></div>
         </div>
         <div class="show-select-actions">
           <button id="open-selected" class="select-multiple__open" type="button" disabled hidden>Open 0 links</button>
