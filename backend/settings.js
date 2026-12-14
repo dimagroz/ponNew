@@ -1,15 +1,6 @@
 // Lasting toggles. Log-off copies every bunch to sync.
 //---------------------------need to review this entire file----------------------------
 
-const SETTINGS_BUNCHES = {
-  syncStorage: SETTINGS_SYNC_STORAGE_KEY,
-  sortMode: SETTINGS_SORT_MODE_KEY,
-  pageFilter: SETTINGS_PAGE_FILTER_KEY,
-  videoContent: SETTINGS_VIDEO_CONTENT_KEY,
-  logoff: SETTINGS_LOGOFF_KEY,
-  automatic: SETTINGS_AUTOMATIC_KEY,
-};
-
 function defaultSettings() {
   return {
     syncStorage: {
@@ -37,7 +28,6 @@ function defaultSettings() {
       browserSleep: false,
       closePrivate: false,
       oneWindow: true,
-      saveOpenTabs: false,
     },
     automatic: {
       autoPrivate: false,
@@ -58,14 +48,6 @@ function requireSetting(bunch, name) {
   return group;
 }
 
-function settingsKey(bunch) {
-  return SETTINGS_BUNCHES[requireSetting(bunch)];
-}
-
-function settingsKeys() {
-  return Object.values(SETTINGS_BUNCHES);
-}
-
 //see how front end handles for current and partial
 function normalizeSettings(partial, current) {
   if ("sortMode" in partial && partial.sortMode !== "newest" && partial.sortMode !== "rating") {
@@ -79,9 +61,27 @@ function normalizeSettings(partial, current) {
 
 async function getSettings(bunch) {
   bunch = requireSetting(bunch);
-  const stored = await storage("get", settingsKey(bunch));
-  if (!stored) return seedDefaultSettings(bunch);
-  return stored;
+  const stored = await storedSettings();
+  return stored[bunch];
+}
+
+async function storedSettings() {
+  const stored = await storage("get", SETTINGS_KEY);
+  
+  
+  if (stored !== null && hasBunches(stored)) return stored;
+  else return seedDefaultSettings();
+}
+
+
+//look at this function and replace it
+function hasBunches(stored) {
+  const bunches = Object.keys(defaultSettings());
+  let ready = true;
+  for (let index = 0; index < bunches.length; index++) {
+    if (stored[bunches[index]] == null) ready = false;
+  }
+  return ready;
 }
 
 async function getSetting(key, bunch) {
@@ -100,11 +100,7 @@ async function getUserSettingsFromMessage(message) {
 }
 
 async function getAllSettings() {
-  const all = {};
-  for (const bunch of Object.keys(defaultSettings())) {
-    all[bunch] = await getSettings(bunch);
-  }
-  return all;
+  return storedSettings();
 }
 
 // Write
@@ -117,7 +113,9 @@ async function setSettings(settings, bunch) {
   if (!Object.keys(settings).length) {
     throw new Error("Settings object is empty");
   }
-  await storage("set", settingsKey(bunch), settings);
+  const stored = await storedSettings();
+  stored[bunch] = settings;
+  await storage("set", SETTINGS_KEY, stored);
 }
 
 async function setSetting(key, value, bunch) {
@@ -148,21 +146,16 @@ async function setSortMode(sortMode) {
   await clearShowCaches();
 }
 
-async function seedDefaultSettings(bunch) {
-  const name = requireSetting(bunch);
-  const defaults = defaultSettings()[name];
-  await setSettings(defaults, name);
+async function seedDefaultSettings() {
+  const defaults = defaultSettings();
+  await storage("set", SETTINGS_KEY, defaults);
   return defaults;
 }
 
 async function restoreDefaultSettings() {
-  const defaults = defaultSettings();
-  for (const bunch of Object.keys(defaults)) {
-    await setSettings(defaults[bunch], bunch);
-  }
-  return defaults;
+  return seedDefaultSettings();
 }
 
 async function removeSettings() {
-  await storage("remove", settingsKeys());
+  await storage("remove", SETTINGS_KEY);
 }

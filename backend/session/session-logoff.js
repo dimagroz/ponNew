@@ -34,16 +34,28 @@ function closeOpenPopups() {
 
 async function closePrivateWindowIfNeeded() {
   const settings = await getSettings("logoff");
-  if (!settings.closePrivate) return;
+  if (settings.closePrivate) {
+    if (settings.oneWindow) await closeTrackedPrivateWindow();
+    else await closeAllPrivateWindows();
+  }
+}
 
+async function closeTrackedPrivateWindow() {
   const windowId = await getPrivateOwnedWindowId();
-  if (typeof windowId !== "number") return;
+  if (typeof windowId === "number") await removePrivateWindow(windowId);
+}
 
+async function closeAllPrivateWindows() {
+  const windows = await chrome.windows.getAll();
+  for (let index = 0; index < windows.length; index++) {
+    if (windows[index].incognito) await removePrivateWindow(windows[index].id);
+  }
+}
+
+async function removePrivateWindow(windowId) {
   try {
-    const win = await chrome.windows.get(windowId);
-    if (!win?.incognito) return;
     await chrome.windows.remove(windowId);
   } catch (_error) {
-    // The tracked window is already gone.
+    // The window is already gone.
   }
 }

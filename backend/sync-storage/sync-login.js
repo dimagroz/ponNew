@@ -3,7 +3,7 @@
 //come back and review
 
 async function pushSettingsToLocal() {
-  const stored = await syncStore("get", [...settingsKeys(), WARNINGS_KEY]);
+  const stored = await syncStore("get", [SETTINGS_KEY, WARNINGS_KEY]);
   const warning = Object.prototype.hasOwnProperty.call(stored, WARNINGS_KEY) ? stored[WARNINGS_KEY] : null;
   delete stored[WARNINGS_KEY];
   if (Object.keys(stored).length) await storage("set", stored);

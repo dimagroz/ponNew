@@ -69,7 +69,6 @@ function build(settings) {
     setting: null,
   }, [
     settingLine(settings.logoff, "element", privacy, "closePrivate"),
-    settingLine(settings.logoff, "string", "Save open tabs", "saveOpenTabs"),
   ], tabState.menus["on-close"]);
 
   createToggleMenu(mount("page-filter"), "pageFilter", "lock", {

@@ -1,31 +1,31 @@
 const URL_SITES = {
   "0": {
-    "name": "xvideos.com/video",
+    "name": "site1.com/video",
     "stopAt": ["/"],
     "suffix": "/_"
   },
   "1": {
-    "name": "youtube.com/watch?v=",
+    "name": "site2.com/watch?v=",
     "stopAt": [],
     "suffix": ""
   },
   "2": {
-    "name": "pornhub.com/view_video.php?viewkey=",
+    "name": "site3.com/view_video.php?viewkey=",
     "stopAt": [],
     "suffix": ""
   },
   "3": {
-    "name": "xnxx.com/video-",
+    "name": "site4.com/video-",
     "stopAt": ["/"],
     "suffix": "/_"
   },
   "4": {
-    "name": "xhamster.com/videos/",
+    "name": "site5.com/videos/",
     "stopAt": ["/"],
     "suffix": ""
   },
   "5": {
-    "name": "youporn.com/watch/",
+    "name": "site6.com/watch/",
     "stopAt": ["/"],
     "suffix": "/_"
   }

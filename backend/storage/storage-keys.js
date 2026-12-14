@@ -15,12 +15,7 @@
 // Local keys
 
 const IDS_KEY = "ids";
-const SETTINGS_SYNC_STORAGE_KEY = "settingsSyncStorage";
-const SETTINGS_SORT_MODE_KEY = "settingsSortMode";
-const SETTINGS_PAGE_FILTER_KEY = "settingsPageFilter";
-const SETTINGS_VIDEO_CONTENT_KEY = "settingsVideoContent";
-const SETTINGS_LOGOFF_KEY = "settingsLogoff";
-const SETTINGS_AUTOMATIC_KEY = "settingsAutomatic";
+const SETTINGS_KEY = "settings";
 const ADD_NEW_DRAFT_KEY = "addNewDraft";
 const EDITING_KEY = "editing";
 const PRIVATE_WINDOW_KEY = "privateWindowId";
@@ -28,12 +23,7 @@ const LOGON_TIME_KEY = "logonTime";
 
 const LOCAL_KEYS = [
   IDS_KEY,
-  SETTINGS_SYNC_STORAGE_KEY,
-  SETTINGS_SORT_MODE_KEY,
-  SETTINGS_PAGE_FILTER_KEY,
-  SETTINGS_VIDEO_CONTENT_KEY,
-  SETTINGS_LOGOFF_KEY,
-  SETTINGS_AUTOMATIC_KEY,
+  SETTINGS_KEY,
   ADD_NEW_DRAFT_KEY,
   EDITING_KEY,
   PRIVATE_WINDOW_KEY,

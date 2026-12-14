@@ -138,7 +138,6 @@ function dropPlaceholder(value) {
     : String(value ?? "").trim();
   return text.toLowerCase() === "none" ? "" : text;
 }
-
 function idsFromIndex(index, all = false, selected = null) {
   //throw------------------------------
   if (!index) throw new Error("Index is required");
@@ -152,3 +151,4 @@ function idsFromIndex(index, all = false, selected = null) {
   }
   return found;
 }
+

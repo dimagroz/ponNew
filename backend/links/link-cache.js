@@ -111,8 +111,9 @@ function getChooseCache() {
 
 async function getVisiblePopupForms(sortMode) {
   const scroll = (await getScrollPos()).showAll;
-  if ((await getCacheHit()).showAll) {
-    return { list: await storage("get", SHOW_ALL_KEY), scroll };
+  const cached = (await getCacheHit()).showAll ? await storage("get", SHOW_ALL_KEY) : null;
+  if (cached !== null) {
+    return { list: cached, scroll };
   } else {
     const lists = await getShowAllLinks(sortMode);
     void storage("set", SHOW_ALL_KEY, lists);
@@ -164,6 +165,7 @@ async function replaceChoose(categories, names, sortMode) {
 }
 
 function samePickedSelection(cached, categories, names) {
+  if (cached.categories == null || cached.names == null) return false;
   return sameSet(cached.categories, categories) && sameSet(cached.names, names);
 }
 

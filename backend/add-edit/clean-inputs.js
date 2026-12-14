@@ -49,4 +49,5 @@ class CleanInputs {
   }
 
 }
-globalThis.CleanInputs = CleanInputs;
+//why globalThis
+//globalThis.CleanInputs = CleanInputs;

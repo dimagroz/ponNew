@@ -47,7 +47,7 @@ async function init() {
     await initWarningPanel();
     initPrivateButton();
     initAddTab();
-    await initInfoPanel();
+    //await initInfoPanel();
     initHomeLinkDetails();
     await showCurrentTabDetails();
     await restoreHomeState();
