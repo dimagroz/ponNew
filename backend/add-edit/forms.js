@@ -20,7 +20,7 @@ async function applyHideForm(url, hidden, row = null) {
       sendLinkStrUpdate("pos", { [row]: [["set hidden", true]] });
     } else {
       const stored = await storage("get", id);
-      const text = linkString(toPopupForm({ ...stored }));
+      const text = linkString(toLinkForm({ ...stored }));
       sendLinkStrUpdate("pos", { [row]: [["set hidden", false], ["update string", text]] });
     }
   }
@@ -57,7 +57,7 @@ async function applyUpdateForm(form, row = null) {
   const stored = await updateStoredLink(draftToForm(form));
   await discardEditingDraft();
   if (stored && row !== null) {
-    const text = linkString(toPopupForm({ ...stored }));
+    const text = linkString(toLinkForm({ ...stored }));
     sendLinkStrUpdate("pos", { [row]: [["update string", text]] });
   }
 }

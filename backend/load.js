@@ -8,6 +8,7 @@ importScripts(
   "storage/storage-areas.js",
   "links/url-sites.js",
   "links/url-id.js",
+  "links/cannot-save-sites.js",
   "add-edit/clean-inputs.js",
   "add-edit/format-form.js",
   "links/link-read.js",

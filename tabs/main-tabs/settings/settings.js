@@ -91,7 +91,6 @@ function build(settings) {
     setting: null,
   }, [
     settingLine(settings.videoContent, "string", "Video time skips", "timeSkips"),
-    settingLine(settings.videoContent, "string", "Prefill description", "prefillDescription"),
   ], tabState.menus["video-edits"]);
 
   createToggleMenu(mount("automatically"), "automatic", "plain", {
@@ -103,12 +102,13 @@ function build(settings) {
     settingLine(settings.automatic, "string", "Update links on redirect", "updateRedirect"),
     settingLine(settings.automatic, "string", "Hide removed video links", "hideRemoved"),
     settingLine(settings.automatic, "string", "Fullscreen videos on open", "fullscreen"),
+    settingLine(settings.automatic, "string", "Prefill description", "prefillDescription"),
   ], tabState.menus.automatically);
 
   const sync = document.querySelector("[data-part=sync]");
   const syncInput = sync.querySelector("input");
-  syncInput.checked = settings.syncStorage.syncStorage;
-  sync.classList.toggle("is-on", settings.syncStorage.syncStorage);
+  syncInput.checked = settings.syncStorage;
+  sync.classList.toggle("is-on", settings.syncStorage);
   syncInput.addEventListener("change", () => {
     const on = syncInput.checked;
     sync.classList.toggle("is-on", on);

@@ -21,7 +21,7 @@ async function rebuildIndexes() {
 async function makeIndexes() {
   const names = {};
   const categories = {};
-  const links = await readLinks(await getIds());
+  const links = await getLinkObjs(await getIds());
   for (const link of links) indexLink(names, categories, link);
   return { names, categories };
 }

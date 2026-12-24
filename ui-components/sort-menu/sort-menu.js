@@ -31,10 +31,10 @@ function createSortMenu(element, onChange) {
     setOpen(false);
   });
 
-  return sendBackgroundMessage({ type: GET_USER_SETTINGS, key: "sortMode", bunch: "sortMode" }).then((stored) => {
-    mode = stored;
+  return sendBackgroundMessage({ type: GET_ALL_SETTINGS }).then((settings) => {
+    mode = settings.sortMode;
     showSelection();
-    return stored;
+    return mode;
   });
 
   function showSelection() {

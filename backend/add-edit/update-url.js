@@ -54,6 +54,9 @@ async function updateUrlFromRedirect(oldUrl, newUrl) {
   const newId = makeIDfromURL(newUrl);
   if (!newId || newId === oldId) return;
 
+  const stored = await storage("get", newId);
+  if (stored) await removeLinks(newId);
+
   const swapped = await replaceStoredLinkId(oldId, newId);
   if (!swapped) return;
 

@@ -2,10 +2,10 @@
 
 
 async function logOffFromPopup() {
-  await closeView();
-  await syncAtLogoff();
-  await cleanup();
-  await debugSession();
+  closeView();
+  syncAtLogoff();
+  cleanup();
+  //await debugSession();
 
   return true;
 }
@@ -15,15 +15,15 @@ async function debugSession() {
   await clearDebugSessions();
 }
 
-async function closeView() {
+function closeView() {
   closeOpenPopups();
-  await closePrivateWindowIfNeeded();
+  closePrivateWindowIfNeeded();
 }
 
-async function cleanup() {
-  await closeContentScript();
-  await setActionPopupFromPassword();
-  await sessionStore("clear");
+function cleanup() {
+  closeContentScript();
+  setActionPopupFromPassword();
+  sessionStore("clear");
 }
 
 function closeOpenPopups() {

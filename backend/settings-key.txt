@@ -1,0 +1,25 @@
+settings
+  syncStorage
+  sortMode
+  pageFilter
+    pageFilter
+    video
+    videoInfo
+    comments
+    searchBar
+    recommended
+  videoContent
+    timeSkips
+  logoff
+    closingWindow
+    closeOnX
+    pressing
+    browserSleep
+    closePrivate
+    oneWindow
+  automatic
+    autoPrivate
+    updateRedirect
+    hideRemoved
+    fullscreen
+    prefillDescription

@@ -1,21 +1,20 @@
 // Talks to display-links.
 // Starts the open-window lookup first, then the edit draft and the cached lists.
-// One walk builds each send. A finished lookup goes out with the lists.
-// A lookup that is still running is sent in .then, after that reply goes back.
+// Waits for all three, then one walk sends the lists with the open links.
 
 
 async function getShowAll(sortMode = null) {
   const mode = await useSortMode(sortMode);
-  return sendDisplay(() => getVisiblePopupForms(mode));
+  return sendDisplay(() => getShowAllList(mode));
 }
 
 async function getChoose(categories, names, sortMode = null) {
   const mode = await useSortMode(sortMode);
-  return sendDisplay(() => getPickedPopupGroups(categories, names, mode));
+  return sendDisplay(() => getPickedList(categories, names, mode));
 }
 
 async function useSortMode(sortMode) {
-  const saved = await getSetting("sortMode", "sortMode");
+  const saved = await getSettings("sortMode");
   if (sortMode !== null && sortMode !== saved) {
     await setSortMode(sortMode);
     return sortMode;
@@ -25,34 +24,13 @@ async function useSortMode(sortMode) {
 }
 
 async function sendDisplay(readCache) {
-  const windows = watchWindows();
+  const windowsPromise = getTrackedWindowTabs().catch(() => null);
   const draftPromise = getEditingDraft();
   const cachePromise = readCache();
+  const tabs = await windowsPromise;
   const draft = await draftPromise;
   const cached = await cachePromise;
-
-  if (windows.done) {
-    return linksMessage(cached.list, draft, windows.tabs, cached.scroll);
-  } else {
-    windows.promise.then((tabs) => {
-      sendWindowUpdate(cached.list, tabs);
-    });
-    return linksMessage(cached.list, draft, null, cached.scroll);
-  }
-}
-
-function watchWindows() {
-  const watched = { done: false, tabs: null };
-  watched.promise = getTrackedWindowTabs().then((tabs) => {
-    watched.tabs = tabs;
-    watched.done = true;
-    return tabs;
-  }).catch(() => {
-    watched.done = true;
-    watched.tabs = null;
-    return null;
-  });
-  return watched;
+  return linksMessage(cached.list, draft, tabs, cached.scroll);
 }
 
 function linksMessage(list, draft, tabs, scroll) {
@@ -64,13 +42,6 @@ function linksMessage(list, draft, tabs, scroll) {
   const editing = editingPosition(list.urlStrs, draft === null ? null : draft.url);
   if (editing !== null) message.editing = editing;
   return message;
-}
-
-function sendWindowUpdate(list, tabs) {
-  if (tabs) {
-    const walked = walkLinks(list, tabs);
-    if (walked.update !== null) sendLinkStrUpdate("pos", walked.update);
-  }
 }
 
 function editingPosition(urlStrs, editUrl) {

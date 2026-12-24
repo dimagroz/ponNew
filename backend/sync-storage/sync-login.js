@@ -12,7 +12,8 @@ async function pushSettingsToLocal() {
 
 async function syncAtLogin() {
   const openLogon = Boolean(await storage("get", LOGON_TIME_KEY));
-  if (openLogon) void warnOpenLogon();
+  // Only set the sync warning when sync is on.
+  if (openLogon && await getSettings("syncStorage")) void warnOpenLogon();
   else await pushSettingsToLocal();
   await storage("set", LOGON_TIME_KEY, new Date().toISOString());
   void syncUserData(openLogon).then(() => remakeCache());

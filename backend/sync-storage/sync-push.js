@@ -48,7 +48,7 @@ async function deleteSyncUserData() {
 
 async function serializeUserData() {
   const ids = await getIds();
-  const links = await readLinks(ids);
+  const links = await getLinkObjs(ids);
   return JSON.stringify(
     links.map((row) => {
       const next = { ...row };

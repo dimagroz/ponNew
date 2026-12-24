@@ -10,21 +10,21 @@ const BACKEND_HANDLERS = {
   [REMOVE_FORM]: (message) => applyRemoveForm(message.url, message.row),
   [HIDE_FORM]: (message) => applyHideForm(message.url, message.hidden, message.row),
   [GET_CURRENT_URL]: () => getActiveTabUrl(),
-  [GET_FORM_BY_URL]: (message) => getPopupFormByUrl(message.url),
-  [GET_SHOW_FORM_ITEMS]: (message) => getShowFormItems(message.url),
+  [GET_FORM_BY_URL]: (message) => getFormByUrl(message.url),
+  [GET_SHOW_FORM_ITEMS]: (message) => getShowFormItems(message.url), //use a function that gets multiple keys instead
   [GET_URL_ID]: (message) => storedIdForUrl(message.url),
   [GET_CHOOSE_LISTS]: () => getChooseLists(),
   [GET_PICKED_FORMS]: (message) => getChoose(message.categories, message.names, message.sortMode),
-  [GET_STORAGE_FORMS]: (message) => getStoragePopupForms(message.sortMode),
+  [GET_STORAGE_FORMS]: (message) => getStorageForms(message.sortMode), //whats this?
   [IMPORT_FORMS]: (message) => applyImportForms(message.forms),
   [CLEAR_LINK_DATA]: () => clearAllLinks(),
   [GET_UI_STATE]: () => getSaveState(),
   [SAVE_STATE]: (message) => setSaveState(message.state),
   [SET_SCROLL_POS]: (message) => setScrollPos(message.scroll),
-  [CLEAR_UI_STATE]: () => clearSaveState(),
-  [GET_USER_SETTINGS]: getUserSettingsFromMessage,
-  [GET_ALL_SETTINGS]: () => getAllSettings(),
-  [SET_USER_SETTING]: setUserSettingFromMessage,
+  [CLEAR_UI_STATE]: () => clearSaveState(), //whny not name is correctly?
+  [GET_USER_SETTINGS]: getUserSettingsFromMessage, //be gone
+  [GET_ALL_SETTINGS]: () => getSettings(),
+  [SET_USER_SETTING]: setUserSettingFromMessage, //be gone
   [GET_ERRORS]: () => getErrors(),
   [CLEAR_ERRORS]: () => clearErrors(),
   [HAS_PASSWORD]: async () => ({ hasPassword: await hasPassword() }),
@@ -43,7 +43,7 @@ const BACKEND_HANDLERS = {
   [OPEN_PRIVATE_WINDOW]: () => openOrFocusPrivateWindow(),
   [GET_PRIVATE_WINDOW_STATE]: () => getPrivateWindowState(),
   [OPEN_URLS]: (message) => openUrlsFromExtension(message.urls),
-  [ADD_SELECTED_URL]: (message) => addSelectedUrl(message.url),
+  [ADD_SELECTED_URL]: (message) => addSelectedUrl(message.url), //used for multiple links
   [REMOVE_SELECTED_URL]: (message) => removeSelectedUrl(message.url),
   [OPEN_SELECTED_URLS]: (message) => openSelectedUrls(message.source),
   [CLEAR_SELECTED_URLS]: (message) => clearSelectedUrls(message.source),

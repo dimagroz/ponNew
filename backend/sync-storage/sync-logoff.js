@@ -6,26 +6,26 @@ async function syncAtLogoff() {
   if (await lastSyncAfterLogon()) return false;
 
   
-  const settings = await getSettings("syncStorage");
+  const syncStorage = await getSettings("syncStorage");
   pushSettingsToSync();
-  if (settings.syncStorage) {
+  if (syncStorage) {
     const packed = await packUserData();
     if (await stopIfQuota(packed)) return false;
     const userDataFailed = await stopIfQuota(await writePackedUserData(packed));
-    if (!userDataFailed) await finishSyncTimes(settings);
+    if (!userDataFailed) await finishSyncTimes(syncStorage);
     return !userDataFailed;
   }
 
   //if sync storage off
   const meta = await syncStore("get", USER_DATA_META_KEY);
   if (!meta) {
-    await finishSyncTimes(settings);
+    await finishSyncTimes(syncStorage);
     return true;
   }
 
   //clears sync data if it is there and sync is off.
   await deleteSyncUserData();
-  await finishSyncTimes(settings);
+  await finishSyncTimes(syncStorage);
   return true;
 }
 
@@ -45,13 +45,13 @@ async function lastSyncAfterLogon() {
 //   await setSyncWarning(BLOCK_QUOTA_WARNING);
 // }
 
-async function finishSyncTimes(settings) {
+async function finishSyncTimes(syncStorage) {
   //const settings = await getSettings();
   const logonTime = await storage("get", LOGON_TIME_KEY);
   const lastSync = await storage("get", LAST_SYNC_TIME_KEY);
   let written = true;
 
-  if (!settings.syncStorage) {
+  if (!syncStorage) {
     if (lastSync != null && isTimeAfter(logonTime, lastSync)) {
       written = await storage("set", LAST_SYNC_TIME_KEY, null);
     }

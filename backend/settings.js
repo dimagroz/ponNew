@@ -3,12 +3,8 @@
 
 function defaultSettings() {
   return {
-    syncStorage: {
-      syncStorage: false,
-    },
-    sortMode: {
-      sortMode: "rating",
-    },
+    syncStorage: false,
+    sortMode: "rating",
     pageFilter: {
       pageFilter: false,
       video: false,
@@ -18,7 +14,6 @@ function defaultSettings() {
       recommended: false,
     },
     videoContent: {
-      prefillDescription: false,
       timeSkips: false,
     },
     logoff: {
@@ -31,9 +26,10 @@ function defaultSettings() {
     },
     automatic: {
       autoPrivate: false,
-      hideRemoved: false,
       updateRedirect: false,
+      hideRemoved: false,
       fullscreen: false,
+      prefillDescription: false,
     },
   };
 }
@@ -41,79 +37,50 @@ function defaultSettings() {
 // Checks
 
 function requireSetting(bunch, name) {
-  const group = bunch;
-  const defaults = defaultSettings()[group];
-  if (!defaults) throw new Error("Settings bunch is required");
-  if (name != null && !(name in defaults)) throw new Error("Setting key is required");
-  return group;
+  const defaults = defaultSettings()[bunch];
+  if (defaults === undefined) throw new Error("Settings bunch is required");
+  if (name != null && isSettingsGroup(defaults) && !(name in defaults)) throw new Error("Setting key is required");
 }
 
-//see how front end handles for current and partial
-function normalizeSettings(partial, current) {
-  if ("sortMode" in partial && partial.sortMode !== "newest" && partial.sortMode !== "rating") {
-    throw new Error("Sort mode must be newest or rating");
-  }
-
-  return { ...current, ...partial };
+function isSettingsGroup(value) {
+  return value !== null && typeof value === "object";
 }
 
 // Read
 
-async function getSettings(bunch) {
-  bunch = requireSetting(bunch);
-  const stored = await storedSettings();
-  return stored[bunch];
-}
-
-async function storedSettings() {
+async function getSettings(bunch = null) {
   const stored = await storage("get", SETTINGS_KEY);
-  
-  
-  if (stored !== null && hasBunches(stored)) return stored;
-  else return seedDefaultSettings();
-}
-
-
-//look at this function and replace it
-function hasBunches(stored) {
-  const bunches = Object.keys(defaultSettings());
-  let ready = true;
-  for (let index = 0; index < bunches.length; index++) {
-    if (stored[bunches[index]] == null) ready = false;
+  let settings;
+  if (stored !== null) settings = stored;
+  else settings = await seedDefaultSettings();
+  if (bunch === null) {
+    return settings;
+  } else {
+    requireSetting(bunch);
+    return settings[bunch];
   }
-  return ready;
 }
 
 async function getSetting(key, bunch) {
-  bunch = requireSetting(bunch, key);
+  requireSetting(bunch, key);
   const settings = await getSettings(bunch);
   return settings[key];
-}
-
-//will fix up this entire function
-async function getUserSettingsFromMessage(message) {
-  if (message.key) {
-    return getSetting(message.key, message.bunch);
-  } else {
-    return getSettings(message.bunch);
-  }
-}
-
-async function getAllSettings() {
-  return storedSettings();
 }
 
 // Write
 
 async function setSettings(settings, bunch) {
   requireSetting(bunch);
-  if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
-    throw new Error("Settings object is required");
+  const defaults = defaultSettings()[bunch];
+  if (isSettingsGroup(defaults)) {
+    if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
+      throw new Error("Settings object is required");
+    }
+    if (!Object.keys(settings).length) {
+      throw new Error("Settings object is empty");
+    }
   }
-  if (!Object.keys(settings).length) {
-    throw new Error("Settings object is empty");
-  }
-  const stored = await storedSettings();
+  const stored = await getSettings();
   stored[bunch] = settings;
   await storage("set", SETTINGS_KEY, stored);
 }
@@ -122,27 +89,25 @@ async function setSetting(key, value, bunch) {
   //throw----------------
   if (value === undefined) throw new Error("Setting value is required");
   //--------------
-  bunch = requireSetting(bunch, key);
+  requireSetting(bunch, key);
 
-  const current = await getSettings(bunch);
-  const next = bunch === "sortMode"
-    ? normalizeSettings({ [key]: value }, current)
-    : { ...current, [key]: value };
-  await setSettings(next, bunch);
-  return next;
-}
-
-//and this one
-function setUserSettingFromMessage(message) {
-  if (message.key === "sortMode") {
-    return setSortMode(message.value);
+  const defaults = defaultSettings()[bunch];
+  if (isSettingsGroup(defaults)) {
+    const current = await getSettings(bunch);
+    const next = { ...current, [key]: value };
+    await setSettings(next, bunch);
+    return next;
   } else {
-    return setSetting(message.key, message.value, message.bunch);
+    await setSettings(value, bunch);
+    return value;
   }
 }
 
 async function setSortMode(sortMode) {
-  await setSetting("sortMode", sortMode, "sortMode");
+  if (sortMode !== "newest" && sortMode !== "rating") {
+    throw new Error("Sort mode must be newest or rating");
+  }
+  await setSettings(sortMode, "sortMode");
   await clearShowCaches();
 }
 
@@ -158,4 +123,22 @@ async function restoreDefaultSettings() {
 
 async function removeSettings() {
   await storage("remove", SETTINGS_KEY);
+}
+
+// The Settings page and the old Settings page still send SET_USER_SETTING.
+function setUserSettingFromMessage(message) {
+  if (message.key === "sortMode") {
+    return setSortMode(message.value);
+  } else {
+    return setSetting(message.key, message.value, message.bunch);
+  }
+}
+
+// The old Settings page still sends GET_USER_SETTINGS.
+async function getUserSettingsFromMessage(message) {
+  if (message.key) {
+    return getSetting(message.key, message.bunch);
+  } else {
+    return getSettings(message.bunch);
+  }
 }

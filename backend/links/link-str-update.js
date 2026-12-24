@@ -9,10 +9,7 @@ async function sendLinkStrUpdate(key, updates, source = null) {
     postLinkStrUpdate(updates);
   } else if (source === "show all" || source === "choose") {
     const cached = source === "show all" ? await getShowAllCache() : await getChooseCache();
-    if (cached === null) throw new Error("Links are required");
     postLinkStrUpdate(positionsFor(key, updates, cached.urlStrs));
-  } else {
-    throw new Error("Link list is required");
   }
 }
 

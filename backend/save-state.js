@@ -1,7 +1,7 @@
 // Popup UI snapshot in session (open tab, which row is expanded).
 // Scroll for choose and show all lives in scrollPos.
 // Editing drafts live in add-edit/drafts.js. The add-new draft lives on addNew.
-// Lasting toggles live in settings.js. Sort mode has its own settings key.
+// Lasting toggles live in settings.js. Sort mode is a value on settings.
 
 
 // open is the visible tab. Each tab keeps its own nested snapshot.

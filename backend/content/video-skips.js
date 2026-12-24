@@ -2,7 +2,7 @@
 
 //will work on this once I work on content scripts
 async function getSkipPageState(url) {
-  const link = await getLinkByUrl(url);
+  const link = await getLinkObjByUrl(url);
 
   return {
     skipParts: false,

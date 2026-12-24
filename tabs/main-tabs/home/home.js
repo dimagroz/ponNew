@@ -154,11 +154,14 @@ function showCurrentTabDetails() {
   return getCurrentUrl().then((currentUrl) => {
     if (currentUrl) {
       return getShowFormItems(currentUrl).then((items) => {
+        const button = document.getElementById("current-tab-quick-add");
+        button.hidden = items.cannotSave;
         setQuickAddState(items.form !== null);
         if (items.form !== null) return openHomeForm(currentUrl, items);
         removeHomeForm();
       });
     } else {
+      document.getElementById("current-tab-quick-add").hidden = false;
       setQuickAddState(false);
       removeHomeForm();
     }

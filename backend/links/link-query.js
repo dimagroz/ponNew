@@ -5,7 +5,7 @@
 
 async function getLinks(ids, sortMode = "rating") {
   if (ids == null) throw new Error("Link ids are required");
-  const links = await readLinks(ids);
+  const links = await getLinkObjs(ids);
   const orderIds = sortMode === "newest" ? await getIds() : null;
   const sorted = sortLinksByMode(links, sortMode, orderIds);
 
@@ -53,7 +53,7 @@ async function getGroupedLinks(selectedCategories, selectedNames, sortMode = "ra
   const groupKeys = Object.keys(idsByGroup).sort((a, b) => b.length - a.length);
   const groups = [];
   for (const group of groupKeys) {
-    const links = await readLinks(idsByGroup[group]);
+    const links = await getLinkObjs(idsByGroup[group]);
     groups.push({
       label: group,
       links: sortLinksByMode(links, sortMode, orderIds),
@@ -77,12 +77,12 @@ function sortLinksByMode(links, sortMode, ids) {
 }
 
 async function getShowAllLinks(sortMode) {
-  const forms = await buildVisiblePopupForms(sortMode);
+  const forms = await buildShowAllForms(sortMode);
   return linkLists([{ label: null, forms }]);
 }
 
 async function getPickedLinks(categories, names, sortMode) {
-  const groups = await buildPickedPopupGroups(categories, names, sortMode);
+  const groups = await buildPickedGroups(categories, names, sortMode);
   return linkLists(groups);
 }
 
